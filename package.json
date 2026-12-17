@@ -22,7 +22,7 @@
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
     "electron": "^45.8.1",
-    "electron-builder": "^26.18.1",
+    "electron-builder": "27.0.0-alpha.17",
     "prettier": "^3.8.1",
     "sharp": "^0.35.5",
     "tailwindcss": "4.3.5",
