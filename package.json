@@ -21,13 +21,13 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
-    "electron": "^39.8.10",
-    "electron-builder": "^26.15.3",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.1",
     "prettier": "^3.8.1",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.5",
     "tailwindcss": "4.3.5",
     "tailwindcss-animate": "1.0.7",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "build": {
     "appId": "com.jasd.downloader",
@@ -106,9 +106,9 @@
       "maintainer": "MaRcR11"
     }
   },
-  "allowScripts": {
-    "electron@39.8.10": true,
-    "esbuild@0.21.5": true,
-    "sharp@0.35.4": true
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.15",
+    "semver@>=7.0.0 <7.8.6": "^7.8.6",
+    "tar@<8.0.2": "^8.1.9"
   }
 }
