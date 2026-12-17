@@ -23,7 +23,11 @@ export async function fetchInfo() {
   document.getElementById('btnFetch').disabled = true;
   document.getElementById('btnDownload').disabled = true;
 
-  const info = await window.api.fetchInfo(url, !!S.settings.noCheckCertificate);
+  const info = await window.api.fetchInfo(
+    url,
+    !!S.settings.noCheckCertificate,
+    S.settings.proxy || ''
+  );
 
   document.getElementById('loadingState').style.display = 'none';
   document.getElementById('btnFetch').disabled = false;
@@ -153,6 +157,7 @@ export async function startDownload() {
       container,
       forceOverwrite: !!S.settings.alwaysOverwrite,
       noCheckCertificate: !!S.settings.noCheckCertificate,
+      proxy: S.settings.proxy || '',
       customFilename: null,
     };
 
@@ -280,6 +285,7 @@ export async function startDownload() {
     downloadId,
     forceOverwrite,
     noCheckCertificate: !!S.settings.noCheckCertificate,
+    proxy: S.settings.proxy || '',
   };
 
   const qItem = {

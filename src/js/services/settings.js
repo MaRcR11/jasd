@@ -4,6 +4,8 @@ import { showToast, openDialog, closeDialog } from '../components/ui.js';
 import { applyTheme, THEMES } from '../lib/themes.js';
 import { t } from '../lib/i18n.js';
 
+const PROXY_RE = /^(https?|socks4a?|socks5h?):\/\/\S+$/i;
+
 export function applySettings() {
   const downloadsDir = S._downloadsDir || '';
   document.getElementById('settOutputDir').value = S.settings.outputDir || downloadsDir;
@@ -17,6 +19,11 @@ export function applySettings() {
   if (chkCache) chkCache.checked = !!S.settings.cacheBinPath;
   const chkNoCert = document.getElementById('chkNoCheckCertificate');
   if (chkNoCert) chkNoCert.checked = !!S.settings.noCheckCertificate;
+  const proxyEl = document.getElementById('settProxy');
+  if (proxyEl) {
+    proxyEl.value = S.settings.proxy || '';
+    proxyEl.removeAttribute('aria-invalid');
+  }
   const themeEl = document.getElementById('settTheme');
   if (themeEl && S.settings.theme) themeEl.value = S.settings.theme;
   const mcEl = document.getElementById('settMaxConcurrent');
@@ -312,6 +319,20 @@ export function setupSettingsListeners() {
     });
   }
 
+  const proxyEl = document.getElementById('settProxy');
+  if (proxyEl) {
+    proxyEl.addEventListener('change', async (e) => {
+      const val = e.target.value.trim();
+      if (val && !PROXY_RE.test(val)) {
+        e.target.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      e.target.removeAttribute('aria-invalid');
+      e.target.value = val;
+      await saveSetting('proxy', val);
+    });
+  }
+
   const mcEl = document.getElementById('settMaxConcurrent');
   if (mcEl) {
     mcEl.addEventListener('change', async (e) => {
@@ -374,6 +395,7 @@ export function setupSettingsListeners() {
       alwaysOverwrite: false,
       preferOpus: false,
       noCheckCertificate: false,
+      proxy: '',
       maxConcurrent: 1,
       theme: 'dark',
       lang: 'auto',

@@ -24,12 +24,13 @@ function partialHash(filePath) {
 const { getYtDlpPath } = require('../utils/ytdlp');
 const { writeLog } = require('../utils/logger');
 const { createProgressTracker } = require('../utils/progress');
+const { isValidProxy, redactProxy } = require('../utils/proxy');
 
 const activeDownloads = new Map();
 const cancelledIds = new Set();
 
 function register(mainWindow, cookiePath) {
-  ipcMain.handle('fetch-info', async (_e, url, noCheckCertificate) => {
+  ipcMain.handle('fetch-info', async (_e, url, noCheckCertificate, proxy) => {
     const ytdlp = await getYtDlpPath();
     if (!ytdlp) return { error: 'yt-dlp not found. Install it and place it in the bin/ folder.' };
     writeLog(`Fetching info: ${url}`);
@@ -37,6 +38,7 @@ function register(mainWindow, cookiePath) {
     return new Promise((resolve) => {
       const args = ['--dump-single-json', '--flat-playlist'];
       if (noCheckCertificate) args.push('--no-check-certificate');
+      if (isValidProxy(proxy)) args.push('--proxy', proxy);
       if (fs.existsSync(cookiePath)) args.push('--cookies', cookiePath);
       args.push(url);
 
@@ -149,6 +151,7 @@ function register(mainWindow, cookiePath) {
       container,
       forceOverwrite,
       noCheckCertificate,
+      proxy,
     } = opts;
 
     const outDir = outputDir || path.join(os.homedir(), 'Downloads');
@@ -175,6 +178,10 @@ function register(mainWindow, cookiePath) {
 
     if (noCheckCertificate) {
       args.push('--no-check-certificate');
+    }
+
+    if (isValidProxy(proxy)) {
+      args.push('--proxy', proxy);
     }
 
     if (audioOnly) {
@@ -230,7 +237,7 @@ function register(mainWindow, cookiePath) {
 
     args.push(url);
     writeLog(
-      `Download start: id=${downloadId}, audioOnly=${audioOnly}, args: ${JSON.stringify(args)}`
+      `Download start: id=${downloadId}, audioOnly=${audioOnly}, args: ${JSON.stringify(args.map(redactProxy))}`
     );
 
     const proc = spawn(ytdlp, args, { windowsHide: true });

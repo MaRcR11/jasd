@@ -38,6 +38,7 @@
   label_prefer_opus: 'Opus オーディオを優先',
   label_cache_bin_path: '起動時に yt-dlp のパスをキャッシュする',
   label_no_check_certificate: 'SSL証明書の検証をスキップ',
+  label_proxy: 'プロキシ',
   label_max_concurrent: '並列ダウンロード',
   label_custom_colors: 'カスタムカラー',
   mode_video: '動画 + 音声',
