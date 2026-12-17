@@ -166,8 +166,14 @@ function register(mainWindow, cookiePath) {
       fs.mkdirSync(tmpDir, { recursive: true });
     } catch {}
 
-    const template = customFilename
-      ? path.join(tmpDir, customFilename + '.%(ext)s')
+    // Keep custom names inside the temp folder and stop yt-dlp reading % as a field.
+    const safeName = customFilename
+      ? String(customFilename)
+          .replace(/[\\/:*?"<>|]/g, '_')
+          .replace(/%/g, '%%')
+      : '';
+    const template = safeName
+      ? path.join(tmpDir, safeName + '.%(ext)s')
       : path.join(tmpDir, '%(title)s.%(ext)s');
 
     const args = ['--newline', '--progress', '-o', template];

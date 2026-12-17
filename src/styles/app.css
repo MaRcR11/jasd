@@ -307,6 +307,20 @@
     @apply absolute right-2 flex h-3.5 w-3.5 items-center justify-center;
   }
 
+  /* ─── Checkbox ───────────────────────────────────────────────────── */
+  .checkbox {
+    @apply border-primary focus-visible:ring-ring h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-sm border bg-center bg-no-repeat shadow focus-visible:ring-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    background-size: 0.75rem;
+  }
+  .checkbox:checked {
+    @apply bg-primary;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+  .checkbox:indeterminate {
+    @apply bg-primary;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+
   /* ─── Switch ─────────────────────────────────────────────────────── */
   .switch {
     @apply bg-secondary inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200;

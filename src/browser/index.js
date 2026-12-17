@@ -15,6 +15,7 @@ const { writeLog } = logger;
 const dataIpc = require('./ipc/data');
 const toolsIpc = require('./ipc/tools');
 const downloadIpc = require('./ipc/download');
+const trackListIpc = require('./ipc/tracklist');
 
 Menu.setApplicationMenu(null);
 
@@ -106,6 +107,7 @@ app.whenReady().then(() => {
 
   dataIpc.register(settingsPath, queuePath);
   toolsIpc.register(cookiePath, logPath, settingsPath);
+  trackListIpc.register(settingsPath);
   downloadIpc.register(win, cookiePath);
 
   ipcMain.handle('get-app-version', () => app.getVersion());
