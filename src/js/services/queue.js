@@ -2,17 +2,28 @@
 import { escHtml, formatTs, formatBytes } from '../lib/formatters.js';
 import { syncOverlayToView, refreshOverlay } from '../components/ui.js';
 import { t } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
 
-const STATUS_MAP = {
-  queued: { cls: 'queued', color: 'var(--text3)' },
-  downloading: {
-    cls: 'downloading',
-    color: 'linear-gradient(90deg,var(--accent),#7c5cf6)',
-  },
-  done: { cls: 'done', color: 'var(--success)' },
-  error: { cls: 'error', color: 'var(--danger)' },
-  cancelled: { cls: 'cancelled', color: 'var(--text3)' },
-};
+const STATUSES = new Set(['queued', 'downloading', 'done', 'error', 'cancelled']);
+
+function statusOf(item) {
+  return STATUSES.has(item.status) ? item.status : 'queued';
+}
+
+const ICON_BTN = 'btn btn-ghost btn-icon h-8 w-8';
+
+function rowBody(title, badgeHtml, statusText = '') {
+  return `
+    <img class="qi-thumb bg-muted h-9 w-16 shrink-0 rounded-md object-cover" src="${escHtml(title.thumb || '')}" alt=""/>
+    <div class="qi-body min-w-0 flex-1">
+      <div class="flex min-w-0 items-center gap-2">
+        <p class="qi-title min-w-0 truncate text-sm font-medium">${escHtml(title.text)}</p>
+        ${badgeHtml}
+      </div>
+      <div class="qi-pw progress mt-2"><div class="qi-p progress-bar" style="width:0%"></div></div>
+      <div class="qi-status text-muted-foreground mt-1 min-h-4 text-xs">${statusText}</div>
+    </div>`;
+}
 
 function statusLabel(status) {
   return t(`status_${status}`);
@@ -255,33 +266,12 @@ export function buildQueueEl(item, isChild = false) {
   el.className = isChild ? 'qi-child' : 'queue-item';
   el.id = `qi-${item.id}`;
   el.innerHTML = `
-    <img class="qi-thumb" src="${escHtml(item.thumb || '')}" alt=""/>
-    <div class="qi-body">
-      <div class="qi-title">${escHtml(item.title)}</div>
-      <div class="qi-row">
-        <div class="qi-pw"><div class="qi-p" style="width:0%"></div></div>
-        <span class="qi-badge">…</span>
-        <div class="qi-btns">
-          <button class="qi-cancel" style="display:none" title="${t('title_cancel_download')}">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/>
-            </svg>
-          </button>
-          <button class="qi-retry" style="display:none" title="${t('title_retry_download')}">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 8a6 6 0 1 0 1-3.3"/>
-              <polyline points="2,2 2,5 5,5"/>
-            </svg>
-          </button>
-          <button class="qi-play" style="display:none" title="${t('title_play_file')}">
-            <svg viewBox="0 0 16 16" fill="currentColor">
-              <polygon points="4,2 13,8 4,14"/>
-            </svg>
-          </button>
-          <button class="qi-action" style="display:none">${t('btn_open_folder')}</button>
-        </div>
-      </div>
-      <div class="qi-status"></div>
+    ${rowBody({ thumb: item.thumb, text: item.title }, '<span class="qi-badge">…</span>')}
+    <div class="qi-btns flex shrink-0 items-center gap-1">
+      <button class="qi-cancel ${ICON_BTN} hover:text-destructive" style="display:none" title="${t('title_cancel_download')}">${icon('x')}</button>
+      <button class="qi-retry ${ICON_BTN}" style="display:none" title="${t('title_retry_download')}">${icon('rotate-ccw')}</button>
+      <button class="qi-play ${ICON_BTN}" style="display:none" title="${t('title_play_file')}">${icon('play')}</button>
+      <button class="qi-action btn btn-ghost btn-sm" style="display:none">${t('btn_open_folder')}</button>
     </div>
   `;
   return el;
@@ -297,11 +287,12 @@ export function updateQueueEl(el, item) {
   const retryBtn = el.querySelector('.qi-retry');
   const playBtn = el.querySelector('.qi-play');
 
-  const s = STATUS_MAP[item.status] || STATUS_MAP.queued;
+  const status = statusOf(item);
   p.style.width = `${item.percent || 0}%`;
-  p.style.background = s.color;
+  p.dataset.status = status;
   badge.textContent = statusLabel(item.status);
-  badge.className = `qi-badge ${s.cls}`;
+  badge.className = `qi-badge ${status}`;
+  stat.classList.remove('text-destructive');
 
   if (item.status === 'downloading') {
     const pct = `${Math.round(item.percent || 0)}%`;
@@ -345,9 +336,9 @@ export function updateQueueEl(el, item) {
           const stat = el.querySelector('.qi-status');
           if (stat) {
             stat.textContent = t('queue_file_not_found');
-            stat.style.color = 'var(--danger)';
+            stat.classList.add('text-destructive');
             setTimeout(() => {
-              stat.style.color = '';
+              stat.classList.remove('text-destructive');
               stat.textContent = item.completedAt ? formatTs(item.completedAt) : '';
             }, 4000);
           }
@@ -453,35 +444,18 @@ function buildGroupEl(group, children) {
   const header = document.createElement('div');
   header.className = 'qi-group-header';
   header.innerHTML = `
-    <img class="qi-thumb" src="${escHtml(group.thumb || '')}" alt=""/>
-    <div class="qi-body">
-      <div class="qi-title">${escHtml(group.title)}</div>
-      <div class="qi-row">
-        <div class="qi-pw"><div class="qi-p" style="width:0%"></div></div>
-        <span class="qi-badge queued">${t('status_queued')}</span>
-        <div class="qi-btns">
-          <button class="qi-cancel" title="${t('title_cancel_all')}">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/>
-            </svg>
-          </button>
-          <button class="qi-retry" style="display:none" title="${t('title_retry_all')}">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 8a6 6 0 1 0 1-3.3"/>
-              <polyline points="2,2 2,5 5,5"/>
-            </svg>
-          </button>
-          <button class="qi-action" style="display:none"></button>
-          <button class="qi-expand" title="${t('title_show_items')}" ${
-            children.length === 0 ? 'style="display:none"' : ''
-          }>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div class="qi-status">0/${children.length}</div>
+    ${rowBody(
+      { thumb: group.thumb, text: group.title },
+      `<span class="qi-badge queued">${t('status_queued')}</span>`,
+      `0/${children.length}`
+    )}
+    <div class="qi-btns flex shrink-0 items-center gap-1">
+      <button class="qi-cancel ${ICON_BTN} hover:text-destructive" title="${t('title_cancel_all')}">${icon('x')}</button>
+      <button class="qi-retry ${ICON_BTN}" style="display:none" title="${t('title_retry_all')}">${icon('rotate-ccw')}</button>
+      <button class="qi-action btn btn-ghost btn-sm" style="display:none"></button>
+      <button class="qi-expand ${ICON_BTN}" title="${t('title_show_items')}" ${
+        children.length === 0 ? 'style="display:none"' : ''
+      }>${icon('chevron-down', 'h-4 w-4 transition-transform duration-200')}</button>
     </div>
   `;
   outer.appendChild(header);
@@ -511,11 +485,11 @@ function updateGroupEl(el, group) {
   const stat = el.querySelector(':scope > .qi-group-header .qi-status');
   const act = el.querySelector(':scope > .qi-group-header .qi-action');
   if (!p || !badge || !stat) return;
-  const s = STATUS_MAP[group.status] || STATUS_MAP.queued;
+  const status = statusOf(group);
   p.style.width = `${group.percent || 0}%`;
-  p.style.background = s.color;
+  p.dataset.status = status;
   badge.textContent = statusLabel(group.status);
-  badge.className = `qi-badge ${s.cls}`;
+  badge.className = `qi-badge ${status}`;
   const done = group.doneCount ?? 0;
   const total = group.totalCount ?? 0;
   if (group.status === 'done') {

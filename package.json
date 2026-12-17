@@ -6,22 +6,27 @@
   "author": "MaRcR11",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "build": "electron-builder",
-    "build:win": "electron-builder --win",
-    "build:mac": "electron-builder --mac",
-    "build:linux": "electron-builder --linux",
+    "build:css": "tailwindcss -i src/styles/app.css -o src/style.css --minify",
+    "watch:css": "tailwindcss -i src/styles/app.css -o src/style.css --watch",
+    "start": "npm run build:css && electron .",
+    "dev": "npm run build:css && electron . --dev",
+    "build": "npm run build:css && electron-builder",
+    "build:win": "npm run build:css && electron-builder --win",
+    "build:mac": "npm run build:css && electron-builder --mac",
+    "build:linux": "npm run build:css && electron-builder --linux",
     "test": "vitest run",
     "release": "node scripts/release.js",
     "format": "prettier --write \"src/**/*.js\" \"src/**/*.css\" \"src/**/*.html\"",
     "format:check": "prettier --check \"src/**/*.js\" \"src/**/*.css\" \"src/**/*.html\""
   },
   "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
     "electron": "^39.8.10",
     "electron-builder": "^26.15.3",
     "prettier": "^3.8.1",
     "sharp": "^0.35.4",
+    "tailwindcss": "4.3.5",
+    "tailwindcss-animate": "1.0.7",
     "vitest": "^4.1.11"
   },
   "build": {
@@ -33,6 +38,7 @@
     },
     "files": [
       "src/**/*",
+      "!src/styles/**",
       "assets/**/*"
     ],
     "extraResources": [
@@ -101,8 +107,8 @@
     }
   },
   "allowScripts": {
-    "electron@29.4.6": true,
+    "electron@39.8.10": true,
     "esbuild@0.21.5": true,
-    "sharp@0.34.5": true
+    "sharp@0.35.4": true
   }
 }

@@ -25,8 +25,8 @@ function getTitlebarOverlay(theme) {
   const isMidnight = theme === 'midnight';
   const isOcean = theme === 'ocean';
   return {
-    color: isLight ? '#ffffff' : isMidnight ? '#0a0a0a' : isOcean ? '#0f2040' : '#17171b',
-    symbolColor: isLight ? '#5a5a7a' : '#9494a8',
+    color: isLight ? '#ffffff' : isMidnight ? '#0a0a0a' : isOcean ? '#0f2040' : '#121212',
+    symbolColor: isLight ? '#737373' : '#a8a8a8',
     height: 32,
   };
 }
@@ -58,7 +58,7 @@ function createWindow() {
     frame: false,
     titleBarStyle: 'hidden',
     titleBarOverlay: getTitlebarOverlay(saved.theme),
-    backgroundColor: saved.theme === 'light' ? '#f0f0f5' : '#0f0f11',
+    backgroundColor: saved.theme === 'light' ? '#fafafa' : '#0a0a0a',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

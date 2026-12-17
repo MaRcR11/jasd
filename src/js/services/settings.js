@@ -1,6 +1,6 @@
 ﻿import { S } from '../state.js';
 import { formatBytes } from '../lib/formatters.js';
-import { showToast } from '../components/ui.js';
+import { showToast, openDialog, closeDialog } from '../components/ui.js';
 import { applyTheme, THEMES } from '../lib/themes.js';
 import { t } from '../lib/i18n.js';
 
@@ -248,7 +248,7 @@ export async function viewLog() {
   pre.textContent = '';
   pre.style.display = 'none';
   loading.style.display = 'flex';
-  modal.style.display = 'flex';
+  openDialog(modal);
   const content = await window.api.getLogContent();
   loading.style.display = 'none';
   pre.style.display = '';
@@ -325,11 +325,11 @@ export function setupSettingsListeners() {
     openCustomThemeModal();
   });
   document.getElementById('btnCustomThemeCancel')?.addEventListener('click', () => {
-    document.getElementById('customThemeModal').style.display = 'none';
+    closeDialog(document.getElementById('customThemeModal'));
   });
   document.getElementById('btnCustomThemeSave')?.addEventListener('click', async () => {
     saveCustomTheme();
-    document.getElementById('customThemeModal').style.display = 'none';
+    closeDialog(document.getElementById('customThemeModal'));
     applyTheme('custom');
     await saveSetting('customTheme', S.settings.customTheme);
   });
@@ -346,16 +346,6 @@ export function setupSettingsListeners() {
     window.api.clearLog();
     showToast('Log cleared.', 'info');
   };
-  document.getElementById('btnCloseLog').onclick = () => {
-    document.getElementById('logModal').style.display = 'none';
-  };
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const logModal = document.getElementById('logModal');
-      if (logModal.style.display !== 'none') logModal.style.display = 'none';
-    }
-  });
 
   const chkUpd = document.getElementById('chkCheckUpdates');
   if (chkUpd) {
@@ -409,7 +399,6 @@ const CUSTOM_THEME_LABELS = {
   border: 'Border',
   text: 'Text',
   text2: 'Text Muted',
-  text3: 'Text Faint',
   accent: 'Accent',
   success: 'Success',
   danger: 'Danger',
@@ -418,7 +407,7 @@ const CUSTOM_THEME_LABELS = {
 
 function openCustomThemeModal() {
   buildCustomThemeGrid(S.settings.customTheme || null);
-  document.getElementById('customThemeModal').style.display = 'flex';
+  openDialog(document.getElementById('customThemeModal'));
 }
 
 function buildCustomThemeGrid(colors) {
@@ -429,15 +418,12 @@ function buildCustomThemeGrid(colors) {
   Object.entries(CUSTOM_THEME_LABELS).forEach(([key, label]) => {
     const val = current[key] || defaults[key] || '#888888';
     const row = document.createElement('div');
-    row.className = 'field-row';
-    row.style.cssText = 'padding:6px 0;border-bottom:1px solid var(--border)';
+    row.className = 'flex items-center justify-between gap-4 py-2';
     row.innerHTML = `
-      <span class="field-label" style="font-size:12.5px">${label}</span>
-      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
-        <span class="ct-hex" style="font-size:11px;font-family:var(--mono);color:var(--text2)">${val}</span>
-        <input type="color" class="ct-pick" data-key="${key}" value="${val}"
-          style="width:32px;height:28px;border-radius:4px;border:1px solid var(--border);
-                 background:none;cursor:pointer;padding:2px"/>
+      <span class="text-sm font-medium">${label}</span>
+      <div class="flex items-center gap-2">
+        <span class="ct-hex text-muted-foreground font-mono text-xs">${val}</span>
+        <input type="color" class="ct-pick border-input bg-input h-8 w-10 cursor-pointer rounded-md border p-1 shadow-sm" data-key="${key}" value="${val}"/>
       </div>`;
     const pick = row.querySelector('.ct-pick');
     const hex = row.querySelector('.ct-hex');

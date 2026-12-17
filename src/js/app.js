@@ -1,7 +1,8 @@
 ﻿import { S } from './state.js';
 import { applyLang, detectSystemLang } from './lib/i18n.js';
 import { applyTheme } from './lib/themes.js';
-import { setView } from './components/ui.js';
+import { setView, setupDialogs } from './components/ui.js';
+import { enhanceSelects } from './components/select.js';
 import {
   renderQueue,
   updateBadge,
@@ -46,6 +47,8 @@ import {
 
   S.theme = S.settings.theme || 'dark';
   applyTheme(S.theme);
+  enhanceSelects();
+  setupDialogs();
   applyLang();
   applySettings();
 
