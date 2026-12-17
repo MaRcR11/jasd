@@ -68,7 +68,7 @@ function populateInfo(info) {
   if (info.uploader) parts.push(escHtml(info.uploader));
   if (info.view_count) parts.push(escHtml(formatCount(info.view_count) + ' views'));
   if (info.upload_date) parts.push(escHtml(formatDate(info.upload_date)));
-  subEl.innerHTML = parts.join('<span class="sep"> · </span>');
+  subEl.innerHTML = parts.join('<span> · </span>');
 }
 
 function populatePlaylist(info) {
@@ -84,15 +84,15 @@ function populatePlaylist(info) {
   list.innerHTML = '';
   (info.entries || []).forEach((entry) => {
     const wrap = document.createElement('div');
-    wrap.className = 'pl-entry';
+    wrap.className = 'flex items-center gap-3 px-4 py-2';
     const dur = entry.duration ? formatDuration(entry.duration) : '';
     wrap.innerHTML = `
-      <span class="pl-entry-num">${entry.index}</span>
-      <div class="pl-entry-thumb-wrap">
-        <img class="pl-entry-thumb" src="${escHtml(entry.thumbnail || '')}" alt="" />
-        ${dur ? `<span class="pl-entry-dur">${escHtml(dur)}</span>` : ''}
+      <span class="text-muted-foreground w-6 shrink-0 text-end font-mono text-xs">${entry.index}</span>
+      <div class="bg-muted relative h-[45px] w-20 shrink-0 overflow-hidden rounded-md">
+        <img class="h-full w-full object-cover" src="${escHtml(entry.thumbnail || '')}" alt="" />
+        ${dur ? `<span class="absolute end-1 bottom-1 rounded bg-black/75 px-1 font-mono text-[10px] text-white">${escHtml(dur)}</span>` : ''}
       </div>
-      <span class="pl-entry-title">${escHtml(entry.title)}</span>
+      <span class="min-w-0 flex-1 truncate text-sm">${escHtml(entry.title)}</span>
     `;
     list.appendChild(wrap);
   });
@@ -241,7 +241,7 @@ export async function startDownload() {
   if (!forceOverwrite && outputDir) {
     const existingPath = await window.api.checkOutputExists({ outputDir, title, ext });
     if (existingPath) {
-      const choice = await showOverwriteModal(existingPath.split(/[\\/]/).pop(), t);
+      const choice = await showOverwriteModal(existingPath.split(/[\\/]/).pop());
       if (choice === 'cancel') return;
       if (choice === 'skip') return;
       if (choice === 'overwrite') forceOverwrite = true;

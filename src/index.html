@@ -1,14 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <title>JASD</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -29,254 +24,386 @@
     </div>
 
     <div class="layout">
-      <aside class="sidebar">
-        <nav class="sidenav">
-          <button class="nav-item active" data-view="download">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M12 3v14m-6-6 6 6 6-6" />
-              <line x1="4" y1="21" x2="20" y2="21" />
-            </svg>
-            <span data-i18n="nav_download">Download</span>
-          </button>
-          <button class="nav-item" data-view="queue">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="3" y="3" width="18" height="4" rx="1" />
-              <rect x="3" y="10" width="18" height="4" rx="1" />
-              <rect x="3" y="17" width="12" height="4" rx="1" />
-            </svg>
-            <span data-i18n="nav_queue">Queue</span>
-            <span class="badge" id="queueBadge" style="display: none">0</span>
-          </button>
-          <button class="nav-item" data-view="settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
-              />
-            </svg>
-            <span data-i18n="nav_settings">Settings</span>
-            <span class="badge update-badge" id="updateBadge" style="display: none">1</span>
-          </button>
-        </nav>
-        <div class="sidebar-footer">
-          <span class="app-ver-text" id="appVerText">JASD</span>
-        </div>
-      </aside>
-
-      <main class="content">
-        <section class="view active" id="view-download">
-          <div class="dl-scroll">
-            <div class="url-wrap">
-              <div class="url-bar">
-                <svg
-                  class="url-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  type="text"
-                  id="urlInput"
-                  class="url-input"
-                  data-i18n-placeholder="url_placeholder"
-                  autocomplete="off"
-                  spellcheck="false"
+      <div class="border-border w-60 shrink-0 overflow-hidden border-r">
+        <aside class="bg-card flex h-full w-full flex-col overflow-hidden">
+          <nav class="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
+            <button class="nav-item active" data-view="download">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-download h-5 w-5 shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M12 15V3" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+              <span class="truncate whitespace-nowrap" data-i18n="nav_download">Download</span>
+            </button>
+            <button class="nav-item" data-view="queue">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-list h-5 w-5 shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M3 5h.01" />
+                <path d="M3 12h.01" />
+                <path d="M3 19h.01" />
+                <path d="M8 5h13" />
+                <path d="M8 12h13" />
+                <path d="M8 19h13" />
+              </svg>
+              <span class="truncate whitespace-nowrap" data-i18n="nav_queue">Queue</span>
+              <span class="badge badge-default ms-auto" id="queueBadge" style="display: none"
+                >0</span
+              >
+            </button>
+            <button class="nav-item" data-view="settings">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-settings h-5 w-5 shrink-0"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
                 />
-                <button class="btn-icon" id="btnPaste" title="Paste from clipboard">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span class="truncate whitespace-nowrap" data-i18n="nav_settings">Settings</span>
+              <span class="badge badge-default ms-auto" id="updateBadge" style="display: none"
+                >1</span
+              >
+            </button>
+          </nav>
+          <div class="border-border space-y-1 border-t px-2 py-2">
+            <span class="text-muted-foreground block px-3 py-1.5 text-xs" id="appVerText"
+              >JASD</span
+            >
+          </div>
+        </aside>
+      </div>
+
+      <main class="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <!-- ══ DOWNLOAD ═══════════════════════════════════════════════ -->
+        <section class="view active min-h-0 flex-1 flex-col" id="view-download">
+          <header class="page-header">
+            <h1 class="page-title" data-i18n="nav_download">Download</h1>
+          </header>
+          <div class="relative flex-1 overflow-y-auto overscroll-y-contain">
+            <div class="animate-fade-in space-y-4 p-4 sm:p-6">
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-search text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2"
+                    aria-hidden="true"
+                  >
+                    <path d="m21 21-4.34-4.34" />
+                    <circle cx="11" cy="11" r="8" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="urlInput"
+                    class="input ps-8"
+                    data-i18n-placeholder="url_placeholder"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <button class="btn btn-outline btn-icon" id="btnPaste" title="Paste from clipboard">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-clipboard-paste h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 14h8" />
+                    <path d="M16 4h2a2 2 0 0 1 2 2v2.37" />
+                    <path d="m17 17 3-3-3-3" />
+                    <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37" />
                     <rect x="8" y="2" width="8" height="4" rx="1" />
                   </svg>
                 </button>
-                <button class="btn-fetch" id="btnFetch">
+                <button class="btn btn-default btn-md gap-1.5" id="btnFetch">
                   <span data-i18n="btn_fetch">Fetch</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-right h-3.5 w-3.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
                   </svg>
                 </button>
               </div>
-            </div>
 
-            <div class="loading-state" id="loadingState" style="display: none">
-              <div class="spinner"></div>
-              <span data-i18n="fetching">Fetching media info…</span>
-            </div>
-
-            <div class="info-card" id="infoCard" style="display: none">
-              <div class="info-thumb-wrap">
-                <img class="info-thumb" id="infoThumb" src="" alt="" />
-                <div class="info-duration" id="infoDuration"></div>
+              <div
+                class="text-muted-foreground items-center justify-center gap-2 py-8 text-sm"
+                id="loadingState"
+                style="display: none"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-loader-circle h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                </svg>
+                <span data-i18n="fetching">Fetching media info…</span>
               </div>
-              <div class="info-meta">
-                <div class="info-title" id="infoTitle"></div>
-                <div class="info-sub" id="infoSub"></div>
-              </div>
-            </div>
 
-            <div class="playlist-panel" id="playlistPanel" style="display: none">
-              <div class="pl-header">
-                <div class="pl-thumb-wrap">
-                  <img class="pl-thumb" id="plThumb" src="" alt="" />
+              <div class="card flex gap-4 p-4" id="infoCard" style="display: none">
+                <div class="bg-muted relative h-[82px] w-36 shrink-0 overflow-hidden rounded-lg">
+                  <img class="h-full w-full object-cover" id="infoThumb" src="" alt="" />
+                  <div
+                    class="absolute end-1.5 bottom-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[11px] text-white empty:hidden"
+                    id="infoDuration"
+                  ></div>
                 </div>
-                <div class="pl-meta">
-                  <div class="pl-title" id="plTitle"></div>
-                  <div class="pl-sub" id="plSub"></div>
+                <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                  <div class="line-clamp-2 text-sm font-semibold" id="infoTitle"></div>
+                  <div
+                    class="text-muted-foreground flex flex-wrap items-center gap-1 text-xs"
+                    id="infoSub"
+                  ></div>
                 </div>
               </div>
-              <div class="pl-list" id="plList"></div>
-            </div>
 
-            <div class="options-panel" id="optionsPanel" style="display: none">
-              <div class="tab-bar">
-                <button class="tab active" data-tab="media" data-i18n="tab_media">Media</button>
-                <button class="tab" data-tab="options" data-i18n="tab_options">Options</button>
+              <div class="card overflow-hidden" id="playlistPanel" style="display: none">
+                <div class="border-border flex gap-4 border-b p-4">
+                  <div class="bg-muted h-[82px] w-36 shrink-0 overflow-hidden rounded-lg">
+                    <img class="h-full w-full object-cover" id="plThumb" src="" alt="" />
+                  </div>
+                  <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                    <div class="line-clamp-2 text-sm font-semibold" id="plTitle"></div>
+                    <div class="text-muted-foreground text-xs" id="plSub"></div>
+                  </div>
+                </div>
+                <div class="divide-border max-h-[260px] divide-y overflow-y-auto" id="plList"></div>
               </div>
 
-              <div class="tab-body active" id="tab-media">
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_mode">Mode</span>
-                  <div class="toggle-group" style="margin-left: auto">
-                    <button class="tgl active" id="modeVideo" data-i18n="mode_video">
-                      Video + Audio
+              <div class="card overflow-hidden" id="optionsPanel" style="display: none">
+                <div class="border-border border-b px-4 py-3">
+                  <div class="tabs-list">
+                    <button class="tabs-trigger tab active" data-tab="media" data-i18n="tab_media">
+                      Media
                     </button>
-                    <button class="tgl" id="modeAudio" data-i18n="mode_audio">Audio Only</button>
+                    <button class="tabs-trigger tab" data-tab="options" data-i18n="tab_options">
+                      Options
+                    </button>
                   </div>
                 </div>
 
-                <div id="videoSection">
-                  <div class="field-row">
-                    <span class="field-label" data-i18n="label_format">Format</span>
-                    <select
-                      id="containerSelect"
-                      class="sel"
-                      style="margin-left: auto; max-width: 200px"
-                    >
-                      <option value="mp4">MP4</option>
-                      <option value="mkv">MKV</option>
-                      <option value="webm">WebM</option>
-                      <option value="mov">MOV</option>
-                    </select>
-                  </div>
-                  <div class="field-row" id="videoAudioQualRow">
-                    <span class="field-label" data-i18n="label_video_audio_q">Audio Quality</span>
-                    <select
-                      id="videoAudioQualSelect"
-                      class="sel"
-                      style="margin-left: auto; max-width: 200px"
-                    >
-                      <option value="0" data-i18n="aud_best">Best (VBR 0)</option>
-                      <option value="2" data-i18n="aud_high">High (VBR 2)</option>
-                      <option value="5" data-i18n="aud_mid">Medium (VBR 5)</option>
-                      <option value="128K">128 kbps</option>
-                      <option value="192K">192 kbps</option>
-                      <option value="320K">320 kbps</option>
-                    </select>
-                  </div>
-                  <div class="field-row">
-                    <span class="field-label" data-i18n="label_quality">Video Quality</span>
-                    <select id="fmtSelect" class="sel" style="margin-left: auto; max-width: 200px">
-                      <option value="bestvideo+bestaudio/best">Best</option>
-                    </select>
+                <div class="tab-body active overflow-hidden" id="tab-media">
+                  <div class="-mt-px">
+                    <div class="setting-row">
+                      <span class="setting-label" data-i18n="label_mode">Mode</span>
+                      <div class="tabs-list">
+                        <button
+                          class="tabs-trigger tgl active"
+                          id="modeVideo"
+                          data-i18n="mode_video"
+                        >
+                          Video + Audio
+                        </button>
+                        <button class="tabs-trigger tgl" id="modeAudio" data-i18n="mode_audio">
+                          Audio Only
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="videoSection">
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_format">Format</span>
+                        <select id="containerSelect" class="sel" data-class="max-w-[200px]">
+                          <option value="mp4">MP4</option>
+                          <option value="mkv">MKV</option>
+                          <option value="webm">WebM</option>
+                          <option value="mov">MOV</option>
+                        </select>
+                      </div>
+                      <div class="setting-row" id="videoAudioQualRow">
+                        <span class="setting-label" data-i18n="label_video_audio_q"
+                          >Audio Quality</span
+                        >
+                        <select id="videoAudioQualSelect" class="sel" data-class="max-w-[200px]">
+                          <option value="0" data-i18n="aud_best">Best (VBR 0)</option>
+                          <option value="2" data-i18n="aud_high">High (VBR 2)</option>
+                          <option value="5" data-i18n="aud_mid">Medium (VBR 5)</option>
+                          <option value="128K">128 kbps</option>
+                          <option value="192K">192 kbps</option>
+                          <option value="320K">320 kbps</option>
+                        </select>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_quality">Video Quality</span>
+                        <select id="fmtSelect" class="sel" data-class="max-w-[200px]">
+                          <option value="bestvideo+bestaudio/best">Best</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div id="audioSection" style="display: none">
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_format">Format</span>
+                        <select id="audioFmtSelect" class="sel" data-class="max-w-[200px]">
+                          <option value="mp3">MP3</option>
+                          <option value="aac">AAC</option>
+                          <option value="flac">FLAC</option>
+                          <option value="opus">Opus</option>
+                          <option value="wav">WAV</option>
+                          <option value="m4a">M4A</option>
+                        </select>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_audio_quality"
+                          >Audio Quality</span
+                        >
+                        <select id="audioQualSelect" class="sel" data-class="max-w-[200px]">
+                          <option value="0" data-i18n="aud_best">Best (VBR 0)</option>
+                          <option value="2" data-i18n="aud_high">High (VBR 2)</option>
+                          <option value="5" data-i18n="aud_mid">Medium (VBR 5)</option>
+                          <option value="128K">128 kbps</option>
+                          <option value="192K">192 kbps</option>
+                          <option value="320K">320 kbps</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div id="audioSection" style="display: none">
-                  <div class="field-row">
-                    <span class="field-label" data-i18n="label_format">Format</span>
-                    <select
-                      id="audioFmtSelect"
-                      class="sel"
-                      style="margin-left: auto; max-width: 200px"
-                    >
-                      <option value="mp3">MP3</option>
-                      <option value="aac">AAC</option>
-                      <option value="flac">FLAC</option>
-                      <option value="opus">Opus</option>
-                      <option value="wav">WAV</option>
-                      <option value="m4a">M4A</option>
-                    </select>
+                <div class="tab-body overflow-hidden" id="tab-options">
+                  <div class="-mt-px">
+                    <div class="setting-row">
+                      <span class="setting-label" data-i18n="label_embed_thumb"
+                        >Embed Thumbnail</span
+                      >
+                      <label class="switch">
+                        <input type="checkbox" id="chkThumb" /><span class="slider"></span>
+                      </label>
+                    </div>
+                    <div class="setting-row">
+                      <span class="setting-label" data-i18n="label_embed_meta">Embed Metadata</span>
+                      <label class="switch">
+                        <input type="checkbox" id="chkMeta" checked /><span class="slider"></span>
+                      </label>
+                    </div>
+                    <div class="setting-row" id="chkSubsRow">
+                      <span class="setting-label" data-i18n="label_embed_subs"
+                        >Embed Subtitles</span
+                      >
+                      <label class="switch">
+                        <input type="checkbox" id="chkSubs" /><span class="slider"></span>
+                      </label>
+                    </div>
+                    <div class="setting-row" id="customFilenameRow">
+                      <span class="setting-label" data-i18n="label_filename">Custom Filename</span>
+                      <input
+                        type="text"
+                        id="customFilename"
+                        class="input max-w-[220px]"
+                        placeholder="Leave blank for media title"
+                      />
+                    </div>
+                    <div class="setting-row">
+                      <span class="setting-label" data-i18n="label_rate">Rate Limit</span>
+                      <input
+                        type="text"
+                        id="rateLimit"
+                        class="input max-w-[220px]"
+                        placeholder="e.g. 2M, 500K"
+                      />
+                    </div>
+                    <div class="setting-row" id="playlistItemsRow" style="display: none">
+                      <span class="setting-label" data-i18n="label_playlist">Playlist Items</span>
+                      <input
+                        type="text"
+                        id="playlistItems"
+                        class="input max-w-[220px]"
+                        placeholder="e.g. 1-5, 1,3,5"
+                      />
+                    </div>
                   </div>
-                  <div class="field-row">
-                    <span class="field-label" data-i18n="label_audio_quality">Audio Quality</span>
-                    <select
-                      id="audioQualSelect"
-                      class="sel"
-                      style="margin-left: auto; max-width: 200px"
-                    >
-                      <option value="0" data-i18n="aud_best">Best (VBR 0)</option>
-                      <option value="2" data-i18n="aud_high">High (VBR 2)</option>
-                      <option value="5" data-i18n="aud_mid">Medium (VBR 5)</option>
-                      <option value="128K">128 kbps</option>
-                      <option value="192K">192 kbps</option>
-                      <option value="320K">320 kbps</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="tab-body" id="tab-options">
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_embed_thumb">Embed Thumbnail</span>
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkThumb" /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_embed_meta">Embed Metadata</span>
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkMeta" checked /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row" id="chkSubsRow">
-                  <span class="field-label" data-i18n="label_embed_subs">Embed Subtitles</span>
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkSubs" /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row" id="customFilenameRow">
-                  <span class="field-label" data-i18n="label_filename">Custom Filename</span>
-                  <input
-                    type="text"
-                    id="customFilename"
-                    class="txt-input"
-                    style="margin-left: auto; max-width: 220px"
-                    placeholder="Leave blank for media title"
-                  />
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_rate">Rate Limit</span>
-                  <input
-                    type="text"
-                    id="rateLimit"
-                    class="txt-input"
-                    style="margin-left: auto; max-width: 220px"
-                    placeholder="e.g. 2M, 500K"
-                  />
-                </div>
-                <div class="field-row" id="playlistItemsRow" style="display: none">
-                  <span class="field-label" data-i18n="label_playlist">Playlist Items</span>
-                  <input
-                    type="text"
-                    id="playlistItems"
-                    class="txt-input"
-                    style="margin-left: auto; max-width: 220px"
-                    placeholder="e.g. 1-5, 1,3,5"
-                  />
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="dl-footer" id="dlFooter">
-            <button class="btn-download" id="btnDownload" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 3v14m-6-6 6 6 6-6" />
-                <line x1="4" y1="21" x2="20" y2="21" />
+          <div
+            class="border-border bg-background shrink-0 border-t px-4 py-3 sm:px-6"
+            id="dlFooter"
+          >
+            <button class="btn btn-default btn-lg w-full gap-1.5" id="btnDownload" disabled>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-download h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M12 15V3" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
               </svg>
               <span data-i18n="btn_download">Download</span>
             </button>
@@ -284,302 +411,362 @@
         </section>
 
         <!-- ══ QUEUE ══════════════════════════════════════════════════ -->
-        <section class="view" id="view-queue">
-          <div class="view-header">
-            <h2 data-i18n="nav_queue">Queue</h2>
-            <button class="btn-text" id="btnClearDone" data-i18n="btn_clear_done">
-              Clear Completed
-            </button>
-          </div>
-          <div class="queue-list" id="queueList">
-            <div class="empty-state" id="emptyQueue">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                <path d="M12 3v14m-6-6 6 6 6-6" />
-                <line x1="4" y1="21" x2="20" y2="21" />
-              </svg>
-              <p data-i18n="queue_empty">No downloads yet</p>
+        <section class="view min-h-0 flex-1 flex-col" id="view-queue">
+          <header class="page-header">
+            <h1 class="page-title" data-i18n="nav_queue">Queue</h1>
+            <div class="page-actions">
+              <button class="btn btn-outline btn-sm" id="btnClearDone" data-i18n="btn_clear_done">
+                Clear Completed
+              </button>
+            </div>
+          </header>
+          <div class="relative flex-1 overflow-y-auto overscroll-y-contain">
+            <div class="animate-fade-in p-4 sm:p-6">
+              <div class="border-border bg-background overflow-hidden rounded-xl border">
+                <div class="divide-border divide-y" id="queueList"></div>
+                <div class="text-muted-foreground py-16 text-center" id="emptyQueue">
+                  <span data-i18n="queue_empty">No downloads yet</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="view" id="view-settings">
-          <div class="view-header">
-            <h2 data-i18n="nav_settings">Settings</h2>
-            <button class="btn-text" id="btnRestoreDefaults" data-i18n="btn_restore_defaults">
-              Restore Defaults
-            </button>
-          </div>
-          <div class="settings-body">
-            <div class="sgroup">
-              <div class="sgroup-title" data-i18n="sgroup_downloads">Downloads</div>
-              <div class="sgroup-body">
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_output_folder">Output Folder</span>
-                  <div
-                    class="irow"
-                    style="margin-left: auto; flex: 1; min-width: 0; max-width: 360px"
-                  >
-                    <input
-                      type="text"
-                      id="settOutputDir"
-                      class="txt-input"
-                      style="flex: 1; min-width: 0"
-                      placeholder="~/Downloads"
-                      readonly
-                    />
-                    <button class="btn-secondary" id="btnSettFolder" data-i18n="btn_browse">
-                      Browse
-                    </button>
-                  </div>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_always_overwrite"
-                    >Always Overwrite</span
-                  >
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkAlwaysOverwrite" /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_prefer_opus">Prefer Opus Audio</span>
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkPreferOpus" /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_cache_bin_path"
-                    >Cache yt-dlp path on startup</span
-                  >
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkCacheBinPath" /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_no_check_certificate"
-                    >Skip SSL Certificate Verification</span
-                  >
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkNoCheckCertificate" /><span class="slider"></span>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_max_concurrent"
-                    >Parallel Downloads</span
-                  >
-                  <select
-                    id="settMaxConcurrent"
-                    class="sel"
-                    style="margin-left: auto; max-width: 100px"
-                  >
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                  </select>
-                </div>
-              </div>
+        <!-- ══ SETTINGS ═══════════════════════════════════════════════ -->
+        <section class="view min-h-0 flex-1 flex-col" id="view-settings">
+          <header class="page-header">
+            <h1 class="page-title" data-i18n="nav_settings">Settings</h1>
+            <div class="page-actions">
+              <button
+                class="btn btn-outline btn-sm"
+                id="btnRestoreDefaults"
+                data-i18n="btn_restore_defaults"
+              >
+                Restore Defaults
+              </button>
             </div>
-
-            <div class="sgroup">
-              <div class="sgroup-title" data-i18n="sgroup_language">Language &amp; Theme</div>
-              <div class="sgroup-body">
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_language">Language</span>
-                  <select id="settLang" class="sel" style="margin-left: auto; max-width: 200px">
-                    <option value="en">English</option>
-                    <option value="de">Deutsch</option>
-                    <option value="fr">Français</option>
-                    <option value="es">Español</option>
-                    <option value="it">Italiano</option>
-                    <option value="pt">Português</option>
-                    <option value="pt-BR">Português (Brasil)</option>
-                    <option value="ru">Русский</option>
-                    <option value="uk">Українська</option>
-                    <option value="zh">中文 (简体)</option>
-                    <option value="zh-TW">中文 (繁體)</option>
-                    <option value="ja">日本語</option>
-                    <option value="ko">한국어</option>
-                    <option value="ar">العربية</option>
-                    <option value="tr">Türkçe</option>
-                    <option value="pl">Polski</option>
-                    <option value="nl">Nederlands</option>
-                    <option value="sv">Svenska</option>
-                    <option value="da">Dansk</option>
-                    <option value="nb">Norsk</option>
-                    <option value="fi">Suomi</option>
-                    <option value="cs">Čeština</option>
-                    <option value="sk">Slovenčina</option>
-                    <option value="hu">Magyar</option>
-                    <option value="ro">Română</option>
-                    <option value="hr">Hrvatski</option>
-                    <option value="el">Ελληνικά</option>
-                    <option value="id">Bahasa Indonesia</option>
-                    <option value="vi">Tiếng Việt</option>
-                    <option value="th">ภาษาไทย</option>
-                  </select>
-                </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_theme">Theme</span>
-                  <select id="settTheme" class="sel" style="margin-left: auto; max-width: 200px">
-                    <option value="dark">Dark</option>
-                    <option value="light">Light</option>
-                    <option value="midnight">Midnight</option>
-                    <option value="ocean">Ocean</option>
-                    <option value="custom" data-i18n="theme_custom">Custom</option>
-                  </select>
-                </div>
-                <div class="field-row" id="customThemeRow" style="display: none">
-                  <span class="field-label" data-i18n="label_custom_colors">Custom Colors</span>
-                  <button
-                    class="btn-secondary"
-                    id="btnEditCustomTheme"
-                    style="margin-left: auto"
-                    data-i18n="btn_edit_colors"
-                  >
-                    Edit Colors…
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="sgroup">
-              <div class="sgroup-title" data-i18n="sgroup_cookies">Cookies</div>
-              <div class="sgroup-body">
-                <div class="cookie-status-row">
-                  <div class="cookie-dot" id="cookieDot"></div>
-                  <div class="cookie-info-col">
-                    <div class="cookie-status-text" id="cookieStatusText">No cookie file</div>
-                    <div class="cookie-hint" data-i18n="cookie_hint">
-                      Required for age-restricted or private content. Stored locally.
+          </header>
+          <div class="relative flex-1 overflow-y-auto overscroll-y-contain">
+            <div class="animate-fade-in p-4 sm:p-6">
+              <div class="space-y-8">
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_downloads">Downloads</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row">
+                        <span class="setting-label shrink-0" data-i18n="label_output_folder"
+                          >Output Folder</span
+                        >
+                        <div class="flex min-w-0 flex-1 items-center gap-2">
+                          <input
+                            type="text"
+                            id="settOutputDir"
+                            class="input min-w-0 flex-1"
+                            placeholder="~/Downloads"
+                            readonly
+                          />
+                          <button
+                            class="btn btn-outline btn-md"
+                            id="btnSettFolder"
+                            data-i18n="btn_browse"
+                          >
+                            Browse
+                          </button>
+                        </div>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_always_overwrite"
+                          >Always Overwrite</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkAlwaysOverwrite" /><span
+                            class="slider"
+                          ></span>
+                        </label>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_prefer_opus"
+                          >Prefer Opus Audio</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkPreferOpus" /><span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_cache_bin_path"
+                          >Cache yt-dlp path on startup</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkCacheBinPath" /><span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_no_check_certificate"
+                          >Skip SSL Certificate Verification</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkNoCheckCertificate" /><span
+                            class="slider"
+                          ></span>
+                        </label>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_max_concurrent"
+                          >Parallel Downloads</span
+                        >
+                        <select id="settMaxConcurrent" class="sel" data-class="max-w-[100px]">
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                          <option value="4">4</option>
+                          <option value="5">5</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
-                  <button
-                    class="btn-danger btn-sm"
-                    id="btnDeleteCookie"
-                    style="display: none; margin-left: auto"
-                    data-i18n="btn_remove"
-                  >
-                    Remove
-                  </button>
                 </div>
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_manual_import"
-                    >Import cookies.txt</span
-                  >
-                  <button
-                    class="btn-secondary"
-                    id="btnImportCookie"
-                    style="margin-left: auto"
-                    data-i18n="btn_choose_file"
-                  >
-                    Choose cookies.txt…
-                  </button>
-                </div>
-                <div class="helper-note" data-i18n="cookie_manual_note">
-                  Export cookies from your browser using the
-                  <strong>Get cookies.txt LOCALLY</strong>
-                  extension, then import here.
-                </div>
-              </div>
-            </div>
 
-            <div class="sgroup">
-              <div class="sgroup-title" data-i18n="sgroup_tools">Tools</div>
-              <div class="sgroup-body">
-                <div class="field-row">
-                  <span class="field-label">yt-dlp</span>
-                  <span class="tool-badge" id="settYtdlpVer">—</span>
-                </div>
-                <div class="field-row">
-                  <span class="field-label">ffmpeg</span>
-                  <span class="tool-badge" id="settFfmpegVer">—</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="sgroup">
-              <div class="sgroup-title" data-i18n="sgroup_updates">Updates</div>
-              <div class="sgroup-body">
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_check_updates_startup"
-                    >Check for updates on startup</span
-                  >
-                  <label class="switch" style="margin-left: auto">
-                    <input type="checkbox" id="chkCheckUpdates" checked /><span
-                      class="slider"
-                    ></span>
-                  </label>
-                </div>
-                <div class="field-row">
-                  <div id="updateStatusText" class="update-status-text"></div>
-                  <div class="irow" style="margin-left: auto; gap: 6px">
-                    <button
-                      class="btn-secondary"
-                      id="btnCancelUpdate"
-                      data-i18n="btn_cancel"
-                      style="display: none"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      class="btn-secondary update-install-btn"
-                      id="btnInstallUpdate"
-                      style="display: none"
-                    ></button>
-                    <button class="btn-secondary" id="btnCheckUpdate" data-i18n="btn_check_now">
-                      Check Now
-                    </button>
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_language">Language &amp; Theme</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_language">Language</span>
+                        <select id="settLang" class="sel" data-class="max-w-[200px]">
+                          <option value="en">English</option>
+                          <option value="de">Deutsch</option>
+                          <option value="fr">Français</option>
+                          <option value="es">Español</option>
+                          <option value="it">Italiano</option>
+                          <option value="pt">Português</option>
+                          <option value="pt-BR">Português (Brasil)</option>
+                          <option value="ru">Русский</option>
+                          <option value="uk">Українська</option>
+                          <option value="zh">中文 (简体)</option>
+                          <option value="zh-TW">中文 (繁體)</option>
+                          <option value="ja">日本語</option>
+                          <option value="ko">한국어</option>
+                          <option value="ar">العربية</option>
+                          <option value="tr">Türkçe</option>
+                          <option value="pl">Polski</option>
+                          <option value="nl">Nederlands</option>
+                          <option value="sv">Svenska</option>
+                          <option value="da">Dansk</option>
+                          <option value="nb">Norsk</option>
+                          <option value="fi">Suomi</option>
+                          <option value="cs">Čeština</option>
+                          <option value="sk">Slovenčina</option>
+                          <option value="hu">Magyar</option>
+                          <option value="ro">Română</option>
+                          <option value="hr">Hrvatski</option>
+                          <option value="el">Ελληνικά</option>
+                          <option value="id">Bahasa Indonesia</option>
+                          <option value="vi">Tiếng Việt</option>
+                          <option value="th">ภาษาไทย</option>
+                        </select>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_theme">Theme</span>
+                        <select id="settTheme" class="sel" data-class="max-w-[200px]">
+                          <option value="dark">Dark</option>
+                          <option value="light">Light</option>
+                          <option value="midnight">Midnight</option>
+                          <option value="ocean">Ocean</option>
+                          <option value="custom" data-i18n="theme_custom">Custom</option>
+                        </select>
+                      </div>
+                      <div class="setting-row" id="customThemeRow" style="display: none">
+                        <span class="setting-label" data-i18n="label_custom_colors"
+                          >Custom Colors</span
+                        >
+                        <button
+                          class="btn btn-outline btn-md"
+                          id="btnEditCustomTheme"
+                          data-i18n="btn_edit_colors"
+                        >
+                          Edit Colors…
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div class="update-dl-progress" id="updateDlProgress" style="display: none">
-                  <div class="update-dl-bar" id="updateDlBar"></div>
-                </div>
-              </div>
-            </div>
 
-            <div class="sgroup">
-              <div class="sgroup-body">
-                <div class="field-row">
-                  <span class="field-label" data-i18n="label_log_file">Log File</span>
-                  <div class="irow" style="margin-left: auto; gap: 6px">
-                    <button class="btn-secondary" id="btnOpenLog" data-i18n="btn_open_log">
-                      Open in Editor
-                    </button>
-                    <button class="btn-secondary" id="btnViewLog" data-i18n="btn_view_log">
-                      View
-                    </button>
-                    <button class="btn-secondary" id="btnClearLog" data-i18n="btn_clear_log">
-                      Clear
-                    </button>
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_cookies">Cookies</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row items-start">
+                        <div class="flex min-w-0 flex-1 items-start gap-2.5">
+                          <div class="cookie-dot" id="cookieDot"></div>
+                          <div class="min-w-0 space-y-0.5">
+                            <span class="block text-sm font-medium" id="cookieStatusText"
+                              >No cookie file</span
+                            >
+                            <span
+                              class="cookie-hint text-muted-foreground block text-xs"
+                              data-i18n="cookie_hint"
+                            >
+                              Required for age-restricted or private content. Stored locally.
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          class="btn btn-destructive btn-sm"
+                          id="btnDeleteCookie"
+                          style="display: none"
+                          data-i18n="btn_remove"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_manual_import"
+                          >Import cookies.txt</span
+                        >
+                        <button
+                          class="btn btn-outline btn-md"
+                          id="btnImportCookie"
+                          data-i18n="btn_choose_file"
+                        >
+                          Choose cookies.txt…
+                        </button>
+                      </div>
+                      <div class="helper-note" data-i18n="cookie_manual_note">
+                        Export cookies from your browser using the
+                        <strong>Get cookies.txt LOCALLY</strong>
+                        extension, then import here.
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <div class="sgroup">
-              <div class="sgroup-title" data-i18n="sgroup_about">About</div>
-              <div class="sgroup-body">
-                <div class="about-block">
-                  <div class="about-logo">
-                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-                      <defs>
-                        <linearGradient id="logoGradAbout" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stop-color="#5b7cf6" />
-                          <stop offset="100%" stop-color="#7c5cf6" />
-                        </linearGradient>
-                      </defs>
-                      <rect width="32" height="32" rx="7" fill="url(#logoGradAbout)" />
-                      <path d="M10 8l14 8-14 8V8z" fill="white" />
-                    </svg>
-                    <span>JASD</span>
-                    <span class="about-ver" id="aboutVer"></span>
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_tools">Tools</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row">
+                        <span class="setting-label">yt-dlp</span>
+                        <span class="tool-badge" id="settYtdlpVer">—</span>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label">ffmpeg</span>
+                        <span class="tool-badge" id="settFfmpegVer">—</span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="about-desc">Just A Simple Downloader</div>
-                  <div class="about-desc" style="margin-top: 6px">
-                    <a href="#" class="about-link" data-href="https://github.com/MaRcR11/jasd"
-                      >github.com/MaRcR11/jasd</a
-                    >
+                </div>
+
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_updates">Updates</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_check_updates_startup"
+                          >Check for updates on startup</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkCheckUpdates" checked /><span
+                            class="slider"
+                          ></span>
+                        </label>
+                      </div>
+                      <div class="setting-row">
+                        <div id="updateStatusText" class="update-status-text"></div>
+                        <div class="ms-auto flex items-center gap-2">
+                          <button
+                            class="btn btn-outline btn-md"
+                            id="btnCancelUpdate"
+                            data-i18n="btn_cancel"
+                            style="display: none"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            class="btn btn-default btn-md"
+                            id="btnInstallUpdate"
+                            style="display: none"
+                          ></button>
+                          <button
+                            class="btn btn-outline btn-md"
+                            id="btnCheckUpdate"
+                            data-i18n="btn_check_now"
+                          >
+                            Check Now
+                          </button>
+                        </div>
+                      </div>
+                      <div class="px-4 pb-4" id="updateDlProgress" style="display: none">
+                        <div class="progress">
+                          <div class="progress-bar" id="updateDlBar" style="width: 0%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_logs">Logs</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_log_file">Log File</span>
+                        <div class="flex items-center gap-2">
+                          <button
+                            class="btn btn-outline btn-sm"
+                            id="btnOpenLog"
+                            data-i18n="btn_open_log"
+                          >
+                            Open in Editor
+                          </button>
+                          <button
+                            class="btn btn-outline btn-sm"
+                            id="btnViewLog"
+                            data-i18n="btn_view_log"
+                          >
+                            View
+                          </button>
+                          <button
+                            class="btn btn-outline btn-sm"
+                            id="btnClearLog"
+                            data-i18n="btn_clear_log"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_about">About</h2>
+                  <div class="row-list">
+                    <div class="space-y-1.5 p-4">
+                      <div class="about-logo">
+                        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                          <defs>
+                            <linearGradient id="logoGradAbout" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stop-color="#5b7cf6" />
+                              <stop offset="100%" stop-color="#7c5cf6" />
+                            </linearGradient>
+                          </defs>
+                          <rect width="32" height="32" rx="7" fill="url(#logoGradAbout)" />
+                          <path d="M10 8l14 8-14 8V8z" fill="white" />
+                        </svg>
+                        <span>JASD</span>
+                        <span
+                          class="text-muted-foreground ms-0.5 text-xs font-normal"
+                          id="aboutVer"
+                        ></span>
+                      </div>
+                      <p class="text-muted-foreground text-sm">Just A Simple Downloader</p>
+                      <a
+                        href="#"
+                        class="about-link text-primary text-sm hover:underline"
+                        data-href="https://github.com/MaRcR11/jasd"
+                        >github.com/MaRcR11/jasd</a
+                      >
+                    </div>
                   </div>
                 </div>
               </div>
@@ -589,125 +776,226 @@
       </main>
     </div>
 
-    <div class="dl-overlay" id="dlOverlay" style="display: none">
-      <div class="dl-ov-header">
-        <div class="dl-ov-title" id="dlOvTitle">Downloading…</div>
-        <button class="btn-icon-sm btn-icon-danger" id="btnCancelDl" title="Cancel">
-          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
-            <line x1="1" y1="1" x2="11" y2="11" />
-            <line x1="11" y1="1" x2="1" y2="11" />
+    <!-- Active download -->
+    <div
+      class="bg-card border-border fixed end-6 bottom-6 z-40 w-72 rounded-xl border p-4 shadow-lg"
+      id="dlOverlay"
+      style="display: none"
+    >
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1 truncate text-sm font-medium" id="dlOvTitle">Downloading…</div>
+        <button
+          class="btn btn-ghost btn-icon hover:text-destructive h-8 w-8"
+          id="btnCancelDl"
+          title="Cancel"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
           </svg>
         </button>
       </div>
-      <div class="prog-wrap"><div class="prog-bar" id="dlProgBar"></div></div>
-      <div class="dl-ov-stats">
+      <div class="progress mb-2"><div class="progress-bar" id="dlProgBar"></div></div>
+      <div class="text-muted-foreground flex justify-between text-xs tabular-nums">
         <span id="dlOvPct">0%</span>
         <span id="dlOvSpeed"></span>
         <span id="dlOvEta"></span>
       </div>
     </div>
 
-    <div class="modal-overlay" id="playlistOverwriteModal" style="display: none">
-      <div class="modal-box ow-modal-box">
-        <div class="ow-icon">
+    <!-- Dialogs -->
+    <div class="dialog-root" id="playlistOverwriteModal" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div class="dialog-content" role="dialog" aria-modal="true" data-state="closed">
+        <div class="dialog-header">
+          <h2 class="dialog-title">Files already exist</h2>
+          <p class="dialog-description" id="plOwMsg">
+            Some files already exist in the output folder.
+          </p>
+        </div>
+        <div class="dialog-footer flex-wrap gap-2 sm:space-x-0">
+          <button class="btn btn-outline btn-md" id="btnPlOwCancel">Cancel</button>
+          <button class="btn btn-outline btn-md" id="btnPlOwSkip">Skip Existing</button>
+          <button class="btn btn-destructive btn-md min-w-[90px] gap-1.5" id="btnPlOwOverwrite">
+            Overwrite All
+          </button>
+        </div>
+        <button class="dialog-close" data-dialog-close>
           <svg
-            viewBox="0 0 24 24"
-            width="40"
-            height="40"
-            fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x h-4 w-4"
+            aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="11" fill="var(--warn)" opacity="0.15" />
-            <circle cx="12" cy="12" r="11" stroke="var(--warn)" stroke-width="1.6" />
-            <rect x="11" y="7" width="2" height="6" rx="1" fill="var(--warn)" />
-            <circle cx="12" cy="16.5" r="1.2" fill="var(--warn)" />
-          </svg>
-        </div>
-        <div class="ow-title">Files already exist</div>
-        <div class="ow-msg" id="plOwMsg">Some files already exist in the output folder.</div>
-        <div class="ow-actions">
-          <button class="btn-secondary" id="btnPlOwCancel">Cancel</button>
-          <button class="btn-secondary" id="btnPlOwSkip">Skip Existing</button>
-          <button class="btn-ow-replace" id="btnPlOwOverwrite">Overwrite All</button>
-        </div>
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" /></svg
+          ><span class="sr-only">Close</span>
+        </button>
       </div>
     </div>
 
-    <div class="modal-overlay" id="overwriteModal" style="display: none">
-      <div class="modal-box ow-modal-box">
-        <div class="ow-icon">
-          <svg
-            viewBox="0 0 24 24"
-            width="40"
-            height="40"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <circle cx="12" cy="12" r="11" fill="var(--warn)" opacity="0.15" />
-            <circle cx="12" cy="12" r="11" stroke="var(--warn)" stroke-width="1.6" />
-            <rect x="11" y="7" width="2" height="6" rx="1" fill="var(--warn)" />
-            <circle cx="12" cy="16.5" r="1.2" fill="var(--warn)" />
-          </svg>
+    <div class="dialog-root" id="overwriteModal" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div class="dialog-content" role="dialog" aria-modal="true" data-state="closed">
+        <div class="dialog-header">
+          <h2 class="dialog-title" data-i18n="overwrite_title">File already exists</h2>
+          <p class="dialog-description" data-i18n="overwrite_msg">
+            A file with a similar name already exists in the output folder.
+          </p>
         </div>
-        <div class="ow-title" data-i18n="overwrite_title">File already exists</div>
-        <div class="ow-msg" data-i18n="overwrite_msg">
-          A file with a similar name already exists in the output folder.
-        </div>
-        <code class="ow-filename" id="overwriteFilename"></code>
-        <div class="ow-actions">
-          <button class="btn-secondary" id="btnOwCancel" data-i18n="overwrite_cancel">
+        <code
+          class="bg-muted text-muted-foreground block truncate rounded-md px-2 py-1.5 font-mono text-xs"
+          id="overwriteFilename"
+        ></code>
+        <div class="dialog-footer flex-wrap gap-2 sm:space-x-0">
+          <button class="btn btn-outline btn-md" id="btnOwCancel" data-i18n="overwrite_cancel">
             Cancel
           </button>
-          <button class="btn-secondary" id="btnOwSkip" data-i18n="overwrite_skip">Skip</button>
-          <button class="btn-ow-replace" id="btnOwReplace" data-i18n="overwrite_replace">
+          <button class="btn btn-outline btn-md" id="btnOwSkip" data-i18n="overwrite_skip">
+            Skip
+          </button>
+          <button
+            class="btn btn-destructive btn-md min-w-[90px] gap-1.5"
+            id="btnOwReplace"
+            data-i18n="overwrite_replace"
+          >
             Overwrite
           </button>
         </div>
+        <button class="dialog-close" data-dialog-close>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" /></svg
+          ><span class="sr-only">Close</span>
+        </button>
       </div>
     </div>
 
-    <div class="modal-overlay" id="logModal" style="display: none">
-      <div class="modal-box log-modal-box">
-        <div class="log-modal-header">
-          <span data-i18n="sgroup_logs">Logs</span>
-          <button class="btn-icon-sm" id="btnCloseLog">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
-              <line x1="1" y1="1" x2="11" y2="11" />
-              <line x1="11" y1="1" x2="1" y2="11" />
-            </svg>
-          </button>
+    <div class="dialog-root" id="logModal" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div
+        class="dialog-content h-[68vh] max-w-3xl grid-rows-[auto_minmax(0,1fr)]"
+        role="dialog"
+        aria-modal="true"
+        data-state="closed"
+      >
+        <div class="dialog-header">
+          <h2 class="dialog-title" data-i18n="sgroup_logs">Logs</h2>
         </div>
-        <pre class="log-content" id="logContent"></pre>
-        <div class="log-loading" id="logLoading" style="display: none">
-          <div class="log-loading-spinner"></div>
+        <pre
+          class="border-border bg-background text-muted-foreground overflow-auto rounded-md border p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap select-text"
+          id="logContent"
+        ></pre>
+        <div
+          class="text-muted-foreground flex-col items-center justify-center gap-2 text-sm"
+          id="logLoading"
+          style="display: none"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-loader-circle h-4 w-4 animate-spin"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
           <span>Loading…</span>
         </div>
+        <button class="dialog-close" id="btnCloseLog" data-dialog-close>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" /></svg
+          ><span class="sr-only">Close</span>
+        </button>
       </div>
     </div>
 
-    <div class="modal-overlay" id="customThemeModal" style="display: none">
-      <div class="modal-box" style="max-width: 420px; padding: 24px 24px 20px">
-        <div
-          style="font-weight: 600; font-size: 1rem; margin-bottom: 16px"
-          data-i18n="modal_custom_theme_title"
-        ></div>
-        <div class="custom-theme-grid" id="customThemeGrid"></div>
-        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px">
-          <button class="btn-secondary" id="btnCustomThemeReset" data-i18n="btn_reset">
+    <div class="dialog-root" id="customThemeModal" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div class="dialog-content max-w-md" role="dialog" aria-modal="true" data-state="closed">
+        <div class="dialog-header">
+          <h2 class="dialog-title" data-i18n="modal_custom_theme_title"></h2>
+        </div>
+        <div class="divide-border max-h-[55vh] divide-y overflow-y-auto" id="customThemeGrid"></div>
+        <div class="dialog-footer gap-2">
+          <button class="btn btn-outline btn-md" id="btnCustomThemeReset" data-i18n="btn_reset">
             Reset to Dark
           </button>
-          <button class="btn-secondary" id="btnCustomThemeCancel" data-i18n="btn_cancel">
+          <button class="btn btn-outline btn-md" id="btnCustomThemeCancel" data-i18n="btn_cancel">
             Cancel
           </button>
-          <button
-            class="btn-download"
-            id="btnCustomThemeSave"
-            style="padding: 8px 18px; font-size: 0.875rem"
-            data-i18n="btn_save"
-          >
+          <button class="btn btn-default btn-md" id="btnCustomThemeSave" data-i18n="btn_save">
             Save
           </button>
         </div>
+        <button class="dialog-close" data-dialog-close>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" /></svg
+          ><span class="sr-only">Close</span>
+        </button>
       </div>
     </div>
 
