@@ -38,6 +38,7 @@
   label_prefer_opus: 'Preferisci audio Opus',
   label_cache_bin_path: "Memorizza percorso yt-dlp all'avvio",
   label_no_check_certificate: 'Salta la verifica del certificato SSL',
+  label_proxy: 'Proxy',
   label_max_concurrent: 'Download paralleli',
   label_custom_colors: 'Colori personalizzati',
   mode_video: 'Video + Audio',

@@ -38,6 +38,7 @@
   label_prefer_opus: 'Opus hang előnyben részesítése',
   label_cache_bin_path: 'yt-dlp elérési út gyorsítótárazása indításkor',
   label_no_check_certificate: 'SSL-tanúsítvány ellenőrzésének kihagyása',
+  label_proxy: 'Proxy',
   label_max_concurrent: 'Párhuzamos letöltések',
   label_custom_colors: 'Egyéni színek',
   mode_video: 'Videó + Hang',

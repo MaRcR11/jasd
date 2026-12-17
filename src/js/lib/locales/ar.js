@@ -38,6 +38,7 @@
   label_prefer_opus: 'تفضيل صوت Opus',
   label_cache_bin_path: 'تخزين مسار yt-dlp مؤقتاً عند بدء التشغيل',
   label_no_check_certificate: 'تخطي التحقق من شهادة SSL',
+  label_proxy: 'الوكيل',
   label_max_concurrent: 'التنزيلات المتوازية',
   label_custom_colors: 'ألوان مخصصة',
   mode_video: 'فيديو + صوت',
