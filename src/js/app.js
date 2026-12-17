@@ -23,6 +23,7 @@ import {
   setupSettingsListeners,
   checkForUpdate,
 } from './services/settings.js';
+import { setupTrackList, loadTrackList } from './services/tracklist.js';
 
 (async () => {
   [S.settings, S.queue] = await Promise.all([
@@ -68,6 +69,8 @@ import {
   wireDownloadEvents();
   setupListeners();
   setupSettingsListeners();
+  setupTrackList();
+  loadTrackList();
 
   if (S.settings.checkForUpdates !== false) {
     setTimeout(() => checkForUpdate(true), 4000);

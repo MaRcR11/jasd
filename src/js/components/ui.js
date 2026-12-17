@@ -39,7 +39,8 @@ function getToaster() {
   return ol;
 }
 
-export function showToast(msg, type = 'info', openDir = null) {
+// action: a folder path (adds "Open Folder") or { label, onClick }.
+export function showToast(msg, type = 'info', action = null) {
   const ol = getToaster();
   ol.dir = document.documentElement.dir || 'ltr';
   ol.querySelectorAll('[data-sonner-toast][data-removed="false"]').forEach((li) => li._dismiss());
@@ -86,13 +87,15 @@ export function showToast(msg, type = 'info', openDir = null) {
   content.appendChild(title);
   li.appendChild(content);
 
-  if (openDir) {
+  if (action) {
+    const custom = typeof action === 'object';
     const btn = document.createElement('button');
     btn.setAttribute('data-button', 'true');
     btn.setAttribute('data-action', 'true');
-    btn.textContent = 'Open Folder';
+    btn.textContent = custom ? action.label : 'Open Folder';
     btn.onclick = () => {
-      window.api.openFolder(openDir);
+      if (custom) action.onClick();
+      else window.api.openFolder(action);
       li._dismiss();
     };
     li.appendChild(btn);

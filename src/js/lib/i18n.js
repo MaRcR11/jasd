@@ -65,7 +65,7 @@ export const I18N = {
 };
 
 export function t(key) {
-  return (I18N[S.lang] || I18N.en)[key] || key;
+  return (I18N[S.lang] || I18N.en)[key] || I18N.en[key] || key;
 }
 
 export function applyLang() {
@@ -81,9 +81,13 @@ export function applyLang() {
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
   const sel = document.getElementById('settLang');
   if (sel) sel.value = S.lang;
   document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  document.dispatchEvent(new Event('jasd:lang'));
 }
 
 export function detectSystemLang() {

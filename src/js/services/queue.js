@@ -14,7 +14,11 @@ const ICON_BTN = 'btn btn-ghost btn-icon h-8 w-8';
 
 function rowBody(title, badgeHtml, statusText = '') {
   return `
-    <img class="qi-thumb bg-muted h-9 w-16 shrink-0 rounded-md object-cover" src="${escHtml(title.thumb || '')}" alt=""/>
+    ${
+      title.thumb
+        ? `<img class="qi-thumb bg-muted h-9 w-16 shrink-0 rounded-md object-cover" src="${escHtml(title.thumb)}" alt=""/>`
+        : `<div class="qi-thumb bg-muted text-muted-foreground flex h-9 w-16 shrink-0 items-center justify-center rounded-md">${icon('list-music')}</div>`
+    }
     <div class="qi-body min-w-0 flex-1">
       <div class="flex min-w-0 items-center gap-2">
         <p class="qi-title min-w-0 truncate text-sm font-medium">${escHtml(title.text)}</p>
