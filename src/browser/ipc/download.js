@@ -23,6 +23,7 @@ function partialHash(filePath) {
 }
 const { getYtDlpPath } = require('../utils/ytdlp');
 const { writeLog } = require('../utils/logger');
+const { createProgressTracker } = require('../utils/progress');
 
 const activeDownloads = new Map();
 const cancelledIds = new Set();
@@ -236,19 +237,13 @@ function register(mainWindow, cookiePath) {
     activeDownloads.set(downloadId, { proc, outDir, tmpDir });
     cancelledIds.delete(downloadId);
 
+    const progress = createProgressTracker();
     proc.stdout.on('data', (data) => {
-      const line = data.toString();
-      writeLog(`[dl:${downloadId}] ${line.trim()}`);
-      const pctMatch = line.match(/(\d+\.?\d*)%/);
-      const speedMatch = line.match(/at\s+([\d.]+\s*\w+\/s)/);
-      const etaMatch = line.match(/ETA\s+([\d:]+)/);
-      if (pctMatch) {
-        mainWindow.webContents.send('download-progress', {
-          downloadId,
-          percent: parseFloat(pctMatch[1]),
-          speed: speedMatch?.[1]?.trim() || '',
-          eta: etaMatch?.[1] || '',
-        });
+      const text = data.toString();
+      writeLog(`[dl:${downloadId}] ${text.trim()}`);
+      const updates = progress.push(text);
+      if (updates.length) {
+        mainWindow.webContents.send('download-progress', { downloadId, ...updates.at(-1) });
       }
     });
 
