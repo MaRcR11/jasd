@@ -272,4 +272,8 @@
   drop_hint: 'Déposez des liens à télécharger',
   drop_no_links: 'Aucun lien trouvé dans ce qui a été déposé',
   label_fetch_on_paste: 'Charger les liens au collage',
+  label_keep_awake: 'Garder le PC éveillé pendant les téléchargements',
+  label_minimize_tray: 'Réduire dans la zone de notification',
+  tray_show: 'Afficher JASD',
+  tray_quit: 'Quitter',
 };

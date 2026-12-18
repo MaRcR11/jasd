@@ -271,4 +271,8 @@
   drop_hint: 'Largue ligações para transferir',
   drop_no_links: 'Nenhuma ligação encontrada no que foi largado',
   label_fetch_on_paste: 'Carregar ligações ao colar',
+  label_keep_awake: 'Manter o PC ativo durante as transferências',
+  label_minimize_tray: 'Minimizar para a área de notificação',
+  tray_show: 'Mostrar JASD',
+  tray_quit: 'Sair',
 };

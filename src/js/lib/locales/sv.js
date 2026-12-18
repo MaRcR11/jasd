@@ -272,4 +272,8 @@
   drop_hint: 'Släpp länkar för att ladda ner',
   drop_no_links: 'Inga länkar hittades i det som släpptes',
   label_fetch_on_paste: 'Hämta länkar när du klistrar in',
+  label_keep_awake: 'Håll datorn vaken under nedladdning',
+  label_minimize_tray: 'Minimera till systemfältet',
+  tray_show: 'Visa JASD',
+  tray_quit: 'Avsluta',
 };

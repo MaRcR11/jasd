@@ -272,4 +272,8 @@
   drop_hint: 'Ispustite poveznice za preuzimanje',
   drop_no_links: 'U ispuštenom sadržaju nema poveznica',
   label_fetch_on_paste: 'Učitaj poveznice pri lijepljenju',
+  label_keep_awake: 'Ne daj računalu da zaspi tijekom preuzimanja',
+  label_minimize_tray: 'Minimiziraj u traku sustava',
+  tray_show: 'Prikaži JASD',
+  tray_quit: 'Izlaz',
 };

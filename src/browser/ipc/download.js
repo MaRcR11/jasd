@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { createKeepAwake } = require('../utils/keep-awake');
 
 const PARTIAL_HASH_BYTES = 1024 * 1024; // first 1 MB
 
@@ -65,7 +66,25 @@ function findTrack(ytdlp, query, { net, downloadId, register }) {
   });
 }
 
-const activeDownloads = new Map();
+// Running downloads; while there are any the PC is kept awake (unless turned off).
+let keepAwake = () => {};
+class ActiveMap extends Map {
+  set(k, v) {
+    super.set(k, v);
+    keepAwake(this.size > 0);
+    return this;
+  }
+  delete(k) {
+    const had = super.delete(k);
+    keepAwake(this.size > 0);
+    return had;
+  }
+  clear() {
+    super.clear();
+    keepAwake(false);
+  }
+}
+const activeDownloads = new ActiveMap();
 const cancelledIds = new Set();
 const pausedIds = new Set();
 // Temp folders of paused downloads: kept so a resume continues the .part files.
@@ -91,7 +110,16 @@ function killTree(proc) {
   }, 1000);
 }
 
-function register(mainWindow, cookiePath, archivePath) {
+function register(mainWindow, cookiePath, archivePath, settingsPath) {
+  if (settingsPath) {
+    const { powerSaveBlocker } = require('electron');
+    const { readJSON } = require('../utils/storage');
+    keepAwake = createKeepAwake(
+      powerSaveBlocker,
+      () => readJSON(settingsPath, {}).keepAwake !== false
+    );
+    ipcMain.on('keep-awake-changed', () => keepAwake(activeDownloads.size > 0));
+  }
   const cookieFile = () => (fs.existsSync(cookiePath) ? cookiePath : null);
   const send = (channel, data) => {
     if (!mainWindow.isDestroyed()) mainWindow.webContents.send(channel, data);

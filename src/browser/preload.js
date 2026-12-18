@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('api', {
   maximize: () => ipcRenderer.send('window-maximize'),
   close: () => ipcRenderer.send('window-close'),
   focusWindow: () => ipcRenderer.send('window-focus'),
+  setTrayOptions: (o) => ipcRenderer.send('tray-options', o),
+  keepAwakeChanged: () => ipcRenderer.send('keep-awake-changed'),
 
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   checkTools: () => ipcRenderer.invoke('check-tools'),

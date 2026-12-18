@@ -272,4 +272,8 @@
   drop_hint: 'Pudota linkit ladattavaksi',
   drop_no_links: 'Pudotetusta sisällöstä ei löytynyt linkkejä',
   label_fetch_on_paste: 'Hae linkit liitettäessä',
+  label_keep_awake: 'Pidä tietokone hereillä latausten aikana',
+  label_minimize_tray: 'Pienennä ilmaisinalueelle',
+  tray_show: 'Näytä JASD',
+  tray_quit: 'Lopeta',
 };

@@ -271,4 +271,8 @@
   drop_hint: 'วางลิงก์เพื่อดาวน์โหลด',
   drop_no_links: 'ไม่พบลิงก์ในสิ่งที่วาง',
   label_fetch_on_paste: 'ดึงลิงก์เมื่อวาง',
+  label_keep_awake: 'ไม่ให้พีซีเข้าสู่โหมดสลีประหว่างดาวน์โหลด',
+  label_minimize_tray: 'ย่อไปที่ถาดระบบ',
+  tray_show: 'แสดง JASD',
+  tray_quit: 'ออก',
 };

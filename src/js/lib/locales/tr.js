@@ -272,4 +272,8 @@
   drop_hint: 'İndirmek için bağlantıları bırakın',
   drop_no_links: 'Bırakılan içerikte bağlantı bulunamadı',
   label_fetch_on_paste: 'Yapıştırınca bağlantıları getir',
+  label_keep_awake: 'İndirme sırasında bilgisayarı uyanık tut',
+  label_minimize_tray: 'Sistem tepsisine küçült',
+  tray_show: 'JASD’yi göster',
+  tray_quit: 'Çık',
 };

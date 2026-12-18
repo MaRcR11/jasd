@@ -272,4 +272,8 @@
   drop_hint: 'Upuść linki, aby pobrać',
   drop_no_links: 'Nie znaleziono linków w upuszczonej zawartości',
   label_fetch_on_paste: 'Wczytuj linki po wklejeniu',
+  label_keep_awake: 'Nie usypiaj komputera podczas pobierania',
+  label_minimize_tray: 'Minimalizuj do zasobnika',
+  tray_show: 'Pokaż JASD',
+  tray_quit: 'Zakończ',
 };

@@ -272,4 +272,8 @@
   drop_hint: 'Slip links for at downloade',
   drop_no_links: 'Ingen links fundet i det, der blev sluppet',
   label_fetch_on_paste: 'Hent links ved indsæt',
+  label_keep_awake: 'Hold pc’en vågen under download',
+  label_minimize_tray: 'Minimer til meddelelsesområdet',
+  tray_show: 'Vis JASD',
+  tray_quit: 'Afslut',
 };
