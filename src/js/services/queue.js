@@ -57,8 +57,10 @@ export function processNextInQueue() {
   const max = Number(S.settings.maxConcurrent) || 1;
 
   while (S.activeDownloadIds.size < max) {
-    const next = S.queue.find((q) => q.status === 'queued' && q.opts);
+    const now = Date.now();
+    const next = S.queue.find((q) => q.status === 'queued' && q.opts && !(q.retryAt > now));
     if (!next) break;
+    delete next.retryAt;
 
     next.status = 'downloading';
     next.stage = next.opts.search ? 'searching' : 'starting';
@@ -94,6 +96,7 @@ export function enqueueDownload(qItem) {
 
 // Stages before yt-dlp reports progress; they keep the percent a resumed download had.
 const EARLY_STAGES = new Set(['searching', 'starting']);
+let lastProgressSave = 0;
 
 export function onProgress(data) {
   const { downloadId, speed, eta, stage = 'downloading' } = data;
@@ -101,6 +104,11 @@ export function onProgress(data) {
   if (!item || item.status !== 'downloading') return;
   const percent = EARLY_STAGES.has(stage) ? item.percent || 0 : data.percent;
   patchQueue(downloadId, { percent, speed, eta, stage });
+  // Saved now and then so a restart shows how far a download had come.
+  if (Date.now() - lastProgressSave > 5000) {
+    lastProgressSave = Date.now();
+    persistQueue();
+  }
   if (downloadId === primaryActiveId()) {
     document.getElementById('dlProgBar').style.width = `${percent}%`;
     document.getElementById('dlOvPct').textContent = `${Math.round(percent)}%`;
@@ -145,12 +153,34 @@ export function onComplete(data) {
   syncOverlayToView();
 }
 
+// Rate limits pass; these waits (30 s, 1 min, 2 min) give the site time before giving up.
+const RETRY_DELAYS = [30000, 60000, 120000];
+
+export function errorText(item) {
+  if (item.errorReason) return t(`err_${item.errorReason}`);
+  return item.errorMessage || t('queue_download_failed');
+}
+
 export function onDlError(data) {
-  const { downloadId } = data;
+  const { downloadId, reason = null, message = '' } = data;
   if (S.cancelledIds.has(downloadId)) return;
   S.activeDownloadIds.delete(downloadId);
-  patchQueue(downloadId, { status: 'error', percent: 0 });
-  downloadFailed();
+  const item = S.queue.find((q) => q.id === downloadId);
+  const tries = item?.retries || 0;
+  if (item?.opts && reason === 'rate_limited' && tries < RETRY_DELAYS.length) {
+    const delay = RETRY_DELAYS[tries];
+    item.opts = { ...item.opts, resume: true };
+    patchQueue(downloadId, { status: 'queued', retries: tries + 1, retryAt: Date.now() + delay });
+    setTimeout(processNextInQueue, delay + 50);
+  } else {
+    patchQueue(downloadId, {
+      status: 'error',
+      percent: 0,
+      errorReason: reason,
+      errorMessage: message,
+    });
+    if (item) downloadFailed(errorText(item));
+  }
   persistQueue();
   updateBadge();
   processNextInQueue();
@@ -285,7 +315,7 @@ export function cancelSpecific(id) {
     const children = S.queue.filter((q) => q.parentId === id);
     children.forEach((c) => {
       if (S.activeDownloadIds.has(c.id) || c.status === 'paused') {
-        window.api.cancelDownload(c.id);
+        window.api.cancelDownload(c.id, c.outputDir);
       } else if (c.status === 'queued') {
         c.status = 'cancelled';
         c.percent = 0;
@@ -307,7 +337,8 @@ export function removeFromQueue(id) {
     removePlaylistGroup(id);
     return;
   }
-  if (S.activeDownloadIds.has(id) || item?.status === 'paused') window.api.cancelDownload(id);
+  if (S.activeDownloadIds.has(id) || item?.status === 'paused')
+    window.api.cancelDownload(id, item.outputDir);
   const parentId = item?.parentId;
   S.queue = S.queue.filter((q) => q.id !== id);
   S.activeDownloadIds.delete(id);
@@ -327,7 +358,8 @@ export function removeFromQueue(id) {
 function removePlaylistGroup(id) {
   const children = S.queue.filter((q) => q.parentId === id);
   children.forEach((c) => {
-    if (S.activeDownloadIds.has(c.id) || c.status === 'paused') window.api.cancelDownload(c.id);
+    if (S.activeDownloadIds.has(c.id) || c.status === 'paused')
+      window.api.cancelDownload(c.id, c.outputDir);
     S.activeDownloadIds.delete(c.id);
   });
   const allIds = new Set([id, ...children.map((c) => c.id)]);
@@ -349,19 +381,44 @@ export function cancelActive() {
   cancelSpecific(targetId);
 }
 
+// After a restart nothing runs: unfinished downloads come back paused, so "Resume all"
+// continues them, partial files included. Entries saved without options cannot run again.
+export function restoreQueue() {
+  for (const q of S.queue) {
+    if (q.isPlaylistGroup) continue;
+    if (!['downloading', 'queued', 'paused'].includes(q.status)) continue;
+    if (q.opts) {
+      q.status = 'paused';
+      q.opts = { ...q.opts, resume: true };
+    } else {
+      q.status = 'cancelled';
+      q.percent = 0;
+    }
+    q.speed = '';
+    q.eta = '';
+    delete q.retryAt;
+  }
+  for (const g of S.queue.filter((q) => q.isPlaylistGroup)) {
+    const kids = S.queue.filter((q) => q.parentId === g.id);
+    if (['downloading', 'queued'].includes(g.status)) {
+      g.status = kids.some((k) => k.status === 'paused') ? 'paused' : 'cancelled';
+    }
+  }
+  // Temp folders of paused items stay for their resume; all others are leftovers.
+  const dirs = [...new Set([S.settings.outputDir, ...S.queue.map((q) => q.outputDir)])];
+  const keep = S.queue.filter((q) => q.status === 'paused').map((q) => q.id);
+  window.api.cleanupTemp?.({ dirs: dirs.filter(Boolean), keep });
+}
+
 let _persistPending = false;
 let _persistQueued = null;
 
 export async function persistQueue() {
   _persistQueued = S.queue.map((q) => {
     const copy = { ...q };
-    delete copy.opts;
     delete copy.resumeWhenPaused;
     delete copy.stage;
-    if (['downloading', 'queued', 'paused'].includes(copy.status)) {
-      copy.status = 'cancelled';
-      copy.percent = 0;
-    }
+    delete copy.retryAt;
     return copy;
   });
 
@@ -446,6 +503,7 @@ export function updateQueueEl(el, item) {
   if (working && !EARLY_STAGES.has(stage)) p.style.width = '100%';
   badge.textContent = working ? stageText(item).badge : statusLabel(item.status);
   badge.className = `qi-badge ${status}`;
+  stat.title = '';
   stat.classList.remove('text-destructive');
 
   if (working) {
@@ -454,20 +512,29 @@ export function updateQueueEl(el, item) {
     const pct = `${Math.round(item.percent || 0)}%`;
     const parts = [pct, item.speed, item.eta ? `ETA ${item.eta}` : ''].filter(Boolean);
     stat.textContent = parts.join(' · ');
+  } else if (item.status === 'done' && item.skipped) {
+    stat.textContent = t('queue_already_downloaded');
   } else if (item.status === 'done' && item.completedAt) {
     const parts = [formatTs(item.completedAt)];
     if (item.fileType) parts.push(item.fileType.toUpperCase());
     if (item.outputFileSize != null) parts.push(formatBytes(item.outputFileSize));
     stat.textContent = parts.join(' · ');
-  } else if (item.status === 'done' && item.skipped) {
-    stat.textContent = t('queue_already_downloaded');
   } else if (item.status === 'paused') {
     const pct = item.percent > 0 ? `${Math.round(item.percent)}% · ` : '';
     stat.textContent = pct + t('queue_paused');
+  } else if (item.status === 'queued' && item.retryAt > Date.now()) {
+    const at = new Date(item.retryAt).toLocaleTimeString(S.lang, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    stat.textContent = t('queue_retry_at').replace('{time}', at);
   } else if (item.status === 'queued') {
     stat.textContent = t('queue_waiting');
   } else if (item.status === 'error') {
-    stat.textContent = t('queue_download_failed');
+    stat.textContent = errorText(item);
+    stat.title = item.errorMessage || '';
+    stat.classList.add('text-destructive');
   } else {
     stat.textContent = '';
   }
@@ -552,6 +619,9 @@ export function updateQueueEl(el, item) {
         item.percent = 0;
         item.speed = null;
         item.eta = null;
+        item.retries = 0;
+        item.errorReason = null;
+        item.errorMessage = '';
         const el = document.getElementById(`qi-${oldId}`);
         if (el) el.id = `qi-${newId}`;
         updateQueueEl(el, item);
@@ -764,6 +834,9 @@ function retryGroup(groupId) {
     child.percent = 0;
     child.speed = null;
     child.eta = null;
+    child.retries = 0;
+    child.errorReason = null;
+    child.errorMessage = '';
     const el = document.getElementById(`qi-${oldId}`);
     if (el) {
       el.id = `qi-${newId}`;

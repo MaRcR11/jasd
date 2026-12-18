@@ -142,6 +142,9 @@ function buildDownloadArgs(opts, { template, cookieFile, archiveFile }) {
   if (opts.useArchive && archiveFile && !opts.forceOverwrite) {
     args.push('--download-archive', archiveFile);
   }
+  // Wait longer after each failed request instead of hammering a site that rate limits.
+  args.push('--retry-sleep', 'http:exp=1:30', '--retry-sleep', 'fragment:exp=1:30');
+  args.push('--extractor-retries', '3');
   args.push('--no-abort-on-error');
   return args;
 }

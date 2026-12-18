@@ -27,6 +27,7 @@ const { createProgressTracker } = require('../utils/progress');
 const { redactProxy } = require('../utils/proxy');
 const { netArgs, buildDownloadArgs, ARCHIVE_HIT_RE } = require('../utils/ytdlp-args');
 const { pickSearchResult } = require('../utils/search-match');
+const { classifyError } = require('../utils/ytdlp-errors');
 
 const SEARCH_RESULTS = 10;
 const SEARCH_TIMEOUT = 30000;
@@ -114,7 +115,7 @@ function register(mainWindow, cookiePath, archivePath) {
       proc.on('close', (code) => {
         if (code !== 0) {
           writeLog(`fetch-info error (code ${code}): ${stderr.slice(0, 500)}`);
-          resolve({ error: 'Failed to fetch media info. Check the log for details.' });
+          resolve({ error: 'Failed to fetch media info.', ...classifyError(stderr) });
           return;
         }
         try {
@@ -199,7 +200,11 @@ function register(mainWindow, cookiePath, archivePath) {
     pausedTmp.delete(downloadId);
 
     const ytdlp = await getYtDlpPath();
-    if (!ytdlp) return { error: 'yt-dlp not found. Place it in the bin/ folder.' };
+    if (!ytdlp) {
+      // Without this the queue would show the item as downloading forever.
+      send('download-error', { downloadId, code: -1, reason: 'ytdlp_missing', message: '' });
+      return { error: 'yt-dlp not found. Place it in the bin/ folder.' };
+    }
 
     const outDir = outputDir || path.join(os.homedir(), 'Downloads');
     if (!fs.existsSync(outDir)) {
@@ -265,7 +270,8 @@ function register(mainWindow, cookiePath, archivePath) {
     }
     const early = stopped();
     if (early) return early;
-    args.push(target);
+    // "--" ends the options, so a target can never be read as one.
+    args.push('--', target);
     writeLog(
       `Download start: id=${downloadId}, audioOnly=${!!opts.audioOnly}, args: ${JSON.stringify(args.map(redactProxy))}`
     );
@@ -286,8 +292,11 @@ function register(mainWindow, cookiePath, archivePath) {
       }
     });
 
+    let errText = '';
     proc.stderr.on('data', (d) => {
-      writeLog(`[dl:${downloadId}][err] ${d.toString().trim()}`);
+      const text = d.toString();
+      writeLog(`[dl:${downloadId}][err] ${text.trim()}`);
+      errText = (errText + text).slice(-20000);
     });
 
     return new Promise((resolve) => {
@@ -324,7 +333,7 @@ function register(mainWindow, cookiePath, archivePath) {
           try {
             fs.rmSync(tmpDir, { recursive: true, force: true });
           } catch {}
-          send('download-error', { downloadId, code });
+          send('download-error', { downloadId, code, ...classifyError(errText) });
           resolve({ error: `yt-dlp exited with code ${code}` });
         }
       });
@@ -340,7 +349,32 @@ function register(mainWindow, cookiePath, archivePath) {
     writeLog(`Download paused: ${downloadId}`);
   });
 
-  ipcMain.on('cancel-download', (_e, downloadId) => {
+  // Removes temp folders no queue item needs any more, e.g. after a crash.
+  ipcMain.handle('cleanup-temp', (_e, { dirs = [], keep = [] } = {}) => {
+    const keepNames = new Set(keep.map((id) => `.jasd-tmp-${id}`));
+    let removed = 0;
+    for (const dir of new Set([...dirs.filter(Boolean), path.join(os.homedir(), 'Downloads')])) {
+      let names = [];
+      try {
+        names = fs.readdirSync(dir);
+      } catch {
+        continue;
+      }
+      for (const name of names) {
+        if (!name.startsWith('.jasd-tmp-') || keepNames.has(name)) continue;
+        const id = name.slice('.jasd-tmp-'.length);
+        if (activeDownloads.has(id) || pausedTmp.has(id)) continue;
+        try {
+          fs.rmSync(path.join(dir, name), { recursive: true, force: true });
+          removed++;
+        } catch {}
+      }
+    }
+    if (removed) writeLog(`Removed ${removed} leftover temp folder(s)`);
+    return removed;
+  });
+
+  ipcMain.on('cancel-download', (_e, downloadId, outputDir) => {
     const entry = activeDownloads.get(downloadId);
     cancelledIds.add(downloadId);
     pausedIds.delete(downloadId);
@@ -355,6 +389,14 @@ function register(mainWindow, cookiePath, archivePath) {
     } else if (pausedTmp.has(downloadId)) {
       deleteTmpWithRetry(pausedTmp.get(downloadId), downloadId, 0);
       pausedTmp.delete(downloadId);
+      cancelledIds.delete(downloadId);
+    } else if (/^[\w-]+$/.test(String(downloadId))) {
+      // Paused before the last restart: the folder name follows from id and output folder.
+      const dir = path.join(
+        outputDir || path.join(os.homedir(), 'Downloads'),
+        `.jasd-tmp-${downloadId}`
+      );
+      if (fs.existsSync(dir)) deleteTmpWithRetry(dir, downloadId, 0);
       cancelledIds.delete(downloadId);
     }
     send('download-cancelled', { downloadId });
@@ -414,23 +456,14 @@ function moveFromTmp(tmpDir, outDir, downloadId) {
   return moved;
 }
 
-// Stops running downloads and drops their temp folders, paused ones included, on quit.
+// Stops running downloads on quit. Their temp folders stay, so the restored queue can
+// resume them; the startup cleanup removes the ones no item needs.
 function shutdown() {
-  for (const [id, { proc, tmpDir }] of activeDownloads) {
-    cancelledIds.add(id);
+  for (const [id, { proc }] of activeDownloads) {
+    pausedIds.add(id);
     killTree(proc);
-    pausedTmp.set(id, tmpDir);
   }
   activeDownloads.clear();
-  for (const dir of pausedTmp.values()) {
-    for (let i = 0; i < 5; i++) {
-      try {
-        fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
-        break;
-      } catch {}
-    }
-  }
-  pausedTmp.clear();
 }
 
 module.exports = { register, shutdown };

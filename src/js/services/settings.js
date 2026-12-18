@@ -70,26 +70,53 @@ export async function checkTools() {
     ytEl.textContent = res.ytdlpVersion;
     ytEl.className = 'tool-badge ok';
   } else {
-    ytEl.textContent = 'Not found';
+    ytEl.textContent = t('tool_not_found');
     ytEl.className = 'tool-badge err';
   }
   if (res.ffmpegVersion) {
     ffEl.textContent = res.ffmpegVersion;
     ffEl.className = 'tool-badge ok';
   } else {
-    ffEl.textContent = 'Not found';
+    ffEl.textContent = t('tool_not_found');
     ffEl.className = 'tool-badge err';
   }
 
   updateCookieStatus(res.hasCookies, res.cookieSize);
 }
 
-export function updateCookieStatus(has, size) {
+let cookieState = { has: false, size: 0 };
+
+// yt-dlp replaces its own file, which fails while a download uses it.
+async function updateYtdlp() {
+  const btn = document.getElementById('btnUpdateYtdlp');
+  const status = document.getElementById('ytdlpUpdateStatus');
+  if (S.activeDownloadIds.size) {
+    status.textContent = t('ytdlp_busy');
+    return;
+  }
+  btn.disabled = true;
+  status.textContent = t('ytdlp_updating');
+  const r = await window.api.updateYtdlp().catch((e) => ({ error: e.message }));
+  btn.disabled = false;
+  if (r.updated) status.textContent = t('ytdlp_updated').replace('{v}', r.version || '');
+  else if (r.upToDate) status.textContent = t('ytdlp_up_to_date');
+  else status.textContent = t('ytdlp_update_failed').replace('{e}', r.error || '');
+  checkTools();
+}
+
+export function updateCookieStatus(has = cookieState.has, size = cookieState.size) {
+  cookieState = { has, size };
   const ok = has && size > 100;
-  document.getElementById('cookieDot').className = ok ? 'cookie-dot ok' : 'cookie-dot';
-  document.getElementById('cookieStatusText').textContent = ok
-    ? `Cookie file active (${formatBytes(size)})`
-    : 'No cookie file, restricted content may fail';
+  const browser = S.settings.cookiesFromBrowser;
+  const el = document.getElementById('settBrowserCookies');
+  const browserName = browser && el ? el.selectedOptions[0]?.textContent || browser : '';
+  document.getElementById('cookieDot').className = ok || browser ? 'cookie-dot ok' : 'cookie-dot';
+  // Browser cookies win over the file, as in the yt-dlp call.
+  document.getElementById('cookieStatusText').textContent = browser
+    ? t('cookie_browser').replace('{browser}', browserName)
+    : ok
+      ? t('cookie_active').replace('{size}', formatBytes(size))
+      : t('cookie_none');
   const delBtn = document.getElementById('btnDeleteCookie');
   if (delBtn) delBtn.style.display = ok ? '' : 'none';
 }
@@ -301,6 +328,8 @@ export function setupSettingsListeners() {
     const { applyLang } = await import('../lib/i18n.js');
     applyLang();
     _retranslateUpdateStatus();
+    updateCookieStatus();
+    checkTools();
     const { renderQueue } = await import('./queue.js');
     renderQueue();
   });
@@ -385,6 +414,7 @@ export function setupSettingsListeners() {
   });
   document.getElementById('settBrowserCookies')?.addEventListener('change', async (e) => {
     await saveSetting('cookiesFromBrowser', e.target.value);
+    updateCookieStatus();
   });
 
   document.getElementById('btnEditCustomTheme')?.addEventListener('click', () => {
@@ -403,6 +433,7 @@ export function setupSettingsListeners() {
     buildCustomThemeGrid(null);
   });
 
+  document.getElementById('btnUpdateYtdlp').onclick = updateYtdlp;
   document.getElementById('btnImportCookie').onclick = importCookieFile;
   document.getElementById('btnDeleteCookie').onclick = deleteCookies;
 
