@@ -36,7 +36,9 @@ const CRF = Number(process.env.DEMO_CRF) || 16;
 const WIDTH = 1280;
 const HEIGHT = 800;
 
-const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
+const VIDEO_URL = 'https://www.youtube.com/watch?v=ER8e9rO8XNg';
+// The scene searches the list for this and downloads only the tracks that match.
+const SEARCH = 'kalkbrenner';
 const TRACKS = `### Electronic ###
 Digitalism - Blitz
 Error Error - Your Everlasting Breath (Paul Kalkbrenner Remix)
@@ -52,6 +54,7 @@ Torch - Wir waren mal Stars (2000)
 Falco - Ganz Wien (1981)
 The Notorious B.I.G. - Playa Hater (1997)
 `;
+const TRACK_COUNT = TRACKS.split('\n').filter((l) => l.includes(' - ')).length;
 
 app.commandLine.appendSwitch('force-device-scale-factor', String(SCALE));
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
@@ -73,7 +76,8 @@ fs.writeFileSync(
     outputDir: downloads,
     trackListPath: listFile,
     checkForUpdates: false,
-    maxConcurrent: 3,
+    // All matching tracks at once, so the queue finishes on screen.
+    maxConcurrent: 6,
     windowWidth: WIDTH,
     windowHeight: HEIGHT,
   })
@@ -303,40 +307,41 @@ async function scene(s, rec) {
   // Slow enough to show the progress, set where the scene does not look.
   await s.js(`(() => {
     const r = document.querySelector('#dlOptions [data-o=rateLimit]');
-    r.value = '30K';
+    r.value = '700K';
     r.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
   await s.click('#dlOptions [data-otab=media]', 600);
   await s.click('#btnDownload', 900);
 
-  // A track list: select all and download.
+  // A track list: search it, select what matches and download only that.
   await s.click('.nav-item[data-view=lists]', 1200);
   await s.until(`document.querySelectorAll('#tlBody tr[data-id]').length > 0`, 10000);
   await wait(800);
+  await s.click('#tlFilterBar [data-fb=search]', 300);
+  await s.type(SEARCH, 70);
+  await s.until(`document.querySelectorAll('#tlBody tr[data-id]').length < ${TRACK_COUNT}`, 5000);
+  await wait(1200);
   await s.click('#tlBody tr[data-id]', 400);
   s.key('a', ['control']);
-  await wait(900);
+  await wait(1100);
   await s.click('#btnTlDownload', 800);
 
-  // The queue: stages, pause and resume.
-  await s.click('.nav-item[data-view=queue]', 2500);
-  if (
-    await s.until(
-      `${queueState}.then(q => q.some(x => x.status === 'downloading' && x.percent > 5))`,
-      20000
-    )
-  ) {
-    await s.click('.qi-expand', 1500);
-    await s.click('.qi-pause', 1800);
+  // The queue: stages, pause and resume while the tracks are still loading.
+  await s.click('.nav-item[data-view=queue]', 1200);
+  await s.click('.qi-expand', 600);
+  const midway = `${queueState}.then(q => q.some(x => x.parentId && x.status === 'downloading' && x.percent > 10 && x.percent < 60))`;
+  if (await s.until(midway, 30000)) {
+    await s.click('.qi-pause', 2000);
     await s.click('.qi-resume', 800);
   }
   await s.moveTo({ x: WIDTH - 360, y: HEIGHT - 160 }, 900);
+  // The whole run is shown; only a very slow one is cut short.
   await rec.cut(
     s.until(
       `${queueState}.then(q => q.length && q.every(x => x.isPlaylistGroup || ['done', 'error'].includes(x.status)))`,
-      120000
+      240000
     ),
-    12000
+    50000
   );
   await wait(2500);
 
@@ -348,11 +353,8 @@ async function scene(s, rec) {
   await s.js(hidePath);
   await wait(900);
   await s.moveTo({ x: WIDTH / 2 + 200, y: HEIGHT / 2 }, 600);
-  await s.scroll('#view-settings > .overflow-y-auto', -1, 5500);
-  await wait(800);
-  await s.scroll('#view-settings > .overflow-y-auto', 0, 1500);
-
-  await s.click('.nav-item[data-view=queue]', 2500);
+  await s.scroll('#view-settings > .overflow-y-auto', -1, 6000);
+  await wait(2000);
 }
 
 app.on('browser-window-created', (_e, win) => {
