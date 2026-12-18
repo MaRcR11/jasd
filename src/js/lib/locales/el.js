@@ -283,10 +283,10 @@
   qf_done: 'Ολοκληρωμένες',
   qf_failed: 'Αποτυχημένες',
   queue_no_match: 'Καμία λήψη δεν ταιριάζει',
-  tl_downloaded: 'Έχει ήδη ληφθεί',
   tl_have_count: '{n} ληφθέντα',
   tl_download_missing: 'Λήψη όσων λείπουν',
   opt_square_cover: 'Τετράγωνο εξώφυλλο',
   label_folder_playlist: 'Φάκελος ανά λίστα αναπαραγωγής',
   label_folder_section: 'Φάκελος ανά ενότητα λίστας',
+  label_mark_downloaded: 'Επισήμανση ληφθέντων κομματιών στις λίστες',
 };

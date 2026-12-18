@@ -282,10 +282,10 @@
   qf_done: 'Done',
   qf_failed: 'Failed',
   queue_no_match: 'No downloads match',
-  tl_downloaded: 'Already downloaded',
   tl_have_count: '{n} downloaded',
   tl_download_missing: 'Download missing',
   opt_square_cover: 'Square cover art',
   label_folder_playlist: 'Folder per playlist',
   label_folder_section: 'Folder per list section',
+  label_mark_downloaded: 'Mark downloaded tracks in lists',
 };

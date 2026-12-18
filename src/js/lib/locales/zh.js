@@ -282,10 +282,10 @@
   qf_done: '已完成',
   qf_failed: '失败',
   queue_no_match: '没有匹配的下载',
-  tl_downloaded: '已下载',
   tl_have_count: '已下载 {n} 首',
   tl_download_missing: '下载缺少的',
   opt_square_cover: '方形封面',
   label_folder_playlist: '每个播放列表一个文件夹',
   label_folder_section: '每个列表分区一个文件夹',
+  label_mark_downloaded: '在列表中标记已下载的曲目',
 };

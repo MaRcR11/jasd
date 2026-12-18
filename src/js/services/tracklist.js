@@ -659,6 +659,8 @@ async function checkHave() {
   }
 }
 
+const marksOn = () => S.settings.markDownloaded !== false;
+
 function missingRows() {
   return T.rows.filter((l) => !T.have.has(l.id));
 }
@@ -697,18 +699,11 @@ const cell = (value, extra = '') =>
 function rowHtml(l, cols) {
   const on = T.allMatching || T.selected.has(l.id);
   const cls = on ? 'bg-primary/10 hover:bg-primary/10' : 'hover:bg-muted/20';
-  let html = `<tr class="border-border cursor-pointer border-b transition-colors ${cls}" data-id="${l.id}" aria-selected="${on}">`;
+  // Tracks with a file get a thin line on their left edge.
+  const have = marksOn() && T.have.has(l.id) ? ' tl-have' : '';
+  let html = `<tr class="border-border cursor-pointer border-b transition-colors ${cls}${have}" data-id="${l.id}" aria-selected="${on}">`;
   for (const c of cols) {
-    if (c.id === 'title' && T.have.has(l.id)) {
-      // Tracks with a file get a mark right after the title, so rows without one keep
-      // their space.
-      html += `<td class="px-3 py-3"><span class="flex min-w-0 items-center gap-1.5"><span class="truncate">${escHtml(
-        l.title || ''
-      )}</span><span class="shrink-0 text-emerald-500" title="${escHtml(t('tl_downloaded'))}">${icon(
-        'circle-check',
-        'h-3.5 w-3.5'
-      )}</span></span></td>`;
-    } else if (c.id === 'artist') html += cell(l.artist, 'font-medium');
+    if (c.id === 'artist') html += cell(l.artist, 'font-medium');
     else if (c.id === 'year') html += cell(l.year, 'text-muted-foreground tabular-nums');
     else if (c.id === 'section') html += cell(l.section, 'text-muted-foreground');
     else html += cell(l[c.id]);
@@ -798,9 +793,10 @@ function renderStatus() {
     T.rows.length === total
       ? t('tl_count').replace('{n}', total.toLocaleString())
       : `${T.rows.length.toLocaleString()} / ${t('tl_count').replace('{n}', total.toLocaleString())}`;
-  $('tlFooter').textContent = T.have.size
-    ? `${count} · ${t('tl_have_count').replace('{n}', T.have.size.toLocaleString())}`
-    : count;
+  $('tlFooter').textContent =
+    T.have.size && marksOn()
+      ? `${count} · ${t('tl_have_count').replace('{n}', T.have.size.toLocaleString())}`
+      : count;
 }
 
 // Only the row colours change, so the rows in view are updated in place.
@@ -955,6 +951,11 @@ export function setupTrackList() {
     download(items);
   };
   document.addEventListener('jasd:downloaded', () => scheduleHave(true));
+  document.addEventListener('jasd:list-marks', () => {
+    if (!T.list) return;
+    renderBody(true);
+    renderStatus();
+  });
   document.addEventListener('jasd:view', (e) => e.detail === 'lists' && scheduleHave(true));
   window.addEventListener('focus', () => S.currentView === 'lists' && scheduleHave(true));
   $('btnTlDelete').onclick = confirmDelete;

@@ -283,10 +283,10 @@
   qf_done: 'Completati',
   qf_failed: 'Non riusciti',
   queue_no_match: 'Nessun download corrisponde',
-  tl_downloaded: 'Già scaricato',
   tl_have_count: '{n} scaricati',
   tl_download_missing: 'Scarica i mancanti',
   opt_square_cover: 'Copertina quadrata',
   label_folder_playlist: 'Cartella per playlist',
   label_folder_section: 'Cartella per sezione della lista',
+  label_mark_downloaded: 'Segna i brani scaricati nelle liste',
 };

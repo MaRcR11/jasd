@@ -410,6 +410,9 @@
   .view > .overflow-y-auto {
     scrollbar-gutter: stable;
   }
+  .tl-have > td:first-child {
+    box-shadow: inset 2px 0 0 var(--color-emerald-500);
+  }
   .qf-n {
     @apply inline-block min-w-[2ch] text-center;
   }

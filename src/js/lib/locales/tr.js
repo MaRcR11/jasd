@@ -283,10 +283,10 @@
   qf_done: 'Bitti',
   qf_failed: 'Başarısız',
   queue_no_match: 'Eşleşen indirme yok',
-  tl_downloaded: 'Zaten indirildi',
   tl_have_count: '{n} indirildi',
   tl_download_missing: 'Eksikleri indir',
   opt_square_cover: 'Kare kapak',
   label_folder_playlist: 'Her çalma listesi için klasör',
   label_folder_section: 'Her liste bölümü için klasör',
+  label_mark_downloaded: 'Listelerde indirilen parçaları işaretle',
 };

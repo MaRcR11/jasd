@@ -283,10 +283,10 @@
   qf_done: 'Terminés',
   qf_failed: 'Échoués',
   queue_no_match: 'Aucun téléchargement ne correspond',
-  tl_downloaded: 'Déjà téléchargé',
   tl_have_count: '{n} téléchargés',
   tl_download_missing: 'Télécharger les manquants',
   opt_square_cover: 'Pochette carrée',
   label_folder_playlist: 'Dossier par playlist',
   label_folder_section: 'Dossier par section de liste',
+  label_mark_downloaded: 'Marquer les titres téléchargés dans les listes',
 };

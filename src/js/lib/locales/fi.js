@@ -283,10 +283,10 @@
   qf_done: 'Valmiit',
   qf_failed: 'Epäonnistuneet',
   queue_no_match: 'Ei vastaavia latauksia',
-  tl_downloaded: 'Jo ladattu',
   tl_have_count: '{n} ladattu',
   tl_download_missing: 'Lataa puuttuvat',
   opt_square_cover: 'Neliön muotoinen kansikuva',
   label_folder_playlist: 'Kansio jokaiselle soittolistalle',
   label_folder_section: 'Kansio jokaiselle listan osiolle',
+  label_mark_downloaded: 'Merkitse ladatut kappaleet listoihin',
 };
