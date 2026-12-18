@@ -271,4 +271,8 @@
   drop_hint: 'Suelta enlaces para descargar',
   drop_no_links: 'No se encontraron enlaces en lo que soltaste',
   label_fetch_on_paste: 'Cargar enlaces al pegar',
+  label_keep_awake: 'Mantener el PC activo durante las descargas',
+  label_minimize_tray: 'Minimizar a la bandeja',
+  tray_show: 'Mostrar JASD',
+  tray_quit: 'Salir',
 };

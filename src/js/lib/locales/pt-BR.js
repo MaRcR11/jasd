@@ -272,4 +272,8 @@
   drop_hint: 'Solte links para baixar',
   drop_no_links: 'Nenhum link encontrado no que foi solto',
   label_fetch_on_paste: 'Carregar links ao colar',
+  label_keep_awake: 'Manter o PC ativo durante os downloads',
+  label_minimize_tray: 'Minimizar para a bandeja',
+  tray_show: 'Mostrar JASD',
+  tray_quit: 'Sair',
 };

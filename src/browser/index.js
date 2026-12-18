@@ -17,6 +17,7 @@ const dataIpc = require('./ipc/data');
 const toolsIpc = require('./ipc/tools');
 const downloadIpc = require('./ipc/download');
 const trackListIpc = require('./ipc/tracklist');
+const { setupTray } = require('./tray');
 
 Menu.setApplicationMenu(null);
 
@@ -34,6 +35,14 @@ function getTitlebarOverlay(theme) {
 }
 
 let mainWindow;
+
+// Brings the window back, also out of the tray; replaced once the tray is set up.
+let showWindow = () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+};
 
 // Keep electron.exe development runs separate from the installed app's taskbar identity.
 const APP_ID = app.isPackaged ? 'com.jasd.downloader' : 'com.jasd.downloader.dev';
@@ -121,12 +130,7 @@ if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 // again brings the open window to the front instead.
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
-app.on('second-instance', () => {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  if (mainWindow.isMinimized()) mainWindow.restore();
-  mainWindow.show();
-  mainWindow.focus();
-});
+app.on('second-instance', () => showWindow());
 
 // The window only ever shows the app itself; links open in the browser.
 app.on('web-contents-created', (_e, contents) => {
@@ -158,7 +162,8 @@ app.whenReady().then(() => {
   dataIpc.register(settingsPath, queuePath);
   toolsIpc.register(cookiePath, logPath, settingsPath);
   trackListIpc.register(settingsPath);
-  downloadIpc.register(win, cookiePath, archivePath);
+  downloadIpc.register(win, cookiePath, archivePath, settingsPath);
+  showWindow = setupTray(win, { icon: WINDOW_ICON, settingsPath }).show;
 
   ipcMain.handle('get-app-version', () => app.getVersion());
   ipcMain.handle('is-maximized', () => mainWindow?.isMaximized() ?? false);
@@ -168,12 +173,7 @@ app.whenReady().then(() => {
     mainWindow?.isMaximized() ? mainWindow.unmaximize() : mainWindow.maximize();
   });
   ipcMain.on('window-close', () => mainWindow?.close());
-  ipcMain.on('window-focus', () => {
-    if (!mainWindow) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
-  });
+  ipcMain.on('window-focus', () => showWindow());
   ipcMain.on('open-external', (_e, url) => {
     const allowed = /^https:\/\/github\.com\//;
     if (allowed.test(url)) shell.openExternal(url);

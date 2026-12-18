@@ -272,4 +272,8 @@
   drop_hint: 'Přetáhněte odkazy ke stažení',
   drop_no_links: 'V přetaženém obsahu nebyly nalezeny odkazy',
   label_fetch_on_paste: 'Načíst odkazy při vložení',
+  label_keep_awake: 'Nenechat počítač usnout během stahování',
+  label_minimize_tray: 'Minimalizovat do oznamovací oblasti',
+  tray_show: 'Zobrazit JASD',
+  tray_quit: 'Ukončit',
 };

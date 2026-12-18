@@ -272,4 +272,8 @@
   drop_hint: 'Rilascia i link da scaricare',
   drop_no_links: 'Nessun link trovato in ciò che hai rilasciato',
   label_fetch_on_paste: 'Carica i link quando incolli',
+  label_keep_awake: 'Tieni il PC attivo durante i download',
+  label_minimize_tray: 'Riduci nell’area di notifica',
+  tray_show: 'Mostra JASD',
+  tray_quit: 'Esci',
 };

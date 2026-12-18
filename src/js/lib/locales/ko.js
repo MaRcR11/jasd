@@ -271,4 +271,8 @@
   drop_hint: '다운로드할 링크를 놓으세요',
   drop_no_links: '놓은 항목에서 링크를 찾지 못했습니다',
   label_fetch_on_paste: '붙여넣을 때 링크 가져오기',
+  label_keep_awake: '다운로드 중 PC 절전 방지',
+  label_minimize_tray: '트레이로 최소화',
+  tray_show: 'JASD 표시',
+  tray_quit: '종료',
 };

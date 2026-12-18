@@ -272,4 +272,8 @@
   drop_hint: 'Letakkan tautan untuk diunduh',
   drop_no_links: 'Tidak ada tautan dalam yang diletakkan',
   label_fetch_on_paste: 'Ambil tautan saat menempel',
+  label_keep_awake: 'Jaga PC tetap aktif saat mengunduh',
+  label_minimize_tray: 'Perkecil ke baki sistem',
+  tray_show: 'Tampilkan JASD',
+  tray_quit: 'Keluar',
 };

@@ -272,4 +272,8 @@
   drop_hint: 'Plasează linkuri pentru descărcare',
   drop_no_links: 'Nu s-au găsit linkuri în ce ai plasat',
   label_fetch_on_paste: 'Încarcă linkurile la lipire',
+  label_keep_awake: 'Menține PC-ul activ în timpul descărcărilor',
+  label_minimize_tray: 'Minimizează în zona de notificare',
+  tray_show: 'Afișează JASD',
+  tray_quit: 'Ieșire',
 };

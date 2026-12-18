@@ -272,4 +272,8 @@
   drop_hint: 'リンクをドロップしてダウンロード',
   drop_no_links: 'ドロップされた内容にリンクがありません',
   label_fetch_on_paste: '貼り付け時にリンクを取得',
+  label_keep_awake: 'ダウンロード中は PC をスリープさせない',
+  label_minimize_tray: 'トレイに最小化',
+  tray_show: 'JASD を表示',
+  tray_quit: '終了',
 };

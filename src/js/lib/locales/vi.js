@@ -271,4 +271,8 @@
   drop_hint: 'Thả liên kết để tải xuống',
   drop_no_links: 'Không tìm thấy liên kết trong nội dung đã thả',
   label_fetch_on_paste: 'Lấy liên kết khi dán',
+  label_keep_awake: 'Giữ máy tính không ngủ khi đang tải xuống',
+  label_minimize_tray: 'Thu nhỏ xuống khay hệ thống',
+  tray_show: 'Hiện JASD',
+  tray_quit: 'Thoát',
 };

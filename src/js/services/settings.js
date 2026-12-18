@@ -17,6 +17,11 @@ export function applySettings() {
   if (chkUpdEl) chkUpdEl.checked = S.settings.checkForUpdates !== false;
   const chkOpus = document.getElementById('chkPreferOpus');
   if (chkOpus) chkOpus.checked = !!S.settings.preferOpus;
+  const chkAwake = document.getElementById('chkKeepAwake');
+  if (chkAwake) chkAwake.checked = S.settings.keepAwake !== false;
+  const chkTray = document.getElementById('chkMinimizeToTray');
+  if (chkTray) chkTray.checked = !!S.settings.minimizeToTray;
+  sendTrayOptions();
   const chkPaste = document.getElementById('chkFetchOnPaste');
   if (chkPaste) chkPaste.checked = S.settings.fetchOnPaste !== false;
   const chkCache = document.getElementById('chkCacheBinPath');
@@ -55,6 +60,14 @@ function applyNotifySettings() {
 async function saveNotify(patch) {
   await saveSetting('notify', { ...notifySettings(S.settings.notify), ...patch });
   applyNotifySettings();
+}
+
+// The tray lives in the main process, which has no translations of its own.
+export function sendTrayOptions() {
+  window.api.setTrayOptions?.({
+    enabled: !!S.settings.minimizeToTray,
+    labels: { show: t('tray_show'), quit: t('tray_quit') },
+  });
 }
 
 export async function saveSetting(key, val) {
@@ -361,6 +374,16 @@ export function setupSettingsListeners() {
     });
   }
 
+  document.getElementById('chkKeepAwake')?.addEventListener('change', async (e) => {
+    await saveSetting('keepAwake', e.target.checked);
+    window.api.keepAwakeChanged();
+  });
+  document.getElementById('chkMinimizeToTray')?.addEventListener('change', async (e) => {
+    await saveSetting('minimizeToTray', e.target.checked);
+    sendTrayOptions();
+  });
+  document.addEventListener('jasd:lang', sendTrayOptions);
+
   document
     .getElementById('chkFetchOnPaste')
     ?.addEventListener('change', (e) => saveSetting('fetchOnPaste', e.target.checked));
@@ -487,6 +510,8 @@ export function setupSettingsListeners() {
       alwaysOverwrite: false,
       preferOpus: false,
       fetchOnPaste: true,
+      keepAwake: true,
+      minimizeToTray: false,
       noCheckCertificate: false,
       proxy: '',
       maxConcurrent: 1,
@@ -500,6 +525,7 @@ export function setupSettingsListeners() {
     };
     S.settings = { ...S.settings, ...DEFAULTS };
     await window.api.saveSettings(DEFAULTS);
+    window.api.keepAwakeChanged();
     applySettings();
     const { applyTheme } = await import('../lib/themes.js');
     applyTheme('dark');

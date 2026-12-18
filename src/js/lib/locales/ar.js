@@ -271,4 +271,8 @@
   drop_hint: 'أفلت الروابط للتنزيل',
   drop_no_links: 'لم يتم العثور على روابط فيما تم إفلاته',
   label_fetch_on_paste: 'جلب الروابط عند اللصق',
+  label_keep_awake: 'إبقاء الحاسوب مستيقظًا أثناء التنزيل',
+  label_minimize_tray: 'تصغير إلى علبة النظام',
+  tray_show: 'إظهار JASD',
+  tray_quit: 'إنهاء',
 };

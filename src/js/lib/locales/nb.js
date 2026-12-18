@@ -272,4 +272,8 @@
   drop_hint: 'Slipp lenker for å laste ned',
   drop_no_links: 'Fant ingen lenker i det som ble sluppet',
   label_fetch_on_paste: 'Hent lenker ved innliming',
+  label_keep_awake: 'Hold PC-en våken under nedlasting',
+  label_minimize_tray: 'Minimer til systemstatusfeltet',
+  tray_show: 'Vis JASD',
+  tray_quit: 'Avslutt',
 };

@@ -271,4 +271,8 @@
   drop_hint: '拖放連結以下載',
   drop_no_links: '拖放的內容中找不到連結',
   label_fetch_on_paste: '貼上時取得連結',
+  label_keep_awake: '下載時保持電腦喚醒',
+  label_minimize_tray: '最小化到系統匣',
+  tray_show: '顯示 JASD',
+  tray_quit: '結束',
 };

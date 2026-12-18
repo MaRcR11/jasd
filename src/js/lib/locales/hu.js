@@ -272,4 +272,8 @@
   drop_hint: 'Húzd ide a letöltendő hivatkozásokat',
   drop_no_links: 'Nem található hivatkozás a behúzott tartalomban',
   label_fetch_on_paste: 'Hivatkozások betöltése beillesztéskor',
+  label_keep_awake: 'A gép ne aludjon el letöltés közben',
+  label_minimize_tray: 'Kicsinyítés a tálcára',
+  tray_show: 'JASD megjelenítése',
+  tray_quit: 'Kilépés',
 };

@@ -273,4 +273,8 @@
   drop_hint: 'Links zum Herunterladen ablegen',
   drop_no_links: 'Keine Links im Abgelegten gefunden',
   label_fetch_on_paste: 'Links beim Einfügen laden',
+  label_keep_awake: 'PC während Downloads wach halten',
+  label_minimize_tray: 'In den Infobereich minimieren',
+  tray_show: 'JASD anzeigen',
+  tray_quit: 'Beenden',
 };

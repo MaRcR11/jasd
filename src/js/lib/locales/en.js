@@ -271,4 +271,8 @@
   drop_hint: 'Drop links to download',
   drop_no_links: 'No links found in what was dropped',
   label_fetch_on_paste: 'Fetch links on paste',
+  label_keep_awake: 'Keep the PC awake while downloading',
+  label_minimize_tray: 'Minimize to the tray',
+  tray_show: 'Show JASD',
+  tray_quit: 'Quit',
 };

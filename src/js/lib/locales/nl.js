@@ -273,4 +273,8 @@
   drop_hint: 'Zet links neer om te downloaden',
   drop_no_links: 'Geen links gevonden in wat is neergezet',
   label_fetch_on_paste: 'Links ophalen bij plakken',
+  label_keep_awake: 'Pc wakker houden tijdens downloaden',
+  label_minimize_tray: 'Minimaliseren naar het systeemvak',
+  tray_show: 'JASD tonen',
+  tray_quit: 'Afsluiten',
 };

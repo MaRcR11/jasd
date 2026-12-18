@@ -52,6 +52,7 @@ async function startApp(platform, isPackaged) {
     './ipc/tools': { register: vi.fn() },
     './ipc/download': { register: vi.fn(), shutdown: vi.fn() },
     './ipc/tracklist': { register: vi.fn() },
+    './tray': { setupTray: () => ({ show: vi.fn() }) },
   };
   const execPath = path.resolve('test install', isPackaged ? 'JASD.exe' : 'electron.exe');
   vm.runInNewContext(source, {
