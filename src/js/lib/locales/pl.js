@@ -286,4 +286,7 @@
   tl_downloaded: 'Już pobrane',
   tl_have_count: 'Pobrane: {n}',
   tl_download_missing: 'Pobierz brakujące',
+  opt_square_cover: 'Kwadratowa okładka',
+  label_folder_playlist: 'Folder dla każdej playlisty',
+  label_folder_section: 'Folder dla każdej sekcji listy',
 };

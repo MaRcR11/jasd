@@ -285,4 +285,7 @@
   tl_downloaded: 'Already downloaded',
   tl_have_count: '{n} downloaded',
   tl_download_missing: 'Download missing',
+  opt_square_cover: 'Square cover art',
+  label_folder_playlist: 'Folder per playlist',
+  label_folder_section: 'Folder per list section',
 };

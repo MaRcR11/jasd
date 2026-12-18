@@ -286,4 +286,7 @@
   tl_downloaded: 'Redan nedladdad',
   tl_have_count: '{n} nedladdade',
   tl_download_missing: 'Ladda ner saknade',
+  opt_square_cover: 'Kvadratiskt omslag',
+  label_folder_playlist: 'Mapp per spellista',
+  label_folder_section: 'Mapp per listavsnitt',
 };

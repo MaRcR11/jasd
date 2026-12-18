@@ -285,4 +285,7 @@
   tl_downloaded: 'Já transferido',
   tl_have_count: '{n} transferidos',
   tl_download_missing: 'Transferir os em falta',
+  opt_square_cover: 'Capa quadrada',
+  label_folder_playlist: 'Pasta por lista de reprodução',
+  label_folder_section: 'Pasta por secção da lista',
 };

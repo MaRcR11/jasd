@@ -286,4 +286,7 @@
   tl_downloaded: 'Már letöltve',
   tl_have_count: '{n} letöltve',
   tl_download_missing: 'Hiányzók letöltése',
+  opt_square_cover: 'Négyzetes borító',
+  label_folder_playlist: 'Mappa lejátszási listánként',
+  label_folder_section: 'Mappa listaszakaszonként',
 };

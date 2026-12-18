@@ -72,6 +72,7 @@ function markup() {
   <div class="tab-body overflow-hidden" data-opane="options">
     <div class="-mt-px">
       ${row('label_embed_thumb', toggle('embedThumbnail'))}
+      ${row('opt_square_cover', toggle('squareCover'), 'data-show="cover"')}
       ${row('label_embed_meta', toggle('addMetadata'))}
       ${row('opt_chapters', toggle('embedChapters'))}
       <div data-show="video">
@@ -153,6 +154,7 @@ export function createDownloadOptions(root, { context = 'single', value, base, o
     root.querySelectorAll('[data-show="video"]').forEach((el) => (el.hidden = audio));
     root.querySelectorAll('[data-show="audio"]').forEach((el) => (el.hidden = !audio));
     root.querySelector('[data-show="subs"]').hidden = !opts.writeSubs;
+    root.querySelector('[data-show="cover"]').hidden = !(audio && opts.embedThumbnail);
     root.querySelectorAll('[data-ctx]').forEach((el) => (el.hidden = el.dataset.ctx !== ctx));
   }
 
@@ -165,7 +167,7 @@ export function createDownloadOptions(root, { context = 'single', value, base, o
       'sponsorBlock',
     ])
       $(k).value = String(opts[k]);
-    for (const k of ['embedThumbnail', 'addMetadata', 'embedChapters', 'writeSubs'])
+    for (const k of ['embedThumbnail', 'squareCover', 'addMetadata', 'embedChapters', 'writeSubs'])
       $(k).checked = !!opts[k];
     $('subLangs').value = opts.subLangs;
     $('rateLimit').value = opts.rateLimit;
@@ -199,7 +201,7 @@ export function createDownloadOptions(root, { context = 'single', value, base, o
     opts.videoQuality = e.target.value === 'best' ? 'best' : Number(e.target.value);
     changed();
   });
-  for (const k of ['embedThumbnail', 'addMetadata', 'embedChapters', 'writeSubs']) {
+  for (const k of ['embedThumbnail', 'squareCover', 'addMetadata', 'embedChapters', 'writeSubs']) {
     $(k).addEventListener('change', (e) => {
       opts[k] = e.target.checked;
       sync();

@@ -286,4 +286,7 @@
   tl_downloaded: 'Už stiahnuté',
   tl_have_count: 'Stiahnuté: {n}',
   tl_download_missing: 'Stiahnuť chýbajúce',
+  opt_square_cover: 'Štvorcový obal',
+  label_folder_playlist: 'Priečinok pre každý playlist',
+  label_folder_section: 'Priečinok pre každú sekciu zoznamu',
 };

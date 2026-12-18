@@ -285,4 +285,7 @@
   tl_downloaded: 'Đã tải xuống',
   tl_have_count: 'Đã tải {n}',
   tl_download_missing: 'Tải phần còn thiếu',
+  opt_square_cover: 'Ảnh bìa hình vuông',
+  label_folder_playlist: 'Thư mục cho mỗi danh sách phát',
+  label_folder_section: 'Thư mục cho mỗi mục của danh sách',
 };
