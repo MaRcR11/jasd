@@ -405,6 +405,15 @@
     @apply border-border bg-card text-card-foreground rounded-xl border shadow-sm;
   }
 
+  /* Page scroll areas keep room for the scrollbar, so filtering a list down to a few rows
+     doesn't make the page wider. */
+  .view > .overflow-y-auto {
+    scrollbar-gutter: stable;
+  }
+  .qf-n {
+    @apply inline-block min-w-[2ch] text-center;
+  }
+
   /* ─── Drop zone for links ─────────────────────────────────────────── */
   .drop-zone {
     @apply bg-background/70 fixed inset-0 z-50 flex items-center justify-center p-6 backdrop-blur-sm;
