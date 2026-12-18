@@ -264,4 +264,11 @@
   ytdlp_update_failed: '更新失敗：{e}',
   ytdlp_busy: '請等待下載完成。',
   update_err_verify: '檔案與發行版本不一致，請稍後再試。',
+  url_skipped: '{n} 項不是連結，已略過',
+  batch_title: '{n} 個連結',
+  batch_failed: '{n} 個連結無法載入',
+  pl_count: '{n} 部影片',
+  drop_hint: '拖放連結以下載',
+  drop_no_links: '拖放的內容中找不到連結',
+  label_fetch_on_paste: '貼上時取得連結',
 };

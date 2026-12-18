@@ -264,4 +264,11 @@
   ytdlp_update_failed: 'Update failed: {e}',
   ytdlp_busy: 'Wait until the downloads are done.',
   update_err_verify: 'the file did not match the release. Try again later.',
+  url_skipped: '{n} entries are no links and were skipped',
+  batch_title: '{n} links',
+  batch_failed: '{n} links could not be loaded',
+  pl_count: '{n} videos',
+  drop_hint: 'Drop links to download',
+  drop_no_links: 'No links found in what was dropped',
+  label_fetch_on_paste: 'Fetch links on paste',
 };

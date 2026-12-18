@@ -266,4 +266,11 @@
   ytdlp_update_failed: 'Aktualisierung fehlgeschlagen: {e}',
   ytdlp_busy: 'Warte, bis die Downloads fertig sind.',
   update_err_verify: 'die Datei passt nicht zum Release. Später erneut versuchen.',
+  url_skipped: '{n} Einträge sind keine Links und wurden übersprungen',
+  batch_title: '{n} Links',
+  batch_failed: '{n} Links konnten nicht geladen werden',
+  pl_count: '{n} Videos',
+  drop_hint: 'Links zum Herunterladen ablegen',
+  drop_no_links: 'Keine Links im Abgelegten gefunden',
+  label_fetch_on_paste: 'Links beim Einfügen laden',
 };

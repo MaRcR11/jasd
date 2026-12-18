@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Échec de la mise à jour : {e}',
   ytdlp_busy: 'Attendez la fin des téléchargements.',
   update_err_verify: 'le fichier ne correspond pas à la version publiée. Réessayez plus tard.',
+  url_skipped: '{n} entrées ne sont pas des liens et ont été ignorées',
+  batch_title: '{n} liens',
+  batch_failed: '{n} liens n’ont pas pu être chargés',
+  pl_count: '{n} vidéos',
+  drop_hint: 'Déposez des liens à télécharger',
+  drop_no_links: 'Aucun lien trouvé dans ce qui a été déposé',
+  label_fetch_on_paste: 'Charger les liens au collage',
 };

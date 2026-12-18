@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Päivitys epäonnistui: {e}',
   ytdlp_busy: 'Odota, kunnes lataukset ovat valmiit.',
   update_err_verify: 'tiedosto ei vastaa julkaisua. Yritä myöhemmin.',
+  url_skipped: '{n} kohdetta ei ole linkkejä, ja ne ohitettiin',
+  batch_title: '{n} linkkiä',
+  batch_failed: '{n} linkkiä ei voitu ladata',
+  pl_count: '{n} videota',
+  drop_hint: 'Pudota linkit ladattavaksi',
+  drop_no_links: 'Pudotetusta sisällöstä ei löytynyt linkkejä',
+  label_fetch_on_paste: 'Hae linkit liitettäessä',
 };

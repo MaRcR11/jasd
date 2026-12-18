@@ -13,6 +13,8 @@ import {
   closestHeight,
   parseItems,
   cleanSubLangs,
+  splitUrls,
+  urlsFromFile,
 } from '../src/js/lib/download-options.js';
 
 const require = createRequire(import.meta.url);
@@ -268,5 +270,47 @@ describe('yt-dlp arguments', () => {
     expect(sectionArg(0, null)).toBe(null);
     expect(sectionArg(60, null)).toBe('*60-inf');
     expect(sectionArg(10, 5)).toBe(null);
+  });
+});
+
+describe('splitUrls', () => {
+  it('finds every link in pasted text, once each', () => {
+    const text = `https://youtu.be/a
+      youtu.be/b, https://youtu.be/a
+      <https://example.com/x>`;
+    expect(splitUrls(text)).toEqual({
+      urls: ['https://youtu.be/a', 'https://youtu.be/b', 'https://example.com/x'],
+      invalid: 0,
+      error: null,
+    });
+  });
+
+  it('counts words that are no link', () => {
+    expect(splitUrls('see https://youtu.be/a here')).toMatchObject({
+      urls: ['https://youtu.be/a'],
+      invalid: 2,
+    });
+  });
+
+  it('gives the error of the first word when nothing is a link', () => {
+    expect(splitUrls('ftp://x.org/a')).toEqual({ urls: [], invalid: 1, error: 'url_scheme' });
+    expect(splitUrls('   ')).toEqual({ urls: [], invalid: 0, error: 'url_empty' });
+  });
+});
+
+describe('urlsFromFile', () => {
+  it('reads Windows and macOS shortcuts', () => {
+    expect(urlsFromFile('a.url', '[InternetShortcut]\r\nURL=https://youtu.be/a\r\n')).toBe(
+      'https://youtu.be/a'
+    );
+    expect(
+      urlsFromFile('a.webloc', '<dict><key>URL</key><string>https://youtu.be/b</string></dict>')
+    ).toBe('https://youtu.be/b');
+  });
+
+  it('skips comment lines of playlists and text files', () => {
+    expect(
+      splitUrls(urlsFromFile('a.m3u', '#EXTM3U\n#EXTINF:1,x\nhttps://youtu.be/c')).urls
+    ).toEqual(['https://youtu.be/c']);
   });
 });

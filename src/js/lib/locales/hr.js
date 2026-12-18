@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Ažuriranje nije uspjelo: {e}',
   ytdlp_busy: 'Pričekajte da preuzimanja završe.',
   update_err_verify: 'datoteka ne odgovara izdanju. Pokušajte kasnije.',
+  url_skipped: 'Preskočeno unosa koji nisu poveznice: {n}',
+  batch_title: 'Poveznice: {n}',
+  batch_failed: 'Nije moguće učitati poveznice: {n}',
+  pl_count: 'Videozapisi: {n}',
+  drop_hint: 'Ispustite poveznice za preuzimanje',
+  drop_no_links: 'U ispuštenom sadržaju nema poveznica',
+  label_fetch_on_paste: 'Učitaj poveznice pri lijepljenju',
 };

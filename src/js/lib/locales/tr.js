@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Güncelleme başarısız: {e}',
   ytdlp_busy: 'İndirmeler bitene kadar bekleyin.',
   update_err_verify: 'dosya sürümle eşleşmiyor. Daha sonra tekrar deneyin.',
+  url_skipped: '{n} giriş bağlantı değil ve atlandı',
+  batch_title: '{n} bağlantı',
+  batch_failed: '{n} bağlantı yüklenemedi',
+  pl_count: '{n} video',
+  drop_hint: 'İndirmek için bağlantıları bırakın',
+  drop_no_links: 'Bırakılan içerikte bağlantı bulunamadı',
+  label_fetch_on_paste: 'Yapıştırınca bağlantıları getir',
 };

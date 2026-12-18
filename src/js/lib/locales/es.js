@@ -264,4 +264,11 @@
   ytdlp_update_failed: 'Error al actualizar: {e}',
   ytdlp_busy: 'Espera a que terminen las descargas.',
   update_err_verify: 'el archivo no coincide con la versión publicada. Inténtalo más tarde.',
+  url_skipped: '{n} entradas no son enlaces y se omitieron',
+  batch_title: '{n} enlaces',
+  batch_failed: 'No se pudieron cargar {n} enlaces',
+  pl_count: '{n} vídeos',
+  drop_hint: 'Suelta enlaces para descargar',
+  drop_no_links: 'No se encontraron enlaces en lo que soltaste',
+  label_fetch_on_paste: 'Cargar enlaces al pegar',
 };

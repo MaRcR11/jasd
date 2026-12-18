@@ -265,4 +265,11 @@
   ytdlp_update_failed: '更新に失敗しました: {e}',
   ytdlp_busy: 'ダウンロードが終わるまでお待ちください。',
   update_err_verify: 'ファイルがリリースと一致しません。後でもう一度試してください。',
+  url_skipped: '{n} 件はリンクではないためスキップしました',
+  batch_title: '{n} 件のリンク',
+  batch_failed: '{n} 件のリンクを読み込めませんでした',
+  pl_count: '{n} 本の動画',
+  drop_hint: 'リンクをドロップしてダウンロード',
+  drop_no_links: 'ドロップされた内容にリンクがありません',
+  label_fetch_on_paste: '貼り付け時にリンクを取得',
 };

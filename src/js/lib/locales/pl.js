@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Aktualizacja nieudana: {e}',
   ytdlp_busy: 'Poczekaj, aż pobieranie się skończy.',
   update_err_verify: 'plik nie zgadza się z wydaniem. Spróbuj później.',
+  url_skipped: 'Pominięto wpisy niebędące linkami: {n}',
+  batch_title: 'Linki: {n}',
+  batch_failed: 'Nie udało się wczytać linków: {n}',
+  pl_count: 'Filmy: {n}',
+  drop_hint: 'Upuść linki, aby pobrać',
+  drop_no_links: 'Nie znaleziono linków w upuszczonej zawartości',
+  label_fetch_on_paste: 'Wczytuj linki po wklejeniu',
 };
