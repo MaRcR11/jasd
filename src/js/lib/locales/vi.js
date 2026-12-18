@@ -263,4 +263,5 @@
   ytdlp_up_to_date: 'Đã mới nhất',
   ytdlp_update_failed: 'Cập nhật thất bại: {e}',
   ytdlp_busy: 'Hãy đợi tải xuống xong.',
+  update_err_verify: 'tệp không khớp với bản phát hành. Hãy thử lại sau.',
 };

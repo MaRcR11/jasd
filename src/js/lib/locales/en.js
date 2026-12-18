@@ -263,4 +263,5 @@
   ytdlp_up_to_date: 'Up to date',
   ytdlp_update_failed: 'Update failed: {e}',
   ytdlp_busy: 'Wait until the downloads are done.',
+  update_err_verify: 'the file did not match the release. Try again later.',
 };

@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Oppdatert',
   ytdlp_update_failed: 'Oppdatering mislyktes: {e}',
   ytdlp_busy: 'Vent til nedlastingene er ferdige.',
+  update_err_verify: 'filen samsvarer ikke med utgivelsen. Prøv igjen senere.',
 };

@@ -32,6 +32,7 @@
   "build": {
     "appId": "com.jasd.downloader",
     "productName": "JASD",
+    "publish": null,
     "copyright": "Copyright © 2026",
     "directories": {
       "output": "dist"

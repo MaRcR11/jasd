@@ -265,4 +265,5 @@
   ytdlp_up_to_date: 'Aktuell',
   ytdlp_update_failed: 'Aktualisierung fehlgeschlagen: {e}',
   ytdlp_busy: 'Warte, bis die Downloads fertig sind.',
+  update_err_verify: 'die Datei passt nicht zum Release. Später erneut versuchen.',
 };

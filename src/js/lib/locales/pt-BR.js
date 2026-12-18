@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Atualizado',
   ytdlp_update_failed: 'Falha ao atualizar: {e}',
   ytdlp_busy: 'Aguarde os downloads terminarem.',
+  update_err_verify: 'o arquivo não corresponde à versão publicada. Tente mais tarde.',
 };

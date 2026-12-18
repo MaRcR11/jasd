@@ -263,4 +263,5 @@
   ytdlp_up_to_date: '최신 버전',
   ytdlp_update_failed: '업데이트 실패: {e}',
   ytdlp_busy: '다운로드가 끝날 때까지 기다리세요.',
+  update_err_verify: '파일이 릴리스와 일치하지 않습니다. 나중에 다시 시도하세요.',
 };

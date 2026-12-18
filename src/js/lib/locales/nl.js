@@ -265,4 +265,5 @@
   ytdlp_up_to_date: 'Up-to-date',
   ytdlp_update_failed: 'Bijwerken mislukt: {e}',
   ytdlp_busy: 'Wacht tot de downloads klaar zijn.',
+  update_err_verify: 'het bestand komt niet overeen met de release. Probeer het later opnieuw.',
 };

@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Ažurno',
   ytdlp_update_failed: 'Ažuriranje nije uspjelo: {e}',
   ytdlp_busy: 'Pričekajte da preuzimanja završe.',
+  update_err_verify: 'datoteka ne odgovara izdanju. Pokušajte kasnije.',
 };

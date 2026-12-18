@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Opdateret',
   ytdlp_update_failed: 'Opdatering mislykkedes: {e}',
   ytdlp_busy: 'Vent til downloadene er færdige.',
+  update_err_verify: 'filen passer ikke til udgivelsen. Prøv igen senere.',
 };

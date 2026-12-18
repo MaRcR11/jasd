@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'La zi',
   ytdlp_update_failed: 'Actualizarea a eșuat: {e}',
   ytdlp_busy: 'Așteaptă să se termine descărcările.',
+  update_err_verify: 'fișierul nu corespunde versiunii. Încearcă mai târziu.',
 };

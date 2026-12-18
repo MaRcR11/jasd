@@ -263,6 +263,15 @@ export async function installUpdate() {
     return;
   }
 
+  // JASD restarts to update; running downloads would stop halfway.
+  if (S.activeDownloadIds.size) {
+    if (statusEl) {
+      statusEl.textContent = t('ytdlp_busy');
+      statusEl.className = 'update-status-text error';
+    }
+    return;
+  }
+
   _lockBtnWidth(btn);
   btn.disabled = true;
   btn.style.pointerEvents = 'none';
@@ -278,7 +287,7 @@ export async function installUpdate() {
   if (progressEl) progressEl.style.display = '';
   if (cancelBtn) cancelBtn.style.display = '';
 
-  const result = await window.api.downloadAndInstallUpdate(S._updateDownloadUrl);
+  const result = await window.api.downloadAndInstallUpdate();
 
   _resetDownloadUI();
 
@@ -286,7 +295,8 @@ export async function installUpdate() {
 
   if (result.error) {
     if (statusEl) {
-      statusEl.textContent = t('update_dl_failed') + ': ' + result.error;
+      const why = result.error === 'verify' ? t('update_err_verify') : result.error;
+      statusEl.textContent = t('update_dl_failed') + ': ' + why;
       statusEl.className = 'update-status-text error';
     }
   } else {

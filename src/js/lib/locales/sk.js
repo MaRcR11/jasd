@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Aktuálne',
   ytdlp_update_failed: 'Aktualizácia zlyhala: {e}',
   ytdlp_busy: 'Počkajte, kým sa sťahovanie skončí.',
+  update_err_verify: 'súbor nezodpovedá vydaniu. Skúste to neskôr.',
 };

@@ -263,4 +263,5 @@
   ytdlp_up_to_date: 'محدّث',
   ytdlp_update_failed: 'فشل التحديث: {e}',
   ytdlp_busy: 'انتظر حتى تنتهي التنزيلات.',
+  update_err_verify: 'الملف لا يطابق الإصدار. حاول لاحقًا.',
 };

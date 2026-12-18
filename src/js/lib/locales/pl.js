@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Aktualna wersja',
   ytdlp_update_failed: 'Aktualizacja nieudana: {e}',
   ytdlp_busy: 'Poczekaj, aż pobieranie się skończy.',
+  update_err_verify: 'plik nie zgadza się z wydaniem. Spróbuj później.',
 };
