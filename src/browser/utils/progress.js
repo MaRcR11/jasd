@@ -18,6 +18,15 @@ const PCT_RE = /^\[download\]\s+([\d.]+)%/;
 const FORMATS_RE = /Downloading \d+ format\(s\):\s*(\S+)/;
 const SPEED_SMOOTHING = 0.3;
 
+// What yt-dlp does after the download, by the tag in front of its output lines.
+const STAGES = [
+  [/^\[Merger\]/, 'merging'],
+  [/^\[(ExtractAudio\] Destination|VideoConvertor|VideoRemuxer)/, 'converting'],
+  [/^\[(ModifyChapters|SplitChapters)\]/, 'cutting'],
+  [/^\[(Metadata|EmbedThumbnail|EmbedSubtitle|ThumbnailsConvertor)\]/, 'tagging'],
+  [/^\[Fixup\w*\]/, 'processing'],
+];
+
 function toBytes(value, unit) {
   return parseFloat(value) * (UNITS[unit] || 1);
 }
@@ -43,8 +52,17 @@ function createProgressTracker() {
   let speedText = '';
   let eta = '';
   let percent = 0;
+  let stage = 'starting';
 
   function handleLine(line) {
+    for (const [re, name] of STAGES) {
+      if (re.test(line)) {
+        if (stage === name) return null;
+        stage = name;
+        return { percent, speed: '', eta: '', stage };
+      }
+    }
+
     const formats = line.match(FORMATS_RE);
     if (formats) {
       streams = Math.max(1, formats[1].split('+').length);
@@ -55,7 +73,9 @@ function createProgressTracker() {
 
     if (/^\[download\] Destination:/.test(line)) {
       index++;
-      return null;
+      if (stage === 'downloading') return null;
+      stage = 'downloading';
+      return { percent, speed: '', eta: '', stage };
     }
 
     if (/^\[download\] .* has already been downloaded/.test(line)) {
@@ -66,6 +86,7 @@ function createProgressTracker() {
     const pct = line.match(PCT_RE);
     if (!pct) return null;
     if (index < 0) index = 0;
+    stage = 'downloading';
 
     const size = line.match(SIZE_RE);
     const total = size ? toBytes(size[1], size[2]) : 0;
@@ -89,7 +110,7 @@ function createProgressTracker() {
     if (p >= 100) eta = formatEta(0);
     else if (total > 0 && speed > 0) eta = formatEta((total * (1 - p / 100)) / speed);
 
-    return { percent, speed: speedText, eta };
+    return { percent, speed: speedText, eta, stage };
   }
 
   return {
