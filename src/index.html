@@ -645,6 +645,73 @@
                 </div>
 
                 <div class="space-y-4">
+                  <h2 class="section-title" data-i18n="sgroup_notifications">Notifications</h2>
+                  <div class="row-list">
+                    <div class="rows">
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_notify_enabled"
+                          >Show Notifications</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkNotify" data-notify="enabled" /><span
+                            class="slider"
+                          ></span>
+                        </label>
+                      </div>
+                      <div class="setting-row" data-notify-row>
+                        <span class="setting-label" data-i18n="label_notify_done"
+                          >Finished Downloads</span
+                        >
+                        <select id="settNotifyDone" class="sel" data-class="max-w-[260px]">
+                          <option value="summary" data-i18n="notify_done_summary">
+                            Once at the end
+                          </option>
+                          <option value="each" data-i18n="notify_done_each">
+                            For every download
+                          </option>
+                          <option value="off" data-i18n="notify_off">Off</option>
+                        </select>
+                      </div>
+                      <div class="setting-row" data-notify-row>
+                        <span class="setting-label" data-i18n="label_notify_errors">Errors</span>
+                        <label class="switch">
+                          <input type="checkbox" data-notify="errors" /><span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="setting-row" data-notify-row>
+                        <span class="setting-label" data-i18n="label_notify_lists"
+                          >Track List Changes</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" data-notify="lists" /><span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="setting-row" data-notify-row>
+                        <span class="setting-label" data-i18n="label_notify_general"
+                          >Other Messages</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" data-notify="general" /><span
+                            class="slider"
+                          ></span>
+                        </label>
+                      </div>
+                      <div class="setting-row" data-notify-row>
+                        <span class="setting-label" data-i18n="label_notify_desktop"
+                          >System Notification When Done</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" data-notify="desktop" /><span
+                            class="slider"
+                          ></span>
+                        </label>
+                      </div>
+                      <div class="helper-note" data-i18n="notify_hint" data-notify-row></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
                   <h2 class="section-title" data-i18n="sgroup_language">Language &amp; Theme</h2>
                   <div class="row-list">
                     <div class="rows">

@@ -1,8 +1,10 @@
 ﻿import { S } from '../state.js';
 import { formatBytes } from '../lib/formatters.js';
-import { showToast, openDialog, closeDialog } from '../components/ui.js';
+import { openDialog, closeDialog } from '../components/ui.js';
 import { applyTheme, THEMES } from '../lib/themes.js';
 import { t } from '../lib/i18n.js';
+import { notify } from './notify.js';
+import { notifySettings, NOTIFY_DEFAULTS } from '../lib/notify-policy.js';
 
 const PROXY_RE = /^(https?|socks4a?|socks5h?):\/\/\S+$/i;
 
@@ -36,6 +38,21 @@ export function applySettings() {
   if (browserEl) browserEl.value = S.settings.cookiesFromBrowser || '';
   const ctRow = document.getElementById('customThemeRow');
   if (ctRow) ctRow.style.display = S.settings.theme === 'custom' ? '' : 'none';
+  applyNotifySettings();
+}
+
+function applyNotifySettings() {
+  const n = notifySettings(S.settings.notify);
+  document.querySelectorAll('[data-notify]').forEach((el) => (el.checked = !!n[el.dataset.notify]));
+  const done = document.getElementById('settNotifyDone');
+  if (done) done.value = n.done;
+  // The single settings only matter while notifications are on.
+  document.querySelectorAll('[data-notify-row]').forEach((el) => (el.hidden = !n.enabled));
+}
+
+async function saveNotify(patch) {
+  await saveSetting('notify', { ...notifySettings(S.settings.notify), ...patch });
+  applyNotifySettings();
 }
 
 export async function saveSetting(key, val) {
@@ -82,16 +99,16 @@ export async function importCookieFile() {
   if (!r) return;
   if (r.success) {
     updateCookieStatus(true, r.size);
-    showToast('Cookie file imported.', 'success');
+    notify('general', t('toast_cookie_imported'), 'success');
   } else {
-    showToast('Import failed. Check the log for details.', 'error');
+    notify('errors', t('toast_cookie_import_failed'), 'error');
   }
 }
 
 export async function deleteCookies() {
   await window.api.deleteCookies();
   updateCookieStatus(false, 0);
-  showToast('Cookie file removed.', 'info');
+  notify('general', t('toast_cookie_removed'), 'info');
 }
 
 let _updateChecking = false;
@@ -351,6 +368,15 @@ export function setupSettingsListeners() {
     });
   }
 
+  document
+    .querySelectorAll('[data-notify]')
+    .forEach((el) =>
+      el.addEventListener('change', () => saveNotify({ [el.dataset.notify]: el.checked }))
+    );
+  document
+    .getElementById('settNotifyDone')
+    ?.addEventListener('change', (e) => saveNotify({ done: e.target.value }));
+
   document.getElementById('settFragments')?.addEventListener('change', async (e) => {
     await saveSetting('concurrentFragments', Number(e.target.value) || 1);
   });
@@ -384,7 +410,7 @@ export function setupSettingsListeners() {
   document.getElementById('btnViewLog').onclick = viewLog;
   document.getElementById('btnClearLog').onclick = () => {
     window.api.clearLog();
-    showToast('Log cleared.', 'info');
+    notify('general', t('toast_log_cleared'), 'info');
   };
 
   const chkUpd = document.getElementById('chkCheckUpdates');
@@ -419,6 +445,7 @@ export function setupSettingsListeners() {
       concurrentFragments: 1,
       downloadArchive: false,
       cookiesFromBrowser: '',
+      notify: NOTIFY_DEFAULTS,
       theme: 'dark',
       lang: 'auto',
       checkForUpdates: true,
@@ -431,7 +458,7 @@ export function setupSettingsListeners() {
     const { applyLang, detectSystemLang } = await import('../lib/i18n.js');
     S.lang = detectSystemLang();
     applyLang();
-    showToast(t('toast_settings_restored'), 'info');
+    notify('general', t('toast_settings_restored'), 'info');
   };
 }
 

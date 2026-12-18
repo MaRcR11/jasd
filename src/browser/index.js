@@ -91,6 +91,9 @@ function createWindow() {
   return mainWindow;
 }
 
+// Windows only shows notifications for an app id that matches its shortcut.
+if (process.platform === 'win32') app.setAppUserModelId('com.jasd.downloader');
+
 app.whenReady().then(() => {
   const win = createWindow();
 
@@ -119,6 +122,12 @@ app.whenReady().then(() => {
     mainWindow?.isMaximized() ? mainWindow.unmaximize() : mainWindow.maximize();
   });
   ipcMain.on('window-close', () => mainWindow?.close());
+  ipcMain.on('window-focus', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
   ipcMain.on('open-external', (_e, url) => {
     const allowed = /^https:\/\/github\.com\//;
     if (allowed.test(url)) shell.openExternal(url);

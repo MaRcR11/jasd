@@ -1,4 +1,5 @@
 ﻿import { S } from '../state.js';
+import { t } from '../lib/i18n.js';
 
 // ─── Toast (sonner markup and timing; styles in styles/vendor/sonner.css) ───
 
@@ -13,6 +14,7 @@ const TOAST_ICONS = {
 };
 
 let toaster = null;
+const TITLEBAR = 'var(--tby) + env(titlebar-area-height, var(--tbh))';
 
 function getToaster() {
   if (toaster) return toaster;
@@ -31,8 +33,9 @@ function getToaster() {
   ol.dataset.xPosition = 'right';
   ol.style.cssText =
     '--front-toast-height:0px;--width:356px;--gap:14px;' +
-    '--offset-top:24px;--offset-right:24px;--offset-bottom:24px;--offset-left:24px;' +
-    '--mobile-offset-top:16px;--mobile-offset-right:16px;--mobile-offset-bottom:16px;--mobile-offset-left:16px';
+    // Below the titlebar, whose native window buttons would cover the toast.
+    `--offset-top:calc(${TITLEBAR} + 16px);--offset-right:24px;--offset-bottom:24px;--offset-left:24px;` +
+    `--mobile-offset-top:calc(${TITLEBAR} + 12px);--mobile-offset-right:16px;--mobile-offset-bottom:16px;--mobile-offset-left:16px`;
   section.appendChild(ol);
   document.body.appendChild(section);
   toaster = ol;
@@ -40,9 +43,18 @@ function getToaster() {
 }
 
 // action: a folder path (adds "Open Folder") or { label, onClick }.
-export function showToast(msg, type = 'info', action = null) {
+// key: a toast with the same key that is still visible is updated instead of shown again;
+// by default the same text and type count as the same toast.
+export function showToast(msg, type = 'info', action = null, key = `${type}:${msg}`) {
   const ol = getToaster();
   ol.dir = document.documentElement.dir || 'ltr';
+  const same = [...ol.querySelectorAll('[data-sonner-toast][data-removed="false"]')].find(
+    (li) => li._key === key
+  );
+  if (same) {
+    same._update(msg, type, action);
+    return;
+  }
   ol.querySelectorAll('[data-sonner-toast][data-removed="false"]').forEach((li) => li._dismiss());
 
   const li = document.createElement('li');
@@ -72,34 +84,40 @@ export function showToast(msg, type = 'info', action = null) {
     '--index:0;--toasts-before:0;--z-index:1;--offset:0px;--initial-height:0px;' +
     'background:hsl(var(--card));color:hsl(var(--card-foreground));border:1px solid hsl(var(--border))';
 
-  const iconSvg = TOAST_ICONS[type];
-  if (iconSvg) {
-    const iconEl = document.createElement('div');
-    iconEl.setAttribute('data-icon', '');
-    iconEl.innerHTML = iconSvg;
-    li.appendChild(iconEl);
-  }
-  const content = document.createElement('div');
-  content.setAttribute('data-content', '');
-  const title = document.createElement('div');
-  title.setAttribute('data-title', '');
-  title.textContent = msg;
-  content.appendChild(title);
-  li.appendChild(content);
+  li._key = key;
+  const fill = (text, kind, act) => {
+    li.replaceChildren();
+    li.dataset.type = kind === 'info' ? 'default' : kind;
+    const iconSvg = TOAST_ICONS[kind];
+    if (iconSvg) {
+      const iconEl = document.createElement('div');
+      iconEl.setAttribute('data-icon', '');
+      iconEl.innerHTML = iconSvg;
+      li.appendChild(iconEl);
+    }
+    const content = document.createElement('div');
+    content.setAttribute('data-content', '');
+    const title = document.createElement('div');
+    title.setAttribute('data-title', '');
+    title.textContent = text;
+    content.appendChild(title);
+    li.appendChild(content);
 
-  if (action) {
-    const custom = typeof action === 'object';
-    const btn = document.createElement('button');
-    btn.setAttribute('data-button', 'true');
-    btn.setAttribute('data-action', 'true');
-    btn.textContent = custom ? action.label : 'Open Folder';
-    btn.onclick = () => {
-      if (custom) action.onClick();
-      else window.api.openFolder(action);
-      li._dismiss();
-    };
-    li.appendChild(btn);
-  }
+    if (act) {
+      const custom = typeof act === 'object';
+      const btn = document.createElement('button');
+      btn.setAttribute('data-button', 'true');
+      btn.setAttribute('data-action', 'true');
+      btn.textContent = custom ? act.label : t('btn_open_folder');
+      btn.onclick = () => {
+        if (custom) act.onClick();
+        else window.api.openFolder(act);
+        li._dismiss();
+      };
+      li.appendChild(btn);
+    }
+  };
+  fill(msg, type, action);
 
   let timer = null;
   let remaining = TOAST_LIFETIME;
@@ -111,6 +129,17 @@ export function showToast(msg, type = 'info', action = null) {
   const pauseTimer = () => {
     clearTimeout(timer);
     remaining -= Date.now() - startedAt;
+  };
+
+  // Same toast again: new text, full lifetime, no new pop-in.
+  li._update = (text, kind, act) => {
+    fill(text, kind, act);
+    clearTimeout(timer);
+    remaining = TOAST_LIFETIME;
+    if (li.dataset.expanded !== 'true') startTimer();
+    const h = li.getBoundingClientRect().height;
+    li.style.setProperty('--initial-height', `${h}px`);
+    ol.style.setProperty('--front-toast-height', `${h}px`);
   };
 
   li._dismiss = () => {

@@ -17,7 +17,6 @@ import {
 import { isImportFormat, parseImport } from '../lib/importers.js';
 import { compileFilters, compareBy, nextSort, sortedIndex } from '../lib/filters.js';
 import {
-  showToast,
   showOverwriteModal,
   showPlaylistOverwriteModal,
   setView,
@@ -30,6 +29,7 @@ import { createDownloadOptions } from '../components/download-options.js';
 import { LIST_DEFAULTS, toRequest, fileExt } from '../lib/download-options.js';
 import { enqueueDownload, enqueuePlaylistGroup } from './queue.js';
 import { storeOptions } from './download.js';
+import { notify } from './notify.js';
 
 const NEW_SECTION = '\u0000new';
 const AUDIO_FORMATS = ['mp3', 'm4a', 'aac', 'opus', 'flac', 'wav'];
@@ -272,7 +272,7 @@ function parse(text, name, prev) {
 
 function setFile(res, { keepView = false } = {}) {
   if (!res || res.error) {
-    if (res?.error) showToast(res.error, 'error');
+    if (res?.error) notify('errors', res.error, 'error');
     return false;
   }
   const same = keepView && T.file?.path === res.path;
@@ -331,11 +331,11 @@ function edit(change) {
     if (!next) return false;
     const res = await window.api.trackListSave(serializeTrackList(next.list), T.file.mtime);
     if (res?.conflict) {
-      showToast(t('tl_conflict'), 'error', { label: t('tl_reload'), onClick: reload });
+      notify('errors', t('tl_conflict'), 'error', { label: t('tl_reload'), onClick: reload });
       return false;
     }
     if (res?.error) {
-      showToast(res.error, 'error');
+      notify('errors', res.error, 'error');
       return false;
     }
     const prevVersion = T.version;
@@ -366,7 +366,8 @@ function deleteTracks(lines) {
         T.selected = new Set([...T.selected].filter((id) => !ids.has(id)));
         T.allMatching = false;
         render();
-        showToast(
+        notify(
+          'lists',
           removed.length === 1 ? t('tl_deleted') : t('tl_deleted_n').replace('{n}', removed.length),
           'info',
           {
@@ -468,7 +469,7 @@ async function addFromForm(e) {
     for (const id of ['tlArtist', 'tlTitle', 'tlAlbum', 'tlYear', 'tlNewSection']) $(id).value = '';
     closeDialog($('tlAddDialog'));
     fillSections(section);
-    showToast(t(editing === null ? 'tl_added' : 'tl_updated'), 'success');
+    notify('lists', t(editing === null ? 'tl_added' : 'tl_updated'), 'success');
   }
 }
 
@@ -482,7 +483,7 @@ async function saveAsList() {
     txt: buildListText(items, 'txt'),
     csv: buildListText(items, 'csv'),
   });
-  if (setFile(res)) showToast(t('tl_saved_as'), 'success');
+  if (setFile(res)) notify('lists', t('tl_saved_as'), 'success');
 }
 
 // ─── Downloading ───
@@ -594,7 +595,7 @@ async function download(list) {
       items.map((tr, i) => item(tr, `${baseId}_${i}`, baseId))
     );
   }
-  showToast(t('tl_queued').replace('{n}', items.length), 'success', {
+  notify('lists', t('tl_queued').replace('{n}', items.length), 'success', {
     label: t('nav_queue'),
     onClick: () => setView('queue'),
   });

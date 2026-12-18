@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   minimize: () => ipcRenderer.send('window-minimize'),
   maximize: () => ipcRenderer.send('window-maximize'),
   close: () => ipcRenderer.send('window-close'),
+  focusWindow: () => ipcRenderer.send('window-focus'),
 
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   checkTools: () => ipcRenderer.invoke('check-tools'),

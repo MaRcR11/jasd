@@ -1,7 +1,8 @@
 import { S } from '../state.js';
 import { t } from '../lib/i18n.js';
 import { formatDuration, formatCount, formatDate, escHtml } from '../lib/formatters.js';
-import { showToast, showOverwriteModal, showPlaylistOverwriteModal } from '../components/ui.js';
+import { showOverwriteModal, showPlaylistOverwriteModal } from '../components/ui.js';
+import { notify } from './notify.js';
 import { createDownloadOptions } from '../components/download-options.js';
 import {
   normalizeUrl,
@@ -79,7 +80,7 @@ export async function fetchInfo() {
   document.getElementById('btnFetch').disabled = false;
 
   if (info.error) {
-    showToast(info.error, 'error');
+    notify('errors', info.error, 'error');
     return;
   }
 
@@ -151,7 +152,7 @@ export async function startDownload() {
   const o = panel.get();
   const extras = panel.extras();
   if (extras.error) {
-    showToast(t(extras.error), 'error');
+    notify('errors', t(extras.error), 'error');
     return;
   }
   const base = toRequest(o, S.settings);
@@ -269,15 +270,11 @@ export function wireDownloadEvents() {
   window.api.onProgress(onProgress);
   window.api.onComplete((data) => {
     if (S.cancelledIds.has(data.downloadId)) return;
-    const outDir = S.queue.find((q) => q.id === data.downloadId)?.outputDir;
     onComplete(data);
-    if (data.skipped) showToast(t('queue_already_downloaded'), 'info');
-    else showToast('Download complete!', 'success', outDir);
   });
   window.api.onError((data) => {
     if (S.cancelledIds.has(data.downloadId)) return;
     onDlError(data);
-    showToast('Download failed. Check Settings → Logs for details.', 'error');
   });
   window.api.onCancelled(onCancelled);
   window.api.onPaused(onPaused);

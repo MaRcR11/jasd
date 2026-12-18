@@ -80,6 +80,7 @@ Settings that apply to every download:
 | **Prefer Opus Audio** | Use Opus stream instead of AAC (re-encoded to AAC for compatibility) |
 | **Cookies** | Import cookies.txt, or read cookies from an installed browser, for restricted content |
 | **Proxy** | HTTP, HTTPS or SOCKS proxy for all requests |
+| **Notifications** | Turn messages off completely, or by kind: finished downloads (once at the end, for every download, or off), errors, track list changes, other messages, and a system notification when JASD is in the background |
 
 ### Queue
 
