@@ -6,6 +6,7 @@ import {
   detectFormat,
   parseTrackList,
   addTrack,
+  updateTrack,
   removeLines,
   insertLines,
   serializeTrackList,
@@ -55,6 +56,7 @@ const T = {
   selected: new Set(), // line ids
   allMatching: false,
   saving: Promise.resolve(),
+  editing: null, // id of the track in the dialog, null when adding
   rows: [], // the tracks shown, in order
   rowHeight: ESTIMATED_ROW_HEIGHT,
   windowStart: -1,
@@ -218,10 +220,11 @@ function rebaseSorted(prevVersion, added) {
   const s = C.sorted;
   if (!s || s.version !== prevVersion) return;
   const byId = new Map(tracks().map((l) => [l.id, l]));
+  const moved = new Set(added);
   const rows = [];
   for (const l of s.rows) {
     const cur = byId.get(l.id);
-    if (cur) rows.push(cur);
+    if (cur && !moved.has(l.id)) rows.push(cur);
   }
   const cmp = compareBy(s.by, s.dir);
   for (const id of added) {
@@ -410,14 +413,31 @@ function fillSections(keep) {
   $('tlNewSection').style.display = 'none';
 }
 
-function openAdd() {
+// One dialog adds tracks and edits them; T.editing is the id of the track being edited.
+function openTrackDialog(line = null) {
   if (!T.list || T.list.readOnly) return;
-  const keep = $('tlSection').value;
+  T.editing = line ? line.id : null;
+  $('tlDialogTitle').textContent = t(line ? 'tl_edit_track' : 'tl_add_track');
+  $('tlDialogSubmit').textContent = t(line ? 'tl_save' : 'tl_add');
+  const keep = line ? line.section : $('tlSection').value;
   fillSections(keep && keep !== NEW_SECTION ? keep : undefined);
+  if (line) $('tlSection').value = line.section;
+  $('tlArtist').value = line?.artist ?? '';
+  $('tlTitle').value = line?.title ?? '';
+  $('tlAlbum').value = line?.album ?? '';
+  $('tlYear').value = line?.year ?? '';
+  $('tlNewSection').value = '';
   $('tlAlbumRow').style.display =
     T.list.format === 'csv' && T.list.columns?.album !== undefined ? '' : 'none';
   openDialog($('tlAddDialog'));
   $('tlArtist').focus();
+}
+
+const openAdd = () => openTrackDialog();
+
+function openEdit() {
+  const lines = selectedTracks();
+  if (lines.length === 1) openTrackDialog(lines[0]);
 }
 
 async function addFromForm(e) {
@@ -430,15 +450,22 @@ async function addFromForm(e) {
   if (section === NEW_SECTION) section = $('tlNewSection').value.trim();
   if (!artist || !title || (year && !/^\d{4}$/.test(year))) return;
 
+  const editing = T.editing;
   const ok = await edit((list) => {
-    const next = addTrack(list, { artist, title, album, year, section });
-    return { list: next, added: [next.lines[next.inserted].id] };
+    if (editing === null) {
+      const next = addTrack(list, { artist, title, album, year, section });
+      return { list: next, added: [next.lines[next.inserted].id] };
+    }
+    const line = list.lines.find((l) => l.id === editing);
+    if (!line) return null;
+    const next = updateTrack(list, line.index, { artist, title, album, year, section });
+    return next && { list: next, added: [editing] };
   });
   if (ok) {
     for (const id of ['tlArtist', 'tlTitle', 'tlAlbum', 'tlYear', 'tlNewSection']) $(id).value = '';
     closeDialog($('tlAddDialog'));
     fillSections(section);
-    showToast(t('tl_added'), 'success');
+    showToast(t(editing === null ? 'tl_added' : 'tl_updated'), 'success');
   }
 }
 
@@ -528,6 +555,7 @@ async function download(list) {
     opts: {
       ...shared,
       url: `ytsearch1:${searchQuery(tr)}`,
+      search: searchQuery(tr),
       customFilename: trackFilename(tr),
       downloadId: id,
     },
@@ -676,6 +704,7 @@ function renderStatus() {
     : t('tl_selected').replace('{n}', n.toLocaleString());
   $('btnTlDownload').disabled = n === 0;
   $('btnTlDelete').disabled = n === 0 || !!T.list?.readOnly;
+  $('btnTlEdit').disabled = n !== 1 || !!T.list?.readOnly;
   const total = tracks().length;
   $('tlFooter').textContent =
     T.rows.length === total
@@ -716,6 +745,7 @@ export function render() {
   $('btnTlSaveAs').style.display = readOnly ? '' : 'none';
   $('tlImportNote').style.display = readOnly ? '' : 'none';
   $('btnTlDelete').style.display = readOnly ? 'none' : '';
+  $('btnTlEdit').style.display = readOnly ? 'none' : '';
 
   // A filter on a field this list doesn't have (e.g. album) is dropped.
   const ids = new Set(fields().flatMap((d) => [d.key, d.opKey, d.fromKey, d.toKey]));
@@ -753,6 +783,9 @@ function onKey(e) {
   if (mod && e.key.toLowerCase() === 'a') {
     e.preventDefault();
     selectAllMatching();
+  } else if ((e.key === 'F2' || e.key === 'Enter') && selectionCount() === 1) {
+    e.preventDefault();
+    openEdit();
   } else if (e.key === 'Escape' && selectionCount()) {
     clearSelection();
   } else if ((e.key === 'Delete' || (mod && e.key.toLowerCase() === 'x')) && selectionCount()) {
@@ -793,7 +826,6 @@ export function setupTrackList() {
 
   $('btnTlOpen').onclick = async () => setFile(await window.api.trackListOpen());
   $('btnTlCreate').onclick = async () => setFile(await window.api.trackListCreate());
-  $('btnTlReload').onclick = reload;
   $('btnTlUnlink').onclick = async () => {
     await window.api.trackListUnlink();
     T.file = null;
@@ -835,6 +867,7 @@ export function setupTrackList() {
     download(items);
   };
   $('btnTlDelete').onclick = confirmDelete;
+  $('btnTlEdit').onclick = openEdit;
 
   $('tlHead').addEventListener('click', (e) => {
     const el = e.target.closest('[data-sort]');

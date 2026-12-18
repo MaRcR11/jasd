@@ -107,6 +107,11 @@
     'Tämä soittolista on vain luku. Tallenna se listaksi lisätäksesi tai poistaaksesi kappaleita.',
   tl_save_as: 'Tallenna listaksi',
   tl_saved_as: 'Lista tallennettu',
+
+  tl_edit: 'Muokkaa',
+  tl_edit_track: 'Muokkaa kappaletta',
+  tl_save: 'Tallenna',
+  tl_updated: 'Kappale päivitetty',
   tl_empty_formats:
     'Myös Spotifyn, Apple Musicin ja muiden sovellusten soittolistaviennit (CSV, M3U, PLS, XSPF, XML, JSON) voi avata.',
   label_max_concurrent: 'Rinnakkaiset lataukset',

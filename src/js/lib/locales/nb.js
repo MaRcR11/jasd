@@ -107,6 +107,11 @@
     'Denne spillelisten er skrivebeskyttet. Lagre den som liste for å legge til eller slette spor.',
   tl_save_as: 'Lagre som liste',
   tl_saved_as: 'Liste lagret',
+
+  tl_edit: 'Rediger',
+  tl_edit_track: 'Rediger spor',
+  tl_save: 'Lagre',
+  tl_updated: 'Spor oppdatert',
   tl_empty_formats:
     'Spillelisteeksporter fra Spotify, Apple Music og andre apper (CSV, M3U, PLS, XSPF, XML, JSON) kan også åpnes.',
   label_max_concurrent: 'Parallelle nedlastinger',

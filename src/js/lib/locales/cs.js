@@ -107,6 +107,11 @@
     'Tento playlist je jen pro čtení. Uložte ho jako seznam, abyste mohli přidávat nebo mazat skladby.',
   tl_save_as: 'Uložit jako seznam',
   tl_saved_as: 'Seznam uložen',
+
+  tl_edit: 'Upravit',
+  tl_edit_track: 'Upravit skladbu',
+  tl_save: 'Uložit',
+  tl_updated: 'Skladba upravena',
   tl_empty_formats:
     'Otevřít lze i exporty playlistů ze Spotify, Apple Music a dalších aplikací (CSV, M3U, PLS, XSPF, XML, JSON).',
   label_max_concurrent: 'Souběžné stahování',

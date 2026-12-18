@@ -9,6 +9,7 @@ import {
   insertLines,
   removeLines,
   buildListText,
+  updateTrack,
   serializeTrackList,
   searchQuery,
   trackFilename,
@@ -266,6 +267,41 @@ describe('building a list from tracks', () => {
     const text = buildListText(items, 'csv');
     expect(text.split('\n')[3]).toBe('C,"Three, ""quoted""",Rec,,Mix');
     expect(tracks(parseTrackList(text, 'csv'))[2].title).toBe('Three, "quoted"');
+  });
+});
+
+describe('updating a track', () => {
+  const list = parseTrackList(TXT);
+  const first = tracks(list)[0];
+
+  it('rewrites only that line and keeps its id', () => {
+    const next = updateTrack(list, first.index, { title: 'Renamed', year: '2000' });
+    expect(next.raw[first.index]).toBe('Band One - Renamed (2000)');
+    expect(next.lines[first.index].id).toBe(first.id);
+    expect(next.raw.filter((l, i) => i !== first.index)).toEqual(
+      list.raw.filter((l, i) => i !== first.index)
+    );
+  });
+
+  it('moves a track to another section', () => {
+    const next = updateTrack(list, first.index, { section: 'GAMES' });
+    expect(next.lines[next.updated]).toMatchObject({ section: 'GAMES', id: first.id });
+    expect(tracks(next).filter((l) => l.section === 'ROCK')).toHaveLength(1);
+  });
+
+  it('changes nothing when nothing changed', () =>
+    expect(serializeTrackList(updateTrack(list, first.index, {}))).toBe(TXT));
+
+  it('keeps the other columns of a csv row as they were', () => {
+    const csv =
+      '"Track URI","Track Name","Artist Name(s)","Album Name","Album Release Date"\n' +
+      '"spotify:track:1","Song","Band","Record","2019-05-03"\n';
+    const l = parseTrackList(csv, 'csv');
+    const next = updateTrack(l, 1, { title: 'New, Song' });
+    expect(next.raw[1]).toBe('"spotify:track:1","New, Song","Band","Record","2019-05-03"');
+    expect(updateTrack(l, 1, { year: '2020' }).raw[1]).toBe(
+      '"spotify:track:1","Song","Band","Record",2020'
+    );
   });
 });
 

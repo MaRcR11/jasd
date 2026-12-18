@@ -107,6 +107,11 @@
     'Denne playliste er skrivebeskyttet. Gem den som liste for at tilføje eller slette numre.',
   tl_save_as: 'Gem som liste',
   tl_saved_as: 'Liste gemt',
+
+  tl_edit: 'Rediger',
+  tl_edit_track: 'Rediger nummer',
+  tl_save: 'Gem',
+  tl_updated: 'Nummer opdateret',
   tl_empty_formats:
     'Playliste-eksporter fra Spotify, Apple Music og andre apps (CSV, M3U, PLS, XSPF, XML, JSON) kan også åbnes.',
   label_max_concurrent: 'Parallelle downloads',

@@ -128,14 +128,14 @@
       height: 0;
     }
   }
+  /* Opacity only: a moving page would overflow its scroll area for a moment and
+     flash a scrollbar. */
   @keyframes fade-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
     }
   }
 }
@@ -224,6 +224,14 @@
 }
 
 @layer utilities {
+  /* Set while the theme changes (and on start) so colours switch at once instead
+     of fading through the old theme. */
+  .no-transitions *,
+  .no-transitions *::before,
+  .no-transitions *::after {
+    transition: none !important;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

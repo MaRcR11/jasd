@@ -70,10 +70,10 @@ npm run build:linux    # AppImage + deb
 
 ## Track Lists
 
-The **Lists** view links a file with tracks and downloads them by artist and title (the best match is found by a search, no link needed). JASD reads and writes the file itself, so it can be kept and edited anywhere else too.
+The **Lists** view links a file with tracks and downloads them by artist and title (no link needed: the best fitting video is picked from the first search results, so versions like *Slowed & Reverb*, *Live* or *Remix* are respected). JASD reads and writes the file itself, so it can be kept and edited anywhere else too.
 
 - **Live**: changes made in the app are saved to the file right away, and changes made to the file elsewhere show up in the app.
-- **Table**: sort by any column, click rows to select them (`Ctrl+A` selects all matching, `Esc` clears, `Delete` deletes), double-click a row to download it. Deleting can be undone.
+- **Table**: sort by any column, click rows to select them (`Ctrl+A` selects all matching, `Esc` clears, `F2` edits, `Delete` deletes), double-click a row to download it. Tracks can be added, edited and deleted; deleting can be undone.
 - **Search and filters**: search across all columns, and filter each column (artist, title, album, year, section) with operators like *contains*, *is any of*, *starts with*, *between* or *is empty*. Filters, search and sort are kept between sessions.
 - **Fast**: lists with tens of thousands of tracks load, filter and save in milliseconds, and lines that are not changed stay exactly as they were.
 - **Downloads**: pick an audio (MP3, M4A, AAC, Opus, FLAC, WAV) or video (MP4, MKV, WebM) format; several tracks go to the queue as one group.

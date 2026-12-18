@@ -25,6 +25,43 @@ const { getYtDlpPath } = require('../utils/ytdlp');
 const { writeLog } = require('../utils/logger');
 const { createProgressTracker } = require('../utils/progress');
 const { isValidProxy, redactProxy } = require('../utils/proxy');
+const { pickSearchResult } = require('../utils/search-match');
+
+const SEARCH_RESULTS = 10;
+const SEARCH_TIMEOUT = 30000;
+
+// Finds the best fitting video for "Artist - Title" among the first search results;
+// null when the search fails, so the caller can fall back to the first result.
+function findTrack(ytdlp, query, { netArgs, downloadId, register }) {
+  return new Promise((resolve) => {
+    const args = ['--flat-playlist', '-J', '--no-warnings', ...netArgs];
+    args.push(`ytsearch${SEARCH_RESULTS}:${query}`);
+    const proc = spawn(ytdlp, args, { windowsHide: true });
+    register(proc);
+    let out = '';
+    const timer = setTimeout(() => proc.kill(), SEARCH_TIMEOUT);
+    proc.stdout.on('data', (d) => (out += d));
+    proc.stderr.on('data', (d) => writeLog(`[search:${downloadId}][err] ${d.toString().trim()}`));
+    proc.on('error', () => resolve(null));
+    proc.on('close', () => {
+      clearTimeout(timer);
+      try {
+        const entries = (JSON.parse(out).entries || []).map((e) => ({
+          id: e.id,
+          url: e.url || (e.id ? `https://www.youtube.com/watch?v=${e.id}` : null),
+          title: e.title,
+          channel: e.channel || e.uploader,
+          duration: e.duration,
+        }));
+        const best = pickSearchResult(query, entries);
+        if (best) writeLog(`Search "${query}": picked ${best.url} (${best.title})`);
+        resolve(best?.url || null);
+      } catch {
+        resolve(null);
+      }
+    });
+  });
+}
 
 const activeDownloads = new Map();
 const cancelledIds = new Set();
@@ -152,6 +189,7 @@ function register(mainWindow, cookiePath) {
       forceOverwrite,
       noCheckCertificate,
       proxy,
+      search,
     } = opts;
 
     const outDir = outputDir || path.join(os.homedir(), 'Downloads');
@@ -241,7 +279,29 @@ function register(mainWindow, cookiePath) {
     args.push('--no-abort-on-error');
     if (fs.existsSync(cookiePath)) args.push('--cookies', cookiePath);
 
-    args.push(url);
+    // Track list entries come as "Artist - Title": find the matching video first.
+    let target = url;
+    if (search) {
+      const netArgs = [];
+      if (noCheckCertificate) netArgs.push('--no-check-certificate');
+      if (isValidProxy(proxy)) netArgs.push('--proxy', proxy);
+      if (fs.existsSync(cookiePath)) netArgs.push('--cookies', cookiePath);
+      const found = await findTrack(ytdlp, String(search), {
+        netArgs,
+        downloadId,
+        register: (proc) => activeDownloads.set(downloadId, { proc, outDir, tmpDir }),
+      });
+      activeDownloads.delete(downloadId);
+      if (cancelledIds.has(downloadId)) {
+        cancelledIds.delete(downloadId);
+        try {
+          fs.rmSync(tmpDir, { recursive: true, force: true });
+        } catch {}
+        return { cancelled: true };
+      }
+      target = found || `ytsearch1:${search}`;
+    }
+    args.push(target);
     writeLog(
       `Download start: id=${downloadId}, audioOnly=${audioOnly}, args: ${JSON.stringify(args.map(redactProxy))}`
     );

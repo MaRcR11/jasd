@@ -107,6 +107,11 @@
     'Bu çalma listesi salt okunur. Parça eklemek veya silmek için liste olarak kaydedin.',
   tl_save_as: 'Liste olarak kaydet',
   tl_saved_as: 'Liste kaydedildi',
+
+  tl_edit: 'Düzenle',
+  tl_edit_track: 'Parçayı düzenle',
+  tl_save: 'Kaydet',
+  tl_updated: 'Parça güncellendi',
   tl_empty_formats:
     'Spotify, Apple Music ve diğer uygulamalardan çalma listesi dışa aktarımları (CSV, M3U, PLS, XSPF, XML, JSON) da açılabilir.',
   label_max_concurrent: 'Paralel indirmeler',

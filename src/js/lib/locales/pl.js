@@ -107,6 +107,11 @@
     'Ta playlista jest tylko do odczytu. Zapisz ją jako listę, aby dodawać lub usuwać utwory.',
   tl_save_as: 'Zapisz jako listę',
   tl_saved_as: 'Zapisano listę',
+
+  tl_edit: 'Edytuj',
+  tl_edit_track: 'Edytuj utwór',
+  tl_save: 'Zapisz',
+  tl_updated: 'Zaktualizowano utwór',
   tl_empty_formats:
     'Można też otwierać eksporty playlist ze Spotify, Apple Music i innych aplikacji (CSV, M3U, PLS, XSPF, XML, JSON).',
   label_max_concurrent: 'Równoległe pobierania',

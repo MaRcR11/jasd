@@ -106,6 +106,11 @@
   tl_readonly: 'قائمة التشغيل هذه للقراءة فقط. احفظها كقائمة لإضافة المقاطع أو حذفها.',
   tl_save_as: 'حفظ كقائمة',
   tl_saved_as: 'تم حفظ القائمة',
+
+  tl_edit: 'تعديل',
+  tl_edit_track: 'تعديل المقطع',
+  tl_save: 'حفظ',
+  tl_updated: 'تم تحديث المقطع',
   tl_empty_formats:
     'يمكن أيضًا فتح قوائم التشغيل المصدّرة من Spotify وApple Music وتطبيقات أخرى (CSV وM3U وPLS وXSPF وXML وJSON).',
   label_max_concurrent: 'التنزيلات المتوازية',

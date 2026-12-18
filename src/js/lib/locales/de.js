@@ -108,6 +108,11 @@
     'Diese Playlist ist schreibgeschützt. Speichere sie als Liste, um Titel hinzuzufügen oder zu löschen.',
   tl_save_as: 'Als Liste speichern',
   tl_saved_as: 'Liste gespeichert',
+
+  tl_edit: 'Bearbeiten',
+  tl_edit_track: 'Titel bearbeiten',
+  tl_save: 'Speichern',
+  tl_updated: 'Titel aktualisiert',
   tl_empty_formats:
     'Playlist-Exporte aus Spotify, Apple Music und anderen Apps (CSV, M3U, PLS, XSPF, XML, JSON) lassen sich ebenfalls öffnen.',
   label_max_concurrent: 'Parallele Downloads',

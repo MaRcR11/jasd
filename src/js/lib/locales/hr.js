@@ -107,6 +107,11 @@
     'Ovaj popis za reprodukciju samo je za čitanje. Spremite ga kao popis da biste dodavali ili brisali pjesme.',
   tl_save_as: 'Spremi kao popis',
   tl_saved_as: 'Popis spremljen',
+
+  tl_edit: 'Uredi',
+  tl_edit_track: 'Uredi pjesmu',
+  tl_save: 'Spremi',
+  tl_updated: 'Pjesma ažurirana',
   tl_empty_formats:
     'Mogu se otvoriti i izvozi popisa iz Spotifyja, Apple Musica i drugih aplikacija (CSV, M3U, PLS, XSPF, XML, JSON).',
   label_max_concurrent: 'Paralelna preuzimanja',

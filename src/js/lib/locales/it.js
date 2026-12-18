@@ -107,6 +107,11 @@
     'Questa playlist è di sola lettura. Salvala come lista per aggiungere o eliminare brani.',
   tl_save_as: 'Salva come lista',
   tl_saved_as: 'Lista salvata',
+
+  tl_edit: 'Modifica',
+  tl_edit_track: 'Modifica brano',
+  tl_save: 'Salva',
+  tl_updated: 'Brano aggiornato',
   tl_empty_formats:
     'Si possono aprire anche le esportazioni di playlist da Spotify, Apple Music e altre app (CSV, M3U, PLS, XSPF, XML, JSON).',
   label_max_concurrent: 'Download paralleli',

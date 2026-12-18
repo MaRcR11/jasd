@@ -106,6 +106,11 @@
   tl_readonly: '此播放列表为只读。另存为列表后即可添加或删除曲目。',
   tl_save_as: '另存为列表',
   tl_saved_as: '列表已保存',
+
+  tl_edit: '编辑',
+  tl_edit_track: '编辑曲目',
+  tl_save: '保存',
+  tl_updated: '已更新曲目',
   tl_empty_formats:
     '也可以打开从 Spotify、Apple Music 等应用导出的播放列表（CSV、M3U、PLS、XSPF、XML、JSON）。',
   label_max_concurrent: '并行下载',
