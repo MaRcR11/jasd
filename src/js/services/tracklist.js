@@ -187,9 +187,11 @@ function fields() {
   return out;
 }
 
+// The status column only shows once a track of the list has a file.
 function columns() {
   const albums = hasAlbums();
-  return COLUMNS.filter((c) => !c.optional || albums);
+  const have = T.have.size > 0;
+  return COLUMNS.filter((c) => (c.id === 'have' ? have : !c.optional || albums));
 }
 
 function sortOptions() {
@@ -657,6 +659,7 @@ async function checkHave() {
   const same = next.size === T.have.size && [...next].every((id) => T.have.has(id));
   T.have = next;
   if (!same && T.list) {
+    renderHead(columns());
     renderBody(true);
     renderStatus();
   }
