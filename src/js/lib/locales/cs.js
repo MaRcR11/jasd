@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Aktuální',
   ytdlp_update_failed: 'Aktualizace selhala: {e}',
   ytdlp_busy: 'Počkejte, až stahování skončí.',
+  update_err_verify: 'soubor neodpovídá vydání. Zkuste to později.',
 };

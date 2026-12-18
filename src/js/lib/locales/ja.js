@@ -264,4 +264,5 @@
   ytdlp_up_to_date: '最新です',
   ytdlp_update_failed: '更新に失敗しました: {e}',
   ytdlp_busy: 'ダウンロードが終わるまでお待ちください。',
+  update_err_verify: 'ファイルがリリースと一致しません。後でもう一度試してください。',
 };

@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Aktuell',
   ytdlp_update_failed: 'Uppdateringen misslyckades: {e}',
   ytdlp_busy: 'Vänta tills nedladdningarna är klara.',
+  update_err_verify: 'filen stämmer inte med versionen. Försök senare.',
 };

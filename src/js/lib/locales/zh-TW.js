@@ -263,4 +263,5 @@
   ytdlp_up_to_date: '已是最新',
   ytdlp_update_failed: '更新失敗：{e}',
   ytdlp_busy: '請等待下載完成。',
+  update_err_verify: '檔案與發行版本不一致，請稍後再試。',
 };

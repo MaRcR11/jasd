@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Ajan tasalla',
   ytdlp_update_failed: 'Päivitys epäonnistui: {e}',
   ytdlp_busy: 'Odota, kunnes lataukset ovat valmiit.',
+  update_err_verify: 'tiedosto ei vastaa julkaisua. Yritä myöhemmin.',
 };

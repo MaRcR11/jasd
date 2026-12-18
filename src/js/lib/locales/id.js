@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Terbaru',
   ytdlp_update_failed: 'Gagal memperbarui: {e}',
   ytdlp_busy: 'Tunggu sampai unduhan selesai.',
+  update_err_verify: 'berkas tidak cocok dengan rilis. Coba lagi nanti.',
 };

@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Güncel',
   ytdlp_update_failed: 'Güncelleme başarısız: {e}',
   ytdlp_busy: 'İndirmeler bitene kadar bekleyin.',
+  update_err_verify: 'dosya sürümle eşleşmiyor. Daha sonra tekrar deneyin.',
 };

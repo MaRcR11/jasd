@@ -47,6 +47,10 @@ npm run build:mac      # macOS DMG (universal)
 npm run build:linux    # AppImage + deb
 ```
 
+### Updates
+
+JASD checks GitHub for a new release and can install it from Settings. On Windows the installer runs silently as an update: same folder, shortcuts stay where they are (a removed one is not brought back), settings and queue are kept, and JASD starts again on its own. The AppImage replaces itself in place. On macOS and for the .deb package the button opens the release page. Every download is checked against the size and SHA-256 that GitHub lists for the file before anything runs.
+
 ---
 
 ## Download Options

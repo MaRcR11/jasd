@@ -264,4 +264,5 @@
   ytdlp_up_to_date: 'Naprakész',
   ytdlp_update_failed: 'A frissítés sikertelen: {e}',
   ytdlp_busy: 'Várd meg, amíg a letöltések befejeződnek.',
+  update_err_verify: 'a fájl nem egyezik a kiadással. Próbáld később.',
 };
