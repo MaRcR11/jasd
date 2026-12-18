@@ -107,6 +107,11 @@
     'Den här spellistan är skrivskyddad. Spara den som lista för att lägga till eller ta bort spår.',
   tl_save_as: 'Spara som lista',
   tl_saved_as: 'Listan sparad',
+
+  tl_edit: 'Redigera',
+  tl_edit_track: 'Redigera spår',
+  tl_save: 'Spara',
+  tl_updated: 'Spår uppdaterat',
   tl_empty_formats:
     'Spellisteexporter från Spotify, Apple Music och andra appar (CSV, M3U, PLS, XSPF, XML, JSON) kan också öppnas.',
   label_max_concurrent: 'Parallella nedladdningar',

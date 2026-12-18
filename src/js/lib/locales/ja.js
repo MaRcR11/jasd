@@ -107,6 +107,11 @@
     'このプレイリストは読み取り専用です。曲を追加・削除するにはリストとして保存してください。',
   tl_save_as: 'リストとして保存',
   tl_saved_as: 'リストを保存しました',
+
+  tl_edit: '編集',
+  tl_edit_track: '曲を編集',
+  tl_save: '保存',
+  tl_updated: '曲を更新しました',
   tl_empty_formats:
     'Spotify、Apple Music などのアプリから書き出したプレイリスト（CSV、M3U、PLS、XSPF、XML、JSON）も開けます。',
   label_max_concurrent: '並列ダウンロード',

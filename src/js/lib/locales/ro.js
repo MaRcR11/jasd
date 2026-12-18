@@ -107,6 +107,11 @@
     'Acest playlist poate fi doar citit. Salvează-l ca listă pentru a adăuga sau șterge piese.',
   tl_save_as: 'Salvează ca listă',
   tl_saved_as: 'Listă salvată',
+
+  tl_edit: 'Editează',
+  tl_edit_track: 'Editează piesa',
+  tl_save: 'Salvează',
+  tl_updated: 'Piesă actualizată',
   tl_empty_formats:
     'Se pot deschide și exporturi de playlisturi din Spotify, Apple Music și alte aplicații (CSV, M3U, PLS, XSPF, XML, JSON).',
   label_max_concurrent: 'Descărcări paralele',

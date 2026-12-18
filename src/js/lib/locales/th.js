@@ -106,6 +106,11 @@
   tl_readonly: 'เพลย์ลิสต์นี้อ่านได้อย่างเดียว บันทึกเป็นรายการเพื่อเพิ่มหรือลบเพลง',
   tl_save_as: 'บันทึกเป็นรายการ',
   tl_saved_as: 'บันทึกรายการแล้ว',
+
+  tl_edit: 'แก้ไข',
+  tl_edit_track: 'แก้ไขเพลง',
+  tl_save: 'บันทึก',
+  tl_updated: 'อัปเดตเพลงแล้ว',
   tl_empty_formats:
     'เปิดไฟล์ส่งออกเพลย์ลิสต์จาก Spotify, Apple Music และแอปอื่น (CSV, M3U, PLS, XSPF, XML, JSON) ได้ด้วย',
   label_max_concurrent: 'ดาวน์โหลดพร้อมกัน',

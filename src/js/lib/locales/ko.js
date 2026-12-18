@@ -106,6 +106,11 @@
   tl_readonly: '이 재생목록은 읽기 전용입니다. 곡을 추가하거나 삭제하려면 목록으로 저장하세요.',
   tl_save_as: '목록으로 저장',
   tl_saved_as: '목록을 저장했습니다',
+
+  tl_edit: '편집',
+  tl_edit_track: '곡 편집',
+  tl_save: '저장',
+  tl_updated: '곡을 업데이트했습니다',
   tl_empty_formats:
     'Spotify, Apple Music 등 다른 앱에서 내보낸 재생목록(CSV, M3U, PLS, XSPF, XML, JSON)도 열 수 있습니다.',
   label_max_concurrent: '병렬 다운로드',

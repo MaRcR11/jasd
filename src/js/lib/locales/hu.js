@@ -107,6 +107,11 @@
     'Ez a lejátszási lista csak olvasható. Mentsd listaként, hogy számokat adhass hozzá vagy törölhess.',
   tl_save_as: 'Mentés listaként',
   tl_saved_as: 'Lista mentve',
+
+  tl_edit: 'Szerkesztés',
+  tl_edit_track: 'Szám szerkesztése',
+  tl_save: 'Mentés',
+  tl_updated: 'Szám frissítve',
   tl_empty_formats:
     'A Spotify, az Apple Music és más alkalmazások lejátszásilista-exportjai (CSV, M3U, PLS, XSPF, XML, JSON) is megnyithatók.',
   label_max_concurrent: 'Párhuzamos letöltések',

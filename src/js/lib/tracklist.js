@@ -415,6 +415,61 @@ function lastContentIndex(raw) {
   return -1;
 }
 
+// The fields of a CSV row as they are written, quotes included.
+function rawCsvCells(line, delim) {
+  const out = [];
+  let start = 0;
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') i++;
+      else quoted = !quoted;
+    } else if (ch === delim && !quoted) {
+      out.push(line.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(line.slice(start));
+  return out;
+}
+
+// Changes a track. In a CSV only the cells that changed are written again, so other
+// columns stay as they were; in a text list a new section moves the track there.
+// The result carries `updated`, the index of the track now, and the track keeps its id.
+export function updateTrack(list, index, track) {
+  const old = list.lines[index];
+  if (!old || old.type !== 'track') return null;
+  const next = {
+    artist: (track.artist ?? old.artist).trim(),
+    title: (track.title ?? old.title).trim(),
+    album: (track.album ?? old.album ?? '').trim(),
+    year: (track.year ?? old.year).trim(),
+    section: (track.section ?? old.section).trim(),
+  };
+  let text;
+  if (list.format === 'csv') {
+    const cells = rawCsvCells(old.text, list.delim);
+    while (cells.length < (list.width || 0)) cells.push('');
+    for (const [key, i] of Object.entries(list.columns)) {
+      if (next[key] !== (old[key] ?? '')) cells[i] = csvField(next[key], list.delim);
+    }
+    text = cells.join(list.delim);
+  } else if (next.section !== old.section) {
+    const moved = addTrack(removeLines(list, [index]), next);
+    moved.lines[moved.inserted].id = old.id;
+    return { ...moved, updated: moved.inserted };
+  } else {
+    text = formatTrack(list, next);
+  }
+  if (text === old.text) return { ...list, updated: index };
+  const items = list.lines.slice();
+  items[index] = text;
+  const result = patch(list, items);
+  result.lines[index].id = old.id;
+  return { ...result, updated: index };
+}
+
 // Removes the lines at the given indexes in one pass.
 export function removeLines(list, indexes) {
   const drop = indexes instanceof Set ? indexes : new Set(indexes);

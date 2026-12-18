@@ -108,6 +108,11 @@
     'Deze playlist is alleen-lezen. Sla hem op als lijst om nummers toe te voegen of te verwijderen.',
   tl_save_as: 'Opslaan als lijst',
   tl_saved_as: 'Lijst opgeslagen',
+
+  tl_edit: 'Bewerken',
+  tl_edit_track: 'Nummer bewerken',
+  tl_save: 'Opslaan',
+  tl_updated: 'Nummer bijgewerkt',
   tl_empty_formats:
     'Playlist-exports uit Spotify, Apple Music en andere apps (CSV, M3U, PLS, XSPF, XML, JSON) kunnen ook worden geopend.',
   label_max_concurrent: 'Parallelle downloads',

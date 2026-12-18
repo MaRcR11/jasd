@@ -107,6 +107,11 @@
     'Cette playlist est en lecture seule. Enregistrez-la comme liste pour ajouter ou supprimer des morceaux.',
   tl_save_as: 'Enregistrer comme liste',
   tl_saved_as: 'Liste enregistrée',
+
+  tl_edit: 'Modifier',
+  tl_edit_track: 'Modifier le morceau',
+  tl_save: 'Enregistrer',
+  tl_updated: 'Morceau mis à jour',
   tl_empty_formats:
     "Les exports de playlists de Spotify, Apple Music et d'autres applications (CSV, M3U, PLS, XSPF, XML, JSON) s'ouvrent aussi.",
   label_max_concurrent: 'Téléchargements parallèles',

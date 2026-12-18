@@ -107,6 +107,11 @@
     'Playlist ini hanya bisa dibaca. Simpan sebagai daftar untuk menambah atau menghapus lagu.',
   tl_save_as: 'Simpan sebagai daftar',
   tl_saved_as: 'Daftar disimpan',
+
+  tl_edit: 'Edit',
+  tl_edit_track: 'Edit lagu',
+  tl_save: 'Simpan',
+  tl_updated: 'Lagu diperbarui',
   tl_empty_formats:
     'Ekspor playlist dari Spotify, Apple Music, dan aplikasi lain (CSV, M3U, PLS, XSPF, XML, JSON) juga bisa dibuka.',
   label_max_concurrent: 'Unduhan Paralel',

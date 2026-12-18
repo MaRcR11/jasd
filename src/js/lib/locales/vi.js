@@ -106,6 +106,11 @@
   tl_readonly: 'Danh sách phát này chỉ đọc. Hãy lưu nó thành danh sách để thêm hoặc xóa bài.',
   tl_save_as: 'Lưu thành danh sách',
   tl_saved_as: 'Đã lưu danh sách',
+
+  tl_edit: 'Sửa',
+  tl_edit_track: 'Sửa bài',
+  tl_save: 'Lưu',
+  tl_updated: 'Đã cập nhật bài',
   tl_empty_formats:
     'Cũng có thể mở danh sách phát xuất từ Spotify, Apple Music và các ứng dụng khác (CSV, M3U, PLS, XSPF, XML, JSON).',
   label_max_concurrent: 'Tải xuống song song',

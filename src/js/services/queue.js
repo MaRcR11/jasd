@@ -294,6 +294,8 @@ export function updateQueueEl(el, item) {
   const status = statusOf(item);
   p.style.width = `${item.percent || 0}%`;
   p.dataset.status = status;
+  // The bar only shows while a download runs; the badge and status line tell the rest.
+  p.parentElement.style.display = item.status === 'downloading' ? '' : 'none';
   badge.textContent = statusLabel(item.status);
   badge.className = `qi-badge ${status}`;
   stat.classList.remove('text-destructive');
@@ -492,6 +494,7 @@ function updateGroupEl(el, group) {
   const status = statusOf(group);
   p.style.width = `${group.percent || 0}%`;
   p.dataset.status = status;
+  p.parentElement.style.display = group.status === 'downloading' ? '' : 'none';
   badge.textContent = statusLabel(group.status);
   badge.className = `qi-badge ${status}`;
   const done = group.doneCount ?? 0;

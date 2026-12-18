@@ -115,8 +115,11 @@ function setProp(root, name, value) {
   applied.add(name);
 }
 
+const BOOT_KEY = 'jasd.theme';
+
 export function applyTheme(name) {
   const root = document.documentElement;
+  root.classList.add('no-transitions');
   applied.forEach((p) => root.style.removeProperty(p));
   applied.clear();
 
@@ -136,6 +139,15 @@ export function applyTheme(name) {
       if (colors[key]) shades.forEach((c) => setProp(root, `--color-${c}`, colors[key]));
     });
   }
+
+  // Remembered for js/theme-boot.js, which applies it before the first paint.
+  try {
+    const props = {};
+    applied.forEach((p) => (props[p] = root.style.getPropertyValue(p)));
+    localStorage.setItem(BOOT_KEY, JSON.stringify({ name: root.dataset.theme, props }));
+  } catch {}
+  // Let the new colours paint, then bring transitions back.
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-transitions')));
 
   try {
     window.api.updateTitlebarOverlay(name);

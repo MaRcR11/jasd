@@ -106,6 +106,11 @@
   tl_readonly: 'This playlist is read-only. Save it as a list to add or delete tracks.',
   tl_save_as: 'Save as list',
   tl_saved_as: 'List saved',
+
+  tl_edit: 'Edit',
+  tl_edit_track: 'Edit track',
+  tl_save: 'Save',
+  tl_updated: 'Track updated',
   tl_empty_formats:
     'Playlist exports from Spotify, Apple Music and other apps (CSV, M3U, PLS, XSPF, XML, JSON) open too.',
   label_max_concurrent: 'Parallel Downloads',
