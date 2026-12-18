@@ -47,6 +47,8 @@ npm run build:mac      # macOS DMG (universal)
 npm run build:linux    # AppImage + deb
 ```
 
+The demo video at the top is recorded with `npm run demo:video` (needs ffmpeg and yt-dlp on PATH and a network connection). It plays a fixed scene in a fresh profile and writes `dist/demo.mp4`; upload that file to the README on GitHub to replace the video.
+
 ### Updates
 
 JASD checks GitHub for a new release and can install it from Settings. On Windows the installer runs silently as an update: same folder, shortcuts stay where they are (a removed one is not brought back), settings and queue are kept, and JASD starts again on its own. The AppImage replaces itself in place. On macOS and for the .deb package the button opens the release page. Every download is checked against the size and SHA-256 that GitHub lists for the file before anything runs.
