@@ -33,10 +33,11 @@ contextBridge.exposeInMainWorld('api', {
 
   trackListLoad: () => ipcRenderer.invoke('tracklist-load'),
   trackListOpen: () => ipcRenderer.invoke('tracklist-open'),
-  trackListCreate: () => ipcRenderer.invoke('tracklist-create'),
+  trackListCreate: (content) => ipcRenderer.invoke('tracklist-create', content || null),
   trackListSave: (text, mtime) => ipcRenderer.invoke('tracklist-save', { text, mtime }),
   trackListReload: () => ipcRenderer.invoke('tracklist-reload'),
   trackListUnlink: () => ipcRenderer.invoke('tracklist-unlink'),
+  onTrackListChanged: (cb) => ipcRenderer.on('tracklist-changed', (_e, d) => cb(d)),
 
   getLogPath: () => ipcRenderer.invoke('get-log-path'),
   openLog: () => ipcRenderer.send('open-log'),

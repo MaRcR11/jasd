@@ -6,6 +6,9 @@ import {
   addTrack,
   removeLine,
   insertLine,
+  insertLines,
+  removeLines,
+  buildListText,
   serializeTrackList,
   searchQuery,
   trackFilename,
@@ -131,13 +134,146 @@ describe('csv lists', () => {
 
   it('writes a header into an empty csv', () => {
     const next = addTrack(parseTrackList('', 'csv'), { artist: 'A', title: 'B', section: '' });
-    expect(serializeTrackList(next)).toBe('artist,title,year,section\nA,B,,\n');
+    expect(serializeTrackList(next)).toBe('artist,title,album,year,section\nA,B,,,\n');
+  });
+});
+
+describe('stable ids and in place edits', () => {
+  const list = parseTrackList(TXT);
+
+  it('keeps ids of untouched lines when a line is added', () => {
+    const before = tracks(list).map((l) => l.id);
+    const next = addTrack(list, { artist: 'N', title: 'T', section: 'ROCK' });
+    const after = tracks(next).filter((l) => l.index !== next.inserted);
+    expect(after.map((l) => l.id)).toEqual(before);
+    expect(after.every((l) => l.text === next.raw[l.index])).toBe(true);
+  });
+
+  it('keeps ids when a new section makes a full parse', () => {
+    const before = tracks(list).map((l) => l.id);
+    const next = addTrack(list, { artist: 'N', title: 'T', section: 'NEW' });
+    expect(
+      tracks(next)
+        .slice(0, before.length)
+        .map((l) => l.id)
+    ).toEqual(before);
+  });
+
+  it('keeps ids when the file is parsed again after a change elsewhere', () => {
+    const changed = TXT.replace('Some Game - Main Theme', 'Some Game - Other Theme');
+    const next = parseTrackList(changed, 'txt', list);
+    expect(tracks(next)[0].id).toBe(tracks(list)[0].id);
+    expect(tracks(next)[2].id).not.toBe(tracks(list)[2].id);
+  });
+
+  it('does not change the list it was given', () => {
+    const indexes = list.lines.map((l) => l.index);
+    removeLine(list, 1);
+    addTrack(list, { artist: 'N', title: 'T', section: 'ROCK' });
+    expect(list.lines.map((l) => l.index)).toEqual(indexes);
+  });
+
+  it('removes many lines and puts them back', () => {
+    const drop = tracks(list).map((l) => l.index);
+    const removed = removeLines(list, drop);
+    expect(tracks(removed)).toHaveLength(0);
+    expect(removed.sections).toEqual(['ROCK', 'GAMES']);
+    const back = insertLines(
+      removed,
+      drop.map((index) => ({ index, text: list.raw[index] }))
+    );
+    expect(serializeTrackList(back)).toBe(TXT);
+    expect(tracks(back).map((l) => l.section)).toEqual(['ROCK', 'ROCK', 'GAMES']);
+  });
+
+  it('gives inserted lines the section they land in', () => {
+    const next = insertLine(list, 6, 'Inserted - Track');
+    expect(next.lines[6]).toMatchObject({ type: 'track', section: 'GAMES', title: 'Track' });
+  });
+
+  it('parses again when a header is removed', () => {
+    const next = removeLine(list, 4);
+    expect(next.sections).toEqual(['ROCK']);
+    expect(tracks(next).map((l) => l.section)).toEqual(['ROCK', 'ROCK', 'ROCK']);
+  });
+
+  it('adds an unsectioned track before the first header', () => {
+    const next = addTrack(list, { artist: 'Loose', title: 'Track', section: '' });
+    expect(next.raw.slice(0, 2)).toEqual(['Loose - Track', '']);
+    expect(next.lines[0].section).toBe('');
+    expect(next.lines[2].section).toBe('ROCK');
+    expect(next.sections).toEqual(['', 'ROCK', 'GAMES']);
+  });
+});
+
+describe('playlist exports as csv', () => {
+  it('reads an Exportify style export', () => {
+    const csv =
+      '"Track URI","Track Name","Artist Name(s)","Album Name","Album Release Date"\n' +
+      '"spotify:track:1","Song","Band A,Band B","Record","2019-05-03"\n';
+    const list = parseTrackList(csv, detectFormat('liked.csv', csv));
+    expect(tracks(list)[0]).toMatchObject({
+      artist: 'Band A,Band B',
+      title: 'Song',
+      album: 'Record',
+      year: '2019',
+    });
+  });
+
+  it('reads a playlist tool export with playlist names as sections', () => {
+    const csv = 'Track name,Artist name,Album,Playlist name,Type\nSong,Band,Rec,Party,Playlist\n';
+    const list = parseTrackList(csv, 'csv');
+    expect(tracks(list)[0]).toMatchObject({ section: 'Party', album: 'Rec' });
+  });
+
+  it('detects a tab separated Apple Music text export by its content', () => {
+    const tsv = 'Name\tArtist\tComposer\tAlbum\tGenre\tYear\rSong\tBand\t\tRec\tRock\t1999\r';
+    expect(detectFormat('Playlist.txt', tsv)).toBe('csv');
+    const list = parseTrackList(tsv, 'csv');
+    expect(list.eol).toBe('\r');
+    expect(tracks(list)[0]).toMatchObject({
+      artist: 'Band',
+      title: 'Song',
+      album: 'Rec',
+      section: 'Rock',
+      year: '1999',
+    });
+    expect(serializeTrackList(list)).toBe(tsv);
+    const next = addTrack(list, { artist: 'X', title: 'Y', year: '2000', section: 'Rock' });
+    expect(next.raw[next.inserted]).toBe('Y\tX\t\t\tRock\t2000');
+  });
+
+  it('prefers a playlist column over a genre column for sections', () => {
+    const csv = 'artist,title,genre,playlist\nA,B,Rock,Mine\n';
+    expect(tracks(parseTrackList(csv, 'csv'))[0].section).toBe('Mine');
+  });
+});
+
+describe('building a list from tracks', () => {
+  const items = [
+    { artist: 'A', title: 'One', year: '2001', section: 'Mix' },
+    { artist: 'B', title: 'Two', section: '' },
+    { artist: 'C', title: 'Three, "quoted"', album: 'Rec', section: 'Mix' },
+  ];
+
+  it('writes a text list with sections', () => {
+    const text = buildListText(items, 'txt');
+    expect(text).toBe('B - Two\n\n### Mix ###\nA - One (2001)\nC - Three, "quoted"\n');
+    expect(tracks(parseTrackList(text)).map((l) => l.section)).toEqual(['', 'Mix', 'Mix']);
+  });
+
+  it('writes a csv list', () => {
+    const text = buildListText(items, 'csv');
+    expect(text.split('\n')[3]).toBe('C,"Three, ""quoted""",Rec,,Mix');
+    expect(tracks(parseTrackList(text, 'csv'))[2].title).toBe('Three, "quoted"');
   });
 });
 
 describe('download helpers', () => {
   it('searches by artist and title', () =>
     expect(searchQuery({ artist: 'A', title: 'B' })).toBe('A - B'));
+  it('searches by title alone when there is no artist', () =>
+    expect(searchQuery({ artist: '', title: 'B' })).toBe('B'));
   it('makes a safe file name', () =>
     expect(trackFilename({ artist: 'AC/DC', title: 'What? <Live>.' })).toBe(
       'AC_DC - What_ _Live_'

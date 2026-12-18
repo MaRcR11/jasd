@@ -491,10 +491,18 @@
                   <path d="M7 2v2" />
                 </svg>
               </button>
+              <button class="btn btn-outline btn-sm gap-1.5" id="btnTlSaveAs" style="display: none">
+                <span data-icon="save" data-icon-class="h-3.5 w-3.5"></span
+                ><span data-i18n="tl_save_as">Save as list</span>
+              </button>
+              <button class="btn btn-default btn-sm gap-1.5" id="btnTlAdd">
+                <span data-icon="plus" data-icon-class="h-3.5 w-3.5"></span
+                ><span data-i18n="tl_add_track">Add track</span>
+              </button>
             </div>
           </header>
-          <div class="relative flex-1 overflow-y-auto overscroll-y-contain">
-            <div class="animate-fade-in space-y-4 p-4 sm:p-6">
+          <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">
+            <div class="animate-fade-in flex min-h-0 flex-1 flex-col gap-4 p-4 sm:p-6">
               <div
                 class="card flex flex-col items-center gap-3 px-6 py-12 text-center"
                 id="tlEmpty"
@@ -526,6 +534,10 @@
                 <p class="text-muted-foreground max-w-md text-sm" data-i18n="tl_empty_desc">
                   Link a .txt or .csv file with one track per line, like “Artist - Title (Year)”.
                   Sections like “### Rock ###” are supported.
+                </p>
+                <p class="text-muted-foreground max-w-md text-xs" data-i18n="tl_empty_formats">
+                  Playlist exports from Spotify, Apple Music and other apps (CSV, M3U, PLS, XSPF,
+                  XML, JSON) open too.
                 </p>
                 <p class="text-destructive text-sm" id="tlMissing" style="display: none"></p>
                 <div class="flex flex-wrap justify-center gap-2 pt-2">
@@ -573,126 +585,56 @@
                 </div>
               </div>
 
-              <div class="space-y-4" id="tlLinked" style="display: none">
-                <div class="card p-4">
-                  <form class="flex flex-wrap items-end gap-2" id="tlAddForm" autocomplete="off">
-                    <input
-                      class="input min-w-[140px] flex-1"
-                      id="tlArtist"
-                      data-i18n-placeholder="tl_artist"
-                      placeholder="Artist"
-                      required
-                    />
-                    <input
-                      class="input min-w-[140px] flex-1"
-                      id="tlTitle"
-                      data-i18n-placeholder="tl_title"
-                      placeholder="Title"
-                      required
-                    />
-                    <input
-                      class="input w-24"
-                      id="tlYear"
-                      data-i18n-placeholder="tl_year"
-                      placeholder="Year"
-                      inputmode="numeric"
-                      maxlength="4"
-                      pattern="\d{4}"
-                    />
-                    <select id="tlSection" class="sel" data-class="w-[180px]"></select>
-                    <input
-                      class="input w-[180px]"
-                      id="tlNewSection"
-                      data-i18n-placeholder="tl_new_section"
-                      placeholder="New section"
-                      style="display: none"
-                    />
-                    <button class="btn btn-default btn-md gap-2" type="submit">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="lucide lucide-plus h-4 w-4"
-                        aria-hidden="true"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="M12 5v14" /></svg
-                      ><span data-i18n="tl_add">Add</span>
-                    </button>
-                  </form>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <div class="relative min-w-[200px] flex-1">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="lucide lucide-search text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2"
-                      aria-hidden="true"
-                    >
-                      <path d="m21 21-4.34-4.34" />
-                      <circle cx="11" cy="11" r="8" />
-                    </svg>
-                    <input
-                      class="input ps-8"
-                      id="tlSearch"
-                      type="search"
-                      data-i18n-placeholder="tl_search"
-                      placeholder="Search…"
-                    />
-                  </div>
-                  <div class="tabs-list">
-                    <button class="tabs-trigger active" id="tlModeAudio" data-i18n="mode_audio">
-                      Audio Only
-                    </button>
-                    <button class="tabs-trigger" id="tlModeVideo" data-i18n="mode_video">
-                      Video + Audio
-                    </button>
-                  </div>
-                  <select id="tlFormat" class="sel" data-class="w-[110px]"></select>
-                  <button class="btn btn-default btn-md gap-2" id="btnTlDownload" disabled>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="lucide lucide-download h-4 w-4"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 15V3" />
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <path d="m7 10 5 5 5-5" /></svg
-                    ><span id="tlDownloadLabel"></span>
-                  </button>
-                </div>
-
-                <p class="text-muted-foreground text-xs" id="tlStats"></p>
-                <div class="space-y-3" id="tlSections"></div>
+              <div
+                class="flex min-h-[360px] flex-1 flex-col gap-4"
+                id="tlLinked"
+                style="display: none"
+              >
                 <div
-                  class="text-muted-foreground py-12 text-center text-sm"
-                  id="tlNoResults"
+                  class="border-border bg-muted/30 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-2.5"
+                  id="tlImportNote"
                   style="display: none"
-                  data-i18n="tl_no_results"
                 >
-                  No matching tracks
+                  <span class="text-muted-foreground flex-1 text-sm" data-i18n="tl_readonly"
+                    >This playlist is read-only. Save it as a list to add or delete tracks.</span
+                  >
+                </div>
+                <div id="tlFilterBar"></div>
+                <div
+                  class="border-border bg-background flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border"
+                >
+                  <div
+                    class="border-border bg-muted/20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2"
+                  >
+                    <div class="text-muted-foreground text-xs" id="tlStatus"></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select id="tlFormat" class="sel" data-class="h-8 w-[150px] text-xs"></select>
+                      <button class="btn btn-outline btn-sm gap-1.5" id="btnTlDownload" disabled>
+                        <span data-icon="download" data-icon-class="h-3.5 w-3.5"></span
+                        ><span data-i18n="tl_download">Download</span>
+                      </button>
+                      <button class="btn btn-destructive btn-sm gap-1.5" id="btnTlDelete" disabled>
+                        <span data-icon="trash-2" data-icon-class="h-3.5 w-3.5"></span
+                        ><span data-i18n="tl_delete">Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="relative h-0 min-h-0 flex-1 overflow-auto overscroll-none"
+                    id="tlScroll"
+                    tabindex="-1"
+                  >
+                    <table class="w-full text-sm" style="table-layout: fixed">
+                      <colgroup id="tlCols"></colgroup>
+                      <thead class="bg-background sticky top-0 z-10 shadow-sm">
+                        <tr class="border-border bg-muted/30 border-b" id="tlHead"></tr>
+                      </thead>
+                      <tbody id="tlBody"></tbody>
+                    </table>
+                  </div>
+                  <div class="border-border bg-muted/20 border-t px-4 py-3">
+                    <p class="text-muted-foreground text-center text-xs" id="tlFooter"></p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -945,11 +887,11 @@
                     <div class="rows">
                       <div class="setting-row">
                         <span class="setting-label">yt-dlp</span>
-                        <span class="tool-badge" id="settYtdlpVer">—</span>
+                        <span class="tool-badge" id="settYtdlpVer">-</span>
                       </div>
                       <div class="setting-row">
                         <span class="setting-label">ffmpeg</span>
-                        <span class="tool-badge" id="settFfmpegVer">—</span>
+                        <span class="tool-badge" id="settFfmpegVer">-</span>
                       </div>
                     </div>
                   </div>
@@ -1295,6 +1237,79 @@
             <path d="m6 6 12 12" /></svg
           ><span class="sr-only">Close</span>
         </button>
+      </div>
+    </div>
+
+    <div class="dialog-root" id="tlAddDialog" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div class="dialog-content" role="dialog" aria-modal="true" data-state="closed">
+        <div class="dialog-header">
+          <h2 class="dialog-title" data-i18n="tl_add_track">Add track</h2>
+        </div>
+        <form class="grid gap-3" id="tlAddForm" autocomplete="off">
+          <label class="grid gap-1.5">
+            <span class="text-sm font-medium" data-i18n="tl_artist">Artist</span>
+            <input class="input" id="tlArtist" required />
+          </label>
+          <label class="grid gap-1.5">
+            <span class="text-sm font-medium" data-i18n="tl_title">Title</span>
+            <input class="input" id="tlTitle" required />
+          </label>
+          <label class="grid gap-1.5" id="tlAlbumRow">
+            <span class="text-sm font-medium" data-i18n="tl_album">Album</span>
+            <input class="input" id="tlAlbum" />
+          </label>
+          <div class="grid grid-cols-[96px_1fr] gap-3">
+            <label class="grid gap-1.5">
+              <span class="text-sm font-medium" data-i18n="tl_year">Year</span>
+              <input class="input" id="tlYear" inputmode="numeric" maxlength="4" pattern="\d{4}" />
+            </label>
+            <label class="grid min-w-0 gap-1.5">
+              <span class="text-sm font-medium" data-i18n="tl_section">Section</span>
+              <select id="tlSection" class="sel"></select>
+            </label>
+          </div>
+          <input
+            class="input"
+            id="tlNewSection"
+            data-i18n-placeholder="tl_new_section"
+            placeholder="New section"
+            style="display: none"
+          />
+          <div class="dialog-footer flex-wrap gap-2 pt-2 sm:space-x-0">
+            <button
+              type="button"
+              class="btn btn-outline btn-md"
+              data-dialog-close
+              data-i18n="tl_cancel"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-default btn-md" data-i18n="tl_add">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="dialog-root" id="tlDeleteDialog" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div class="dialog-content" role="dialog" aria-modal="true" data-state="closed">
+        <div class="dialog-header">
+          <h2 class="dialog-title" data-i18n="tl_delete_title">Delete tracks</h2>
+          <p class="dialog-description" id="tlDeleteMsg"></p>
+        </div>
+        <div class="dialog-footer flex-wrap gap-2 sm:space-x-0">
+          <button class="btn btn-outline btn-md" data-dialog-close data-i18n="tl_cancel">
+            Cancel
+          </button>
+          <button
+            class="btn btn-destructive btn-md min-w-[90px]"
+            id="btnTlDeleteConfirm"
+            data-i18n="tl_delete"
+          >
+            Delete
+          </button>
+        </div>
       </div>
     </div>
 

@@ -331,7 +331,7 @@ export function wireDownloadEvents() {
   window.api.onError((data) => {
     if (S.cancelledIds.has(data.downloadId)) return;
     onDlError(data);
-    showToast('Download failed — check Settings → Logs for details.', 'error');
+    showToast('Download failed. Check Settings → Logs for details.', 'error');
   });
   window.api.onCancelled(onCancelled);
 

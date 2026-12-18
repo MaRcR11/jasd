@@ -6,67 +6,321 @@ import {
   detectFormat,
   parseTrackList,
   addTrack,
-  removeLine,
-  insertLine,
+  removeLines,
+  insertLines,
   serializeTrackList,
+  buildListText,
   searchQuery,
   trackFilename,
 } from '../lib/tracklist.js';
+import { isImportFormat, parseImport } from '../lib/importers.js';
+import { compileFilters, compareBy, nextSort, sortedIndex } from '../lib/filters.js';
 import {
   showToast,
   showOverwriteModal,
   showPlaylistOverwriteModal,
   setView,
+  openDialog,
+  closeDialog,
+  isDialogOpen,
 } from '../components/ui.js';
+import { createFilterBar, closeLayer, isLayerOpen } from '../components/filterbar.js';
 import { enqueueDownload, enqueuePlaylistGroup } from './queue.js';
 
-const PAGE = 200;
 const NEW_SECTION = '\u0000new';
 const AUDIO_FORMATS = ['mp3', 'm4a', 'aac', 'opus', 'flac', 'wav'];
-const VIDEO_FORMATS = ['mp4', 'mkv', 'webm', 'mov'];
+const VIDEO_FORMATS = ['mp4', 'mkv', 'webm'];
+const VIEW_KEY = 'jasd.lists.view';
+
+// Lists at or below this render every row; above it only the rows in view are drawn.
+const VIRTUALIZE_AFTER = 100;
+const ESTIMATED_ROW_HEIGHT = 45;
+const OVERSCAN_ROWS = 12;
+
+const COLUMNS = [
+  { id: 'artist', label: 'tl_artist', width: '28%' },
+  { id: 'title', label: 'tl_title', width: '34%' },
+  { id: 'album', label: 'tl_album', width: '20%', optional: true },
+  { id: 'year', label: 'tl_year', width: '88px' },
+  { id: 'section', label: 'tl_section', width: '20%' },
+];
 
 const T = {
   file: null, // { name, path, mtime }
   list: null,
-  query: '',
-  open: new Set(),
-  shown: new Map(),
-  selected: new Set(),
-  audioOnly: true,
+  version: 0,
+  filters: {},
+  search: '',
+  sort: { by: 'position', dir: 'asc' },
+  selected: new Set(), // line ids
+  allMatching: false,
   saving: Promise.resolve(),
+  rows: [], // the tracks shown, in order
+  rowHeight: ESTIMATED_ROW_HEIGHT,
+  windowStart: -1,
+  windowEnd: -1,
+};
+
+// Caches: tracks in file order, the sorted order, the filtered rows, value lists.
+const C = {
+  tracks: null,
+  sorted: null, // { version, by, dir, rows }
+  view: null, // { key, rows }
+  values: new Map(),
 };
 
 const $ = (id) => document.getElementById(id);
+let bar = null;
+
+// ─── View state (kept between sessions) ───
+
+function loadView() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
+    if (v.filters && typeof v.filters === 'object') T.filters = v.filters;
+    if (typeof v.search === 'string') T.search = v.search;
+    if (v.sort?.by) T.sort = { by: v.sort.by, dir: v.sort.dir === 'desc' ? 'desc' : 'asc' };
+  } catch {
+    // ignore a broken entry
+  }
+}
+
+function saveView() {
+  localStorage.setItem(
+    VIEW_KEY,
+    JSON.stringify({ filters: T.filters, search: T.search, sort: T.sort })
+  );
+}
+
+// ─── Fields ───
+
+// The album column shows when the file has one, or when imported tracks carry albums.
+let albums = { version: -1, has: false };
+function hasAlbums() {
+  if (albums.version !== T.version) {
+    const has =
+      !!T.list &&
+      ((T.list.format === 'csv' && T.list.columns?.album !== undefined) ||
+        tracks().some((l) => l.album));
+    albums = { version: T.version, has };
+  }
+  return albums.has;
+}
+
+function uniqueValues(id) {
+  const key = `${T.version}:${id}`;
+  if (!C.values.has(key)) {
+    C.values.clear();
+    const set = new Set();
+    for (const l of tracks()) if (l[id]) set.add(l[id]);
+    C.values.set(
+      key,
+      [...set].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+    );
+  }
+  return C.values.get(key);
+}
+
+function fields() {
+  const out = [
+    {
+      id: 'artist',
+      kind: 'text',
+      key: 'artist',
+      opKey: 'artist_op',
+      list: true,
+      icon: 'user',
+      label: () => t('tl_artist'),
+      options: () => uniqueValues('artist'),
+    },
+    {
+      id: 'title',
+      kind: 'text',
+      key: 'title',
+      opKey: 'title_op',
+      icon: 'music',
+      label: () => t('tl_title'),
+    },
+  ];
+  if (hasAlbums()) {
+    out.push({
+      id: 'album',
+      kind: 'text',
+      key: 'album',
+      opKey: 'album_op',
+      list: true,
+      icon: 'disc-3',
+      label: () => t('tl_album'),
+      options: () => uniqueValues('album'),
+    });
+  }
+  out.push(
+    {
+      id: 'year',
+      kind: 'range',
+      fromKey: 'year_from',
+      toKey: 'year_to',
+      opKey: 'year_op',
+      nullable: true,
+      icon: 'calendar',
+      label: () => t('tl_year'),
+    },
+    {
+      id: 'section',
+      kind: 'select',
+      key: 'section',
+      opKey: 'section_op',
+      nullable: true,
+      icon: 'folder',
+      label: () => t('tl_section'),
+      options: () => (T.list?.sections || []).filter(Boolean),
+    }
+  );
+  return out;
+}
+
+function columns() {
+  const albums = hasAlbums();
+  return COLUMNS.filter((c) => !c.optional || albums);
+}
+
+function sortOptions() {
+  return [
+    { value: 'position', label: t('sort_position') },
+    ...columns().map((c) => ({ value: c.id, label: t(c.label) })),
+  ];
+}
+
+// ─── Rows ───
+
+function tracks() {
+  if (!C.tracks || C.tracks.version !== T.version) {
+    C.tracks = {
+      version: T.version,
+      rows: T.list ? T.list.lines.filter((l) => l.type === 'track') : [],
+    };
+  }
+  return C.tracks.rows;
+}
+
+function sortedTracks() {
+  const { by, dir } = T.sort;
+  if (by === 'position') return dir === 'asc' ? tracks() : [...tracks()].reverse();
+  const s = C.sorted;
+  if (s && s.version === T.version && s.by === by && s.dir === dir) return s.rows;
+  C.sorted = { version: T.version, by, dir, rows: [...tracks()].sort(compareBy(by, dir)) };
+  return C.sorted.rows;
+}
+
+// After an edit the sorted order is carried over instead of sorting again: kept tracks
+// keep their order, new ones are put in place.
+function rebaseSorted(prevVersion, added) {
+  const s = C.sorted;
+  if (!s || s.version !== prevVersion) return;
+  const byId = new Map(tracks().map((l) => [l.id, l]));
+  const rows = [];
+  for (const l of s.rows) {
+    const cur = byId.get(l.id);
+    if (cur) rows.push(cur);
+  }
+  const cmp = compareBy(s.by, s.dir);
+  for (const id of added) {
+    const l = byId.get(id);
+    if (l) rows.splice(sortedIndex(rows, l, cmp), 0, l);
+  }
+  // Rows that were renumbered compare by their new index; the order stays valid.
+  C.sorted = { ...s, version: T.version, rows };
+}
+
+function computeRows() {
+  const key = `${T.version}|${T.sort.by}|${T.sort.dir}|${T.search}|${JSON.stringify(T.filters)}`;
+  if (C.view?.key === key) return C.view.rows;
+  const all = sortedTracks();
+  const test = compileFilters(fields(), T.filters, T.search);
+  const rows = test ? all.filter(test) : all;
+  C.view = { key, rows };
+  return rows;
+}
+
+function filtered() {
+  return !!T.search.trim() || Object.keys(T.filters).length > 0;
+}
+
+function selectedTracks() {
+  if (T.allMatching) return T.rows;
+  if (!T.selected.size) return [];
+  return tracks().filter((l) => T.selected.has(l.id));
+}
+
+function selectionCount() {
+  return T.allMatching ? T.rows.length : T.selected.size;
+}
 
 // ─── Loading ───
 
-function setFile(res) {
+function parse(text, name, prev) {
+  const format = detectFormat(name, text);
+  if (isImportFormat(format)) return parseImport(text, format);
+  return parseTrackList(text, format, prev);
+}
+
+function setFile(res, { keepView = false } = {}) {
   if (!res || res.error) {
     if (res?.error) showToast(res.error, 'error');
     return false;
   }
+  const same = keepView && T.file?.path === res.path;
+  const prev = same ? T.list : null;
   T.file = { name: res.name, path: res.path, mtime: res.mtime };
-  T.list = parseTrackList(res.text, detectFormat(res.name));
-  T.selected.clear();
-  T.shown.clear();
+  T.list = parse(res.text, res.name, prev);
+  T.version++;
+  if (same) {
+    // Ids of unchanged lines survive a reload, so the selection does too.
+    const ids = new Set(tracks().map((l) => l.id));
+    T.selected = new Set([...T.selected].filter((id) => ids.has(id)));
+  } else {
+    T.selected.clear();
+    T.allMatching = false;
+    $('tlScroll').scrollTop = 0;
+  }
+  $('tlMissing').style.display = 'none';
   render();
   return true;
 }
 
 export async function loadTrackList() {
   const res = await window.api.trackListLoad();
-  if (res?.missing) {
-    $('tlMissing').textContent = `${t('tl_missing')}: ${res.path}`;
-    $('tlMissing').style.display = '';
-    return render();
-  }
+  if (res?.missing) return showMissing(res.path);
   if (!setFile(res)) render();
 }
+
+function showMissing(filePath) {
+  T.list = null;
+  T.version++;
+  $('tlMissing').textContent = `${t('tl_missing')}: ${filePath}`;
+  $('tlMissing').style.display = '';
+  render();
+}
+
+async function reload() {
+  setFile(await window.api.trackListReload(), { keepView: true });
+}
+
+// The file changed outside the app: show it once pending saves are done.
+function onExternalChange(res) {
+  T.saving = T.saving.then(() => {
+    if (res?.missing) return showMissing(res.path);
+    if (!T.file || res.path !== T.file.path) return;
+    setFile(res, { keepView: true });
+  });
+}
+
+// ─── Editing ───
 
 // Edits run one after another on the latest list, so quick clicks never undo each other.
 function edit(change) {
   T.saving = T.saving.then(async () => {
-    if (!T.list) return false;
+    if (!T.list || T.list.readOnly) return false;
     const next = change(T.list);
     if (!next) return false;
     const res = await window.api.trackListSave(serializeTrackList(next.list), T.file.mtime);
@@ -78,9 +332,11 @@ function edit(change) {
       showToast(res.error, 'error');
       return false;
     }
+    const prevVersion = T.version;
     T.file.mtime = res.mtime;
     T.list = next.list;
-    next.shift?.();
+    T.version++;
+    rebaseSorted(prevVersion, next.added || []);
     render();
     next.done?.();
     return true;
@@ -88,117 +344,154 @@ function edit(change) {
   return T.saving;
 }
 
-// Finds a line again after earlier edits may have moved it.
-function locate(list, index, text) {
-  if (list.raw[index] === text) return index;
-  let best = -1;
-  list.raw.forEach((l, i) => {
-    if (l === text && (best < 0 || Math.abs(i - index) < Math.abs(best - index))) best = i;
+function deleteTracks(lines) {
+  if (!lines.length) return;
+  const ids = new Set(lines.map((l) => l.id));
+  edit((list) => {
+    const removed = list.lines.filter((l) => ids.has(l.id));
+    if (!removed.length) return null;
+    const entries = removed.map((l) => ({ index: l.index, text: l.text }));
+    return {
+      list: removeLines(
+        list,
+        removed.map((l) => l.index)
+      ),
+      done: () => {
+        T.selected = new Set([...T.selected].filter((id) => !ids.has(id)));
+        T.allMatching = false;
+        render();
+        showToast(
+          removed.length === 1 ? t('tl_deleted') : t('tl_deleted_n').replace('{n}', removed.length),
+          'info',
+          {
+            label: t('tl_undo'),
+            onClick: () =>
+              edit((cur) => {
+                const max = cur.lines.length;
+                const back = insertLines(
+                  cur,
+                  entries.map((e, i) => ({ index: Math.min(e.index, max + i), text: e.text }))
+                );
+                const known = new Set(cur.lines.map((l) => l.id));
+                return {
+                  list: back,
+                  added: back.lines.filter((l) => !known.has(l.id)).map((l) => l.id),
+                };
+              }),
+          }
+        );
+      },
+    };
   });
-  return best;
 }
 
-async function reload() {
-  setFile(await window.api.trackListReload());
+function confirmDelete() {
+  const lines = selectedTracks();
+  if (!lines.length || T.list?.readOnly) return;
+  const root = $('tlDeleteDialog');
+  $('tlDeleteMsg').textContent = t('tl_delete_confirm').replace('{n}', lines.length);
+  openDialog(root);
+  $('btnTlDeleteConfirm').onclick = () => {
+    closeDialog(root);
+    deleteTracks(lines);
+  };
+  $('btnTlDeleteConfirm').focus();
 }
 
-// ─── Editing ───
+function fillSections(keep) {
+  const sel = $('tlSection');
+  const names = [...(T.list?.sections || [])];
+  if (!names.includes('')) names.unshift('');
+  sel.innerHTML =
+    names
+      .map((s) => `<option value="${escHtml(s)}">${escHtml(s || t('tl_unsorted'))}</option>`)
+      .join('') + `<option value="${NEW_SECTION}">${escHtml(t('tl_new_section'))}…</option>`;
+  sel.value = names.includes(keep) ? keep : names.length > 1 ? names[1] : '';
+  $('tlNewSection').style.display = 'none';
+}
 
-function shiftSelection(from, by) {
-  T.selected = new Set(
-    [...T.selected].flatMap((i) => (by < 0 && i === from ? [] : [i >= from ? i + by : i]))
-  );
+function openAdd() {
+  if (!T.list || T.list.readOnly) return;
+  const keep = $('tlSection').value;
+  fillSections(keep && keep !== NEW_SECTION ? keep : undefined);
+  $('tlAlbumRow').style.display =
+    T.list.format === 'csv' && T.list.columns?.album !== undefined ? '' : 'none';
+  openDialog($('tlAddDialog'));
+  $('tlArtist').focus();
 }
 
 async function addFromForm(e) {
   e.preventDefault();
   const artist = $('tlArtist').value.trim();
   const title = $('tlTitle').value.trim();
+  const album = $('tlAlbum').value.trim();
   const year = $('tlYear').value.trim();
   let section = $('tlSection').value;
   if (section === NEW_SECTION) section = $('tlNewSection').value.trim();
   if (!artist || !title || (year && !/^\d{4}$/.test(year))) return;
 
-  T.open.add(section);
   const ok = await edit((list) => {
-    const next = addTrack(list, { artist, title, year, section });
-    return { list: next, shift: () => shiftSelection(next.inserted, 1) };
+    const next = addTrack(list, { artist, title, album, year, section });
+    return { list: next, added: [next.lines[next.inserted].id] };
   });
   if (ok) {
-    $('tlArtist').value = '';
-    $('tlTitle').value = '';
-    $('tlYear').value = '';
-    if ($('tlSection').value === NEW_SECTION) {
-      $('tlNewSection').value = '';
-      $('tlNewSection').style.display = 'none';
-    }
+    for (const id of ['tlArtist', 'tlTitle', 'tlAlbum', 'tlYear', 'tlNewSection']) $(id).value = '';
+    closeDialog($('tlAddDialog'));
     fillSections(section);
-    $('tlArtist').focus();
     showToast(t('tl_added'), 'success');
   }
 }
 
-function deleteLine(index) {
-  const text = T.list.raw[index];
-  edit((list) => {
-    const at = locate(list, index, text);
-    if (at < 0) return null;
-    return {
-      list: removeLine(list, at),
-      shift: () => shiftSelection(at, -1),
-      done: () =>
-        showToast(t('tl_deleted'), 'info', {
-          label: t('tl_undo'),
-          onClick: () =>
-            edit((cur) => ({
-              list: insertLine(cur, Math.min(at, cur.raw.length), text),
-              shift: () => shiftSelection(at, 1),
-            })),
-        }),
-    };
+// An imported playlist becomes a list file the user picks.
+async function saveAsList() {
+  if (!T.list) return;
+  const items = tracks();
+  const name = (T.file?.name || 'tracks').replace(/\.[^.]+$/, '');
+  const res = await window.api.trackListCreate({
+    name,
+    txt: buildListText(items, 'txt'),
+    csv: buildListText(items, 'csv'),
   });
+  if (setFile(res)) showToast(t('tl_saved_as'), 'success');
 }
 
 // ─── Downloading ───
 
 function formatOptions() {
   const sel = $('tlFormat');
-  const list = T.audioOnly ? AUDIO_FORMATS : VIDEO_FORMATS;
-  const prev = S.settings[T.audioOnly ? 'listAudioFormat' : 'listVideoFormat'];
-  sel.innerHTML = list.map((f) => `<option value="${f}">${f.toUpperCase()}</option>`).join('');
-  sel.value = list.includes(prev) ? prev : list[0];
+  const video = t('tl_video');
+  sel.innerHTML =
+    AUDIO_FORMATS.map((f) => `<option value="${f}">${f.toUpperCase()}</option>`).join('') +
+    VIDEO_FORMATS.map(
+      (f) =>
+        `<option value="${f}">${f === 'webm' ? 'WebM' : f.toUpperCase()} · ${escHtml(video)}</option>`
+    ).join('');
+  const prev = S.settings.listFormat;
+  sel.value = [...AUDIO_FORMATS, ...VIDEO_FORMATS].includes(prev) ? prev : 'mp3';
 }
 
-function setMode(audioOnly) {
-  T.audioOnly = audioOnly;
-  $('tlModeAudio').classList.toggle('active', audioOnly);
-  $('tlModeVideo').classList.toggle('active', !audioOnly);
-  formatOptions();
-}
-
-async function download(tracks) {
-  if (!tracks.length) return;
+async function download(list) {
+  let items = list;
+  if (!items.length) return;
   const outputDir = S.settings.outputDir || '';
   const ext = $('tlFormat').value;
-  const audioOnly = T.audioOnly;
+  const audioOnly = AUDIO_FORMATS.includes(ext);
   let forceOverwrite = !!S.settings.alwaysOverwrite;
 
   if (!forceOverwrite && outputDir) {
     const hits = await Promise.all(
-      tracks.map((tr) =>
-        window.api.checkOutputExists({ outputDir, title: trackFilename(tr), ext }).then((p) => p)
-      )
+      items.map((tr) => window.api.checkOutputExists({ outputDir, title: trackFilename(tr), ext }))
     );
     const conflicts = hits.filter(Boolean);
     if (conflicts.length) {
       const choice =
-        tracks.length === 1
+        items.length === 1
           ? await showOverwriteModal(conflicts[0].split(/[\\/]/).pop())
-          : await showPlaylistOverwriteModal(conflicts.length, tracks.length);
+          : await showPlaylistOverwriteModal(conflicts.length, items.length);
       if (choice === 'cancel') return;
-      if (choice === 'skip') tracks = tracks.filter((_, i) => !hits[i]);
+      if (choice === 'skip') items = items.filter((_, i) => !hits[i]);
       if (choice === 'overwrite') forceOverwrite = true;
-      if (!tracks.length) return;
+      if (!items.length) return;
     }
   }
 
@@ -240,152 +533,264 @@ async function download(tracks) {
     },
   });
 
-  if (tracks.length === 1) {
-    enqueueDownload(item(tracks[0], baseId));
+  if (items.length === 1) {
+    enqueueDownload(item(items[0], baseId));
   } else {
-    const sections = new Set(tracks.map((tr) => tr.section));
+    const sections = new Set(items.map((tr) => tr.section));
     const name = sections.size === 1 && [...sections][0] ? [...sections][0] : T.file.name;
     enqueuePlaylistGroup(
       {
         id: baseId,
-        title: `${name} (${tracks.length})`,
+        title: `${name} (${items.length})`,
         thumb: '',
         isPlaylistGroup: true,
         status: 'queued',
         percent: 0,
         doneCount: 0,
-        totalCount: tracks.length,
+        totalCount: items.length,
         outputDir,
       },
-      tracks.map((tr, i) => item(tr, `${baseId}_${i}`, baseId))
+      items.map((tr, i) => item(tr, `${baseId}_${i}`, baseId))
     );
   }
-  showToast(t('tl_queued').replace('{n}', tracks.length), 'success', {
+  showToast(t('tl_queued').replace('{n}', items.length), 'success', {
     label: t('nav_queue'),
     onClick: () => setView('queue'),
   });
 }
 
+// ─── Selection ───
+
+function toggleSelect(id) {
+  if (T.allMatching) {
+    // Leaving "all matching" keeps just the clicked row.
+    T.allMatching = false;
+    T.selected = new Set([id]);
+  } else if (T.selected.has(id)) T.selected.delete(id);
+  else T.selected.add(id);
+  renderSelection();
+}
+
+function selectAllMatching() {
+  const allShownSelected =
+    T.allMatching || (T.rows.length > 0 && T.rows.every((l) => T.selected.has(l.id)));
+  T.allMatching = !allShownSelected;
+  if (!T.allMatching) T.selected.clear();
+  renderSelection();
+}
+
+function clearSelection() {
+  T.allMatching = false;
+  T.selected.clear();
+  renderSelection();
+}
+
 // ─── Rendering ───
 
-function matches(line, q) {
-  if (!q) return true;
-  const hay = line.type === 'track' ? `${line.artist} ${line.title} ${line.year}` : line.text;
-  return hay.toLowerCase().includes(q);
-}
+const cell = (value, extra = '') =>
+  `<td class="truncate px-3 py-3 ${extra}">${value ? escHtml(value) : ''}</td>`;
 
-function groups() {
-  const q = T.query.toLowerCase();
-  const map = new Map(T.list.sections.map((s) => [s, []]));
-  for (const line of T.list.lines) {
-    if (line.type !== 'track' && line.type !== 'note') continue;
-    if (!matches(line, q)) continue;
-    const key = line.section || '';
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(line);
+function rowHtml(l, cols) {
+  const on = T.allMatching || T.selected.has(l.id);
+  const cls = on ? 'bg-primary/10 hover:bg-primary/10' : 'hover:bg-muted/20';
+  let html = `<tr class="border-border cursor-pointer border-b transition-colors ${cls}" data-id="${l.id}" aria-selected="${on}">`;
+  for (const c of cols) {
+    if (c.id === 'artist') html += cell(l.artist, 'font-medium');
+    else if (c.id === 'year') html += cell(l.year, 'text-muted-foreground tabular-nums');
+    else if (c.id === 'section') html += cell(l.section, 'text-muted-foreground');
+    else html += cell(l[c.id]);
   }
-  return [...map.entries()].filter(([, lines]) => lines.length || !q);
+  return html + '</tr>';
 }
 
-function rowHtml(line) {
-  const del = `<button class="btn btn-ghost btn-icon hover:text-destructive h-8 w-8" data-act="delete" data-i="${line.index}" title="${escHtml(t('tl_delete'))}">${icon('trash-2')}</button>`;
-  if (line.type === 'note') {
-    return `<div class="group flex min-h-11 items-center gap-3 px-4 py-1.5">
-      <span class="w-4 shrink-0"></span>
-      <span class="text-muted-foreground min-w-0 flex-1 truncate text-sm italic">${escHtml(line.text.trim())}</span>
-      <div class="flex shrink-0 opacity-0 group-hover:opacity-100">${del}</div>
-    </div>`;
+function renderHead(cols) {
+  $('tlCols').innerHTML = cols.map((c) => `<col style="width:${c.width}" />`).join('');
+  $('tlHead').innerHTML = cols
+    .map((c) => {
+      const active = T.sort.by === c.id;
+      const arrow = active
+        ? icon(T.sort.dir === 'asc' ? 'arrow-up' : 'arrow-down', 'text-primary h-3 w-3')
+        : icon('arrow-up-down', 'h-3 w-3 opacity-0 group-hover:opacity-40');
+      return `<th class="text-muted-foreground group relative truncate px-3 py-3 text-left font-medium select-none" aria-sort="${
+        active ? (T.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'
+      }"><span class="hover:text-foreground inline-flex cursor-pointer items-center gap-1 pr-3" data-sort="${c.id}">${escHtml(
+        t(c.label)
+      )}${arrow}</span></th>`;
+    })
+    .join('');
+}
+
+// Draws the rows in view (all of them for short lists) between two spacer rows.
+function renderBody(force = false) {
+  const cols = columns();
+  const rows = T.rows;
+  const body = $('tlBody');
+  if (!rows.length) {
+    T.windowStart = T.windowEnd = -1;
+    const none = !tracks().length;
+    body.innerHTML = `<tr><td colspan="${cols.length}" class="text-muted-foreground py-16 text-center">${
+      none && !filtered()
+        ? `${escHtml(t('tl_none'))}${
+            T.list?.readOnly
+              ? ''
+              : ` <button class="text-primary cursor-pointer hover:underline" data-act="add">${escHtml(t('tl_add_track'))}</button>`
+          }`
+        : `${escHtml(t('tl_no_match'))} <button class="text-primary cursor-pointer hover:underline" data-act="clear">${escHtml(
+            t('filter_clear')
+          )}</button>`
+    }</td></tr>`;
+    return;
   }
-  const checked = T.selected.has(line.index) ? 'checked' : '';
-  return `<div class="group flex min-h-11 items-center gap-3 px-4 py-1.5">
-    <input type="checkbox" class="checkbox" data-act="select" data-i="${line.index}" ${checked} />
-    <div class="min-w-0 flex-1 truncate text-sm"><span class="font-medium">${escHtml(line.artist)}</span><span class="text-muted-foreground"> – </span>${escHtml(line.title)}</div>
-    ${line.year ? `<span class="text-muted-foreground shrink-0 font-mono text-xs">${escHtml(line.year)}</span>` : ''}
-    <div class="flex shrink-0 opacity-0 group-hover:opacity-100">
-      <button class="btn btn-ghost btn-icon h-8 w-8" data-act="download" data-i="${line.index}" title="${escHtml(t('tl_download_one'))}">${icon('download')}</button>
-      ${del}
-    </div>
-  </div>`;
+  let start = 0;
+  let end = rows.length;
+  if (rows.length > VIRTUALIZE_AFTER) {
+    const scroll = $('tlScroll');
+    const headH = $('tlHead').offsetHeight || 0;
+    const top = Math.max(0, scroll.scrollTop - headH);
+    const h = T.rowHeight;
+    start = Math.max(0, Math.floor(top / h) - OVERSCAN_ROWS);
+    end = Math.min(rows.length, Math.ceil((top + scroll.clientHeight) / h) + OVERSCAN_ROWS);
+  }
+  if (!force && start === T.windowStart && end === T.windowEnd) return;
+  T.windowStart = start;
+  T.windowEnd = end;
+  const before = start * T.rowHeight;
+  const after = (rows.length - end) * T.rowHeight;
+  let html = before ? `<tr aria-hidden="true" style="height:${before}px"></tr>` : '';
+  for (let i = start; i < end; i++) html += rowHtml(rows[i], cols);
+  if (after) html += `<tr aria-hidden="true" style="height:${after}px"></tr>`;
+  body.innerHTML = html;
+  // Use the real row height from now on.
+  const first = body.querySelector('tr[data-id]');
+  const real = first?.offsetHeight;
+  if (real && Math.abs(real - T.rowHeight) > 0.5) {
+    T.rowHeight = real;
+    renderBody(true);
+  }
 }
 
-function sectionHtml(name, lines) {
-  const open = !!T.query || T.open.has(name);
-  const tracks = lines.filter((l) => l.type === 'track');
-  const sel = tracks.filter((l) => T.selected.has(l.index)).length;
-  const state = sel === 0 ? '' : sel === tracks.length ? 'checked' : 'data-mixed="1"';
-  const limit = T.shown.get(name) || PAGE;
-  const body = open
-    ? `<div class="divide-border border-border divide-y border-t">${lines
-        .slice(0, limit)
-        .map(rowHtml)
-        .join('')}</div>${
-        lines.length > limit
-          ? `<div class="border-border border-t p-2 text-center"><button class="btn btn-ghost btn-sm" data-act="more" data-s="${escHtml(name)}">${escHtml(
-              t('tl_show_more').replace('{n}', lines.length - limit)
-            )}</button></div>`
-          : ''
-      }`
-    : '';
-  return `<div class="card overflow-hidden" data-section="${escHtml(name)}">
-    <div class="flex items-center gap-3 px-4 py-3">
-      <input type="checkbox" class="checkbox" data-act="select-section" data-s="${escHtml(name)}" ${state} ${tracks.length ? '' : 'disabled'} />
-      <button class="flex min-w-0 flex-1 items-center gap-2 text-start" data-act="toggle" data-s="${escHtml(name)}">
-        ${icon('chevron-down', `h-4 w-4 shrink-0 transition-transform duration-200 ${open ? '' : '-rotate-90'}`)}
-        <span class="truncate text-sm font-semibold">${escHtml(name || t('tl_unsorted'))}</span>
-        <span class="badge badge-secondary shrink-0">${tracks.length}</span>
-      </button>
-      <button class="btn btn-ghost btn-icon h-8 w-8" data-act="download-section" data-s="${escHtml(name)}" title="${escHtml(t('tl_download_section'))}" ${tracks.length ? '' : 'disabled'}>${icon('download')}</button>
-    </div>
-    ${body}
-  </div>`;
-}
-
-function fillSections(keep) {
-  const sel = $('tlSection');
-  const names = [...(T.list?.sections || [])];
-  if (!names.length) names.push('');
-  sel.innerHTML =
-    names
-      .map((s) => `<option value="${escHtml(s)}">${escHtml(s || t('tl_unsorted'))}</option>`)
-      .join('') + `<option value="${NEW_SECTION}">${escHtml(t('tl_new_section'))}…</option>`;
-  const value = keep ?? sel.dataset.value;
-  sel.value = names.includes(value) ? value : names[0];
-  $('tlNewSection').style.display = sel.value === NEW_SECTION ? '' : 'none';
-}
-
-function updateDownloadButton() {
-  const n = T.selected.size;
-  $('tlDownloadLabel').textContent = t('tl_download_selected').replace('{n}', n);
+function renderStatus() {
+  const n = selectionCount();
+  $('tlStatus').textContent = T.allMatching
+    ? t('tl_all_selected').replace('{total}', T.rows.length.toLocaleString())
+    : t('tl_selected').replace('{n}', n.toLocaleString());
   $('btnTlDownload').disabled = n === 0;
+  $('btnTlDelete').disabled = n === 0 || !!T.list?.readOnly;
+  const total = tracks().length;
+  $('tlFooter').textContent =
+    T.rows.length === total
+      ? t('tl_count').replace('{n}', total.toLocaleString())
+      : `${T.rows.length.toLocaleString()} / ${t('tl_count').replace('{n}', total.toLocaleString())}`;
+}
+
+// Only the row colours change, so the rows in view are updated in place.
+function renderSelection() {
+  $('tlBody')
+    .querySelectorAll('tr[data-id]')
+    .forEach((tr) => {
+      const on = T.allMatching || T.selected.has(Number(tr.dataset.id));
+      if (tr.getAttribute('aria-selected') === String(on)) return;
+      tr.setAttribute('aria-selected', String(on));
+      tr.classList.toggle('bg-primary/10', on);
+      tr.classList.toggle('hover:bg-primary/10', on);
+      tr.classList.toggle('hover:bg-muted/20', !on);
+    });
+  renderStatus();
 }
 
 export function render() {
   const linked = !!T.list;
   $('tlEmpty').style.display = linked ? 'none' : '';
-  $('tlLinked').style.display = linked ? '' : 'none';
-  $('tlActions').style.display = linked ? '' : 'none';
-  if (!linked) return;
-  $('tlMissing').style.display = 'none';
+  $('tlLinked').style.display = linked ? 'flex' : 'none';
+  $('tlActions').style.display = linked || T.file ? '' : 'none';
+  if (!linked) {
+    $('btnTlAdd').style.display = 'none';
+    $('btnTlSaveAs').style.display = 'none';
+    $('tlFileName').textContent = T.file?.name || '';
+    return;
+  }
+  const readOnly = !!T.list.readOnly;
   $('tlFileName').textContent = T.file.name;
   $('tlFileName').title = T.file.path;
+  $('btnTlAdd').style.display = readOnly ? 'none' : '';
+  $('btnTlSaveAs').style.display = readOnly ? '' : 'none';
+  $('tlImportNote').style.display = readOnly ? '' : 'none';
+  $('btnTlDelete').style.display = readOnly ? 'none' : '';
 
-  const all = groups();
-  const trackCount = T.list.lines.filter((l) => l.type === 'track').length;
-  $('tlStats').textContent = t('tl_stats')
-    .replace('{tracks}', trackCount)
-    .replace('{sections}', T.list.sections.filter(Boolean).length);
-  $('tlSections').innerHTML = all.map(([name, lines]) => sectionHtml(name, lines)).join('');
-  $('tlSections')
-    .querySelectorAll('[data-mixed]')
-    .forEach((el) => (el.indeterminate = true));
-  $('tlNoResults').style.display = all.length ? 'none' : '';
-  if (!document.activeElement || !$('tlAddForm').contains(document.activeElement)) fillSections();
-  updateDownloadButton();
+  // A filter on a field this list doesn't have (e.g. album) is dropped.
+  const ids = new Set(fields().flatMap((d) => [d.key, d.opKey, d.fromKey, d.toKey]));
+  for (const k of Object.keys(T.filters)) if (!ids.has(k)) delete T.filters[k];
+  if (!sortOptions().some((o) => o.value === T.sort.by)) T.sort = { by: 'position', dir: 'asc' };
+
+  T.rows = computeRows();
+  bar.render();
+  renderHead(columns());
+  renderBody(true);
+  renderStatus();
+}
+
+// Filters, search or sort changed: the selection stays, "all matching" follows the new rows.
+function refresh() {
+  saveView();
+  render();
 }
 
 // ─── Wiring ───
 
+function typing(e) {
+  const el = e.target;
+  return (
+    el instanceof HTMLElement &&
+    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+  );
+}
+
+function onKey(e) {
+  if (S.currentView !== 'lists' || !T.list || typing(e) || isLayerOpen()) return;
+  if (isDialogOpen($('tlAddDialog')) || isDialogOpen($('tlDeleteDialog'))) return;
+  if (document.querySelector('.dialog-root:not([hidden])')) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'a') {
+    e.preventDefault();
+    selectAllMatching();
+  } else if (e.key === 'Escape' && selectionCount()) {
+    clearSelection();
+  } else if ((e.key === 'Delete' || (mod && e.key.toLowerCase() === 'x')) && selectionCount()) {
+    e.preventDefault();
+    confirmDelete();
+  }
+}
+
 export function setupTrackList() {
+  document.querySelectorAll('[data-icon]').forEach((el) => {
+    el.outerHTML = icon(el.dataset.icon, el.dataset.iconClass || 'h-4 w-4');
+  });
+  loadView();
+
+  bar = createFilterBar($('tlFilterBar'), {
+    fields,
+    filters: () => T.filters,
+    setFilters: (next) => {
+      T.filters = next;
+      T.allMatching = false;
+      refresh();
+    },
+    search: () => T.search,
+    setSearch: (text) => {
+      if (text === T.search) return;
+      T.search = text;
+      T.allMatching = false;
+      refresh();
+    },
+    sortOptions,
+    sort: () => T.sort,
+    setSort: (sort) => {
+      T.sort = sort;
+      refresh();
+    },
+    placeholder: () => t('tl_search'),
+  });
+
   $('btnTlOpen').onclick = async () => setFile(await window.api.trackListOpen());
   $('btnTlCreate').onclick = async () => setFile(await window.api.trackListCreate());
   $('btnTlReload').onclick = reload;
@@ -393,78 +798,81 @@ export function setupTrackList() {
     await window.api.trackListUnlink();
     T.file = null;
     T.list = null;
+    T.version++;
+    T.selected.clear();
+    T.allMatching = false;
+    $('tlMissing').style.display = 'none';
+    closeLayer();
     render();
   };
+  $('btnTlAdd').onclick = openAdd;
+  $('btnTlSaveAs').onclick = saveAsList;
+  window.api.onTrackListChanged?.(onExternalChange);
 
   $('tlAddForm').addEventListener('submit', addFromForm);
   $('tlSection').addEventListener('change', (e) => {
-    e.target.dataset.value = e.target.value;
     const isNew = e.target.value === NEW_SECTION;
     $('tlNewSection').style.display = isNew ? '' : 'none';
     $('tlNewSection').required = isNew;
     if (isNew) $('tlNewSection').focus();
   });
 
-  let searchTimer = null;
-  $('tlSearch').addEventListener('input', (e) => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      T.query = e.target.value.trim();
-      T.shown.clear();
-      render();
-    }, 150);
-  });
-
-  $('tlModeAudio').onclick = () => setMode(true);
-  $('tlModeVideo').onclick = () => setMode(false);
-  $('tlFormat').addEventListener('change', (e) => {
-    const key = T.audioOnly ? 'listAudioFormat' : 'listVideoFormat';
-    S.settings[key] = e.target.value;
-    window.api.saveSettings({ [key]: e.target.value });
-  });
   formatOptions();
-  document.addEventListener('jasd:lang', render);
+  $('tlFormat').addEventListener('change', (e) => {
+    S.settings.listFormat = e.target.value;
+    window.api.saveSettings({ listFormat: e.target.value });
+  });
+  document.addEventListener('jasd:lang', () => {
+    const keep = $('tlFormat').value;
+    formatOptions();
+    $('tlFormat').value = keep;
+    render();
+  });
 
   $('btnTlDownload').onclick = () => {
-    const tracks = T.list.lines.filter((l) => l.type === 'track' && T.selected.has(l.index));
-    T.selected.clear();
-    render();
-    download(tracks);
+    const items = selectedTracks();
+    clearSelection();
+    download(items);
   };
+  $('btnTlDelete').onclick = confirmDelete;
 
-  $('tlSections').addEventListener('click', (e) => {
-    const el = e.target.closest('[data-act]');
+  $('tlHead').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-sort]');
     if (!el) return;
-    const act = el.dataset.act;
-    const index = Number(el.dataset.i);
-    const section = el.dataset.s;
-    if (act === 'toggle') {
-      if (T.open.has(section)) T.open.delete(section);
-      else T.open.add(section);
-      render();
-    } else if (act === 'more') {
-      T.shown.set(section, (T.shown.get(section) || PAGE) + PAGE * 5);
-      render();
-    } else if (act === 'select') {
-      if (el.checked) T.selected.add(index);
-      else T.selected.delete(index);
-      render();
-    } else if (act === 'select-section') {
-      const tracks = groups()
-        .find(([n]) => n === section)?.[1]
-        .filter((l) => l.type === 'track');
-      const all = tracks.every((l) => T.selected.has(l.index));
-      tracks.forEach((l) => (all ? T.selected.delete(l.index) : T.selected.add(l.index)));
-      render();
-    } else if (act === 'download') {
-      download([T.list.lines[index]]);
-    } else if (act === 'download-section') {
-      const tracks = groups()
-        .find(([n]) => n === section)?.[1]
-        .filter((l) => l.type === 'track');
-      download(tracks || []);
-    } else if (act === 'delete') {
-      deleteLine(index);
-    }
+    T.sort = nextSort(T.sort, el.dataset.sort);
+    refresh();
   });
+
+  const body = $('tlBody');
+  body.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'clear') {
+      bar.clearAll();
+      T.filters = {};
+      T.search = '';
+      return refresh();
+    }
+    if (act === 'add') return openAdd();
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) toggleSelect(Number(tr.dataset.id));
+  });
+  body.addEventListener('dblclick', (e) => {
+    const tr = e.target.closest('tr[data-id]');
+    if (!tr) return;
+    window.getSelection()?.removeAllRanges();
+    const line = tracks().find((l) => l.id === Number(tr.dataset.id));
+    if (line) download([line]);
+  });
+
+  let frame = 0;
+  const onScroll = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (T.rows.length > VIRTUALIZE_AFTER) renderBody();
+    });
+  };
+  $('tlScroll').addEventListener('scroll', onScroll, { passive: true });
+  new ResizeObserver(onScroll).observe($('tlScroll'));
+  document.addEventListener('keydown', onKey);
 }

@@ -5,7 +5,9 @@
 https://github.com/user-attachments/assets/5c1850ed-82ea-469e-8da7-43b389c09b85
 
 - **Video + Audio** or **audio only** download
-- **Download queue**
+- **Download queue** with a steady progress and ETA
+- **Track lists**: download tracks by artist and title from a file you keep
+- **Proxy** support for fetching and downloading
 - **30 languages** with auto-detection
 
 ---
@@ -64,6 +66,30 @@ npm run build:linux    # AppImage + deb
 | **Output Folder** | Per-download override or global default in Settings |
 | **Cookies** | Import cookies.txt for restricted content |
 | **Parallel Downloads** | Run multiple downloads simultaneously |
+| **Proxy** | HTTP, HTTPS or SOCKS proxy for all requests (Settings) |
+
+## Track Lists
+
+The **Lists** view links a file with tracks and downloads them by artist and title (the best match is found by a search, no link needed). JASD reads and writes the file itself, so it can be kept and edited anywhere else too.
+
+- **Live**: changes made in the app are saved to the file right away, and changes made to the file elsewhere show up in the app.
+- **Table**: sort by any column, click rows to select them (`Ctrl+A` selects all matching, `Esc` clears, `Delete` deletes), double-click a row to download it. Deleting can be undone.
+- **Search and filters**: search across all columns, and filter each column (artist, title, album, year, section) with operators like *contains*, *is any of*, *starts with*, *between* or *is empty*. Filters, search and sort are kept between sessions.
+- **Fast**: lists with tens of thousands of tracks load, filter and save in milliseconds, and lines that are not changed stay exactly as they were.
+- **Downloads**: pick an audio (MP3, M4A, AAC, Opus, FLAC, WAV) or video (MP4, MKV, WebM) format; several tracks go to the queue as one group.
+
+### Supported files
+
+| File | Source | In JASD |
+|------|--------|---------|
+| `.txt` | One track per line, `Artist - Title (Year)`, sections like `### Rock ###`, other lines are kept as notes | Editable |
+| `.csv` / `.tsv` | Columns by header (`artist`, `title`, `album`, `year`, `section`, …), also exports from Exportify, TuneMyMusic, Soundiiz and similar tools | Editable |
+| `.txt` (tab separated) | Apple Music / iTunes "Export as text" (UTF-16) | Editable |
+| `.xml` | Apple Music / iTunes library or playlist export | Read-only |
+| `.json` | Spotify account data (`Playlist1.json`, `YourLibrary.json`) | Read-only |
+| `.m3u` / `.m3u8`, `.pls`, `.xspf` | Playlists from players and from SoundCloud and other download tools | Read-only |
+
+Read-only playlists can be downloaded right away, or saved as a `.txt` or `.csv` list to edit them. The file's encoding (UTF-8, UTF-16, Latin-1), byte order mark and line endings are kept when saving.
 
 ---
 
