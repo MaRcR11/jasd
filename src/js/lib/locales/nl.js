@@ -284,4 +284,7 @@
   qf_done: 'Klaar',
   qf_failed: 'Mislukt',
   queue_no_match: 'Geen downloads gevonden',
+  tl_downloaded: 'Al gedownload',
+  tl_have_count: '{n} gedownload',
+  tl_download_missing: 'Ontbrekende downloaden',
 };

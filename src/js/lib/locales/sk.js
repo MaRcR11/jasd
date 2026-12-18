@@ -283,4 +283,7 @@
   qf_done: 'Hotové',
   qf_failed: 'Neúspešné',
   queue_no_match: 'Žiadne sťahovania nezodpovedajú',
+  tl_downloaded: 'Už stiahnuté',
+  tl_have_count: 'Stiahnuté: {n}',
+  tl_download_missing: 'Stiahnuť chýbajúce',
 };

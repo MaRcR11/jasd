@@ -283,4 +283,7 @@
   qf_done: 'Completati',
   qf_failed: 'Non riusciti',
   queue_no_match: 'Nessun download corrisponde',
+  tl_downloaded: 'Già scaricato',
+  tl_have_count: '{n} scaricati',
+  tl_download_missing: 'Scarica i mancanti',
 };

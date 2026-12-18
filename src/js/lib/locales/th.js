@@ -282,4 +282,7 @@
   qf_done: 'เสร็จแล้ว',
   qf_failed: 'ล้มเหลว',
   queue_no_match: 'ไม่มีรายการดาวน์โหลดที่ตรงกัน',
+  tl_downloaded: 'ดาวน์โหลดแล้ว',
+  tl_have_count: 'ดาวน์โหลดแล้ว {n} รายการ',
+  tl_download_missing: 'ดาวน์โหลดที่ขาด',
 };

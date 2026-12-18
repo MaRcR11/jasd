@@ -282,4 +282,7 @@
   qf_done: 'Listas',
   qf_failed: 'Fallidas',
   queue_no_match: 'Ninguna descarga coincide',
+  tl_downloaded: 'Ya descargado',
+  tl_have_count: '{n} descargados',
+  tl_download_missing: 'Descargar los que faltan',
 };

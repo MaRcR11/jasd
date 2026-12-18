@@ -282,4 +282,7 @@
   qf_done: 'Xong',
   qf_failed: 'Thất bại',
   queue_no_match: 'Không có bản tải xuống phù hợp',
+  tl_downloaded: 'Đã tải xuống',
+  tl_have_count: 'Đã tải {n}',
+  tl_download_missing: 'Tải phần còn thiếu',
 };

@@ -42,6 +42,7 @@ const ESTIMATED_ROW_HEIGHT = 45;
 const OVERSCAN_ROWS = 12;
 
 const COLUMNS = [
+  { id: 'have', label: '', width: '40px', fixed: true },
   { id: 'artist', label: 'tl_artist', width: '28%' },
   { id: 'title', label: 'tl_title', width: '34%' },
   { id: 'album', label: 'tl_album', width: '20%', optional: true },
@@ -64,6 +65,8 @@ const T = {
   rowHeight: ESTIMATED_ROW_HEIGHT,
   windowStart: -1,
   windowEnd: -1,
+  have: new Set(), // ids of tracks with a file in the output folder
+  haveKey: '',
 };
 
 // Caches: tracks in file order, the sorted order, the filtered rows, value lists.
@@ -192,7 +195,9 @@ function columns() {
 function sortOptions() {
   return [
     { value: 'position', label: t('sort_position') },
-    ...columns().map((c) => ({ value: c.id, label: t(c.label) })),
+    ...columns()
+      .filter((c) => !c.fixed)
+      .map((c) => ({ value: c.id, label: t(c.label) })),
   ];
 }
 
@@ -601,6 +606,41 @@ async function download(list) {
   });
 }
 
+// ─── Downloaded status ───
+
+let haveTimer = null;
+
+// Looks up which tracks already have a file in the output folder, in any format.
+function scheduleHave(force = false) {
+  const key = `${T.version}|${S.settings.outputDir || ''}`;
+  if (!force && key === T.haveKey) return;
+  T.haveKey = key;
+  clearTimeout(haveTimer);
+  haveTimer = setTimeout(checkHave, force ? 400 : 50);
+}
+
+async function checkHave() {
+  const outputDir = S.settings.outputDir || '';
+  const list = tracks();
+  const version = T.version;
+  const found =
+    T.list && outputDir && list.length
+      ? await window.api.existingOutputs({ outputDir, names: list.map(trackFilename) })
+      : [];
+  if (version !== T.version) return;
+  const next = new Set(found.map((i) => list[i]?.id).filter((id) => id != null));
+  const same = next.size === T.have.size && [...next].every((id) => T.have.has(id));
+  T.have = next;
+  if (!same && T.list) {
+    renderBody(true);
+    renderStatus();
+  }
+}
+
+function missingRows() {
+  return T.rows.filter((l) => !T.have.has(l.id));
+}
+
 // ─── Selection ───
 
 function toggleSelect(id) {
@@ -637,7 +677,11 @@ function rowHtml(l, cols) {
   const cls = on ? 'bg-primary/10 hover:bg-primary/10' : 'hover:bg-muted/20';
   let html = `<tr class="border-border cursor-pointer border-b transition-colors ${cls}" data-id="${l.id}" aria-selected="${on}">`;
   for (const c of cols) {
-    if (c.id === 'artist') html += cell(l.artist, 'font-medium');
+    if (c.id === 'have') {
+      html += T.have.has(l.id)
+        ? `<td class="py-3 ps-3 text-emerald-500" title="${escHtml(t('tl_downloaded'))}">${icon('circle-check', 'h-4 w-4')}</td>`
+        : '<td></td>';
+    } else if (c.id === 'artist') html += cell(l.artist, 'font-medium');
     else if (c.id === 'year') html += cell(l.year, 'text-muted-foreground tabular-nums');
     else if (c.id === 'section') html += cell(l.section, 'text-muted-foreground');
     else html += cell(l[c.id]);
@@ -649,6 +693,7 @@ function renderHead(cols) {
   $('tlCols').innerHTML = cols.map((c) => `<col style="width:${c.width}" />`).join('');
   $('tlHead').innerHTML = cols
     .map((c) => {
+      if (c.fixed) return '<th></th>';
       const active = T.sort.by === c.id;
       const arrow = active
         ? icon(T.sort.dir === 'asc' ? 'arrow-up' : 'arrow-down', 'text-primary h-3 w-3')
@@ -717,13 +762,19 @@ function renderStatus() {
     ? t('tl_all_selected').replace('{total}', T.rows.length.toLocaleString())
     : t('tl_selected').replace('{n}', n.toLocaleString());
   $('btnTlDownload').disabled = n === 0;
+  const missing = missingRows().length;
+  $('btnTlMissing').disabled = missing === 0 || !S.settings.outputDir;
+  $('tlMissingCount').textContent = missing ? `(${missing.toLocaleString()})` : '';
   $('btnTlDelete').disabled = n === 0 || !!T.list?.readOnly;
   $('btnTlEdit').disabled = n !== 1 || !!T.list?.readOnly;
   const total = tracks().length;
-  $('tlFooter').textContent =
+  const count =
     T.rows.length === total
       ? t('tl_count').replace('{n}', total.toLocaleString())
       : `${T.rows.length.toLocaleString()} / ${t('tl_count').replace('{n}', total.toLocaleString())}`;
+  $('tlFooter').textContent = T.have.size
+    ? `${count} · ${t('tl_have_count').replace('{n}', T.have.size.toLocaleString())}`
+    : count;
 }
 
 // Only the row colours change, so the rows in view are updated in place.
@@ -771,6 +822,7 @@ export function render() {
   renderHead(columns());
   renderBody(true);
   renderStatus();
+  scheduleHave();
 }
 
 // Filters, search or sort changed: the selection stays, "all matching" follows the new rows.
@@ -871,6 +923,14 @@ export function setupTrackList() {
     clearSelection();
     download(items);
   };
+  $('btnTlMissing').onclick = () => {
+    const items = missingRows();
+    clearSelection();
+    download(items);
+  };
+  document.addEventListener('jasd:downloaded', () => scheduleHave(true));
+  document.addEventListener('jasd:view', (e) => e.detail === 'lists' && scheduleHave(true));
+  window.addEventListener('focus', () => S.currentView === 'lists' && scheduleHave(true));
   $('btnTlDelete').onclick = confirmDelete;
   $('btnTlEdit').onclick = openEdit;
 

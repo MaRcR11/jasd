@@ -283,4 +283,7 @@
   qf_done: 'Ferdige',
   qf_failed: 'Mislyktes',
   queue_no_match: 'Ingen nedlastinger samsvarer',
+  tl_downloaded: 'Allerede lastet ned',
+  tl_have_count: '{n} lastet ned',
+  tl_download_missing: 'Last ned manglende',
 };

@@ -283,4 +283,7 @@
   qf_done: 'Terminés',
   qf_failed: 'Échoués',
   queue_no_match: 'Aucun téléchargement ne correspond',
+  tl_downloaded: 'Déjà téléchargé',
+  tl_have_count: '{n} téléchargés',
+  tl_download_missing: 'Télécharger les manquants',
 };

@@ -282,4 +282,7 @@
   qf_done: 'مكتملة',
   qf_failed: 'فاشلة',
   queue_no_match: 'لا توجد تنزيلات مطابقة',
+  tl_downloaded: 'تم تنزيله مسبقًا',
+  tl_have_count: 'تم تنزيل {n}',
+  tl_download_missing: 'تنزيل المفقود',
 };

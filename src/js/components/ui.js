@@ -246,6 +246,7 @@ export function setView(name) {
     .querySelectorAll('.view')
     .forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
   syncOverlayToView();
+  document.dispatchEvent(new CustomEvent('jasd:view', { detail: name }));
 }
 
 // ─── Overwrite prompts ───

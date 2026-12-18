@@ -282,4 +282,7 @@
   qf_done: 'Done',
   qf_failed: 'Failed',
   queue_no_match: 'No downloads match',
+  tl_downloaded: 'Already downloaded',
+  tl_have_count: '{n} downloaded',
+  tl_download_missing: 'Download missing',
 };

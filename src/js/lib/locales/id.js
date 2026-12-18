@@ -283,4 +283,7 @@
   qf_done: 'Selesai',
   qf_failed: 'Gagal',
   queue_no_match: 'Tidak ada unduhan yang cocok',
+  tl_downloaded: 'Sudah diunduh',
+  tl_have_count: '{n} diunduh',
+  tl_download_missing: 'Unduh yang belum ada',
 };

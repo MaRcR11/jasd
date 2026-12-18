@@ -282,4 +282,7 @@
   qf_done: '완료',
   qf_failed: '실패',
   queue_no_match: '일치하는 다운로드가 없습니다',
+  tl_downloaded: '이미 다운로드됨',
+  tl_have_count: '{n}개 다운로드됨',
+  tl_download_missing: '빠진 항목 다운로드',
 };

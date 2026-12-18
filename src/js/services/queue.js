@@ -201,6 +201,7 @@ export function onComplete(data) {
   processNextInQueue();
   refreshOverlay();
   syncOverlayToView();
+  document.dispatchEvent(new Event('jasd:downloaded'));
 }
 
 // Rate limits pass; these waits (30 s, 1 min, 2 min) give the site time before giving up.

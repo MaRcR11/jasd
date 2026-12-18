@@ -283,4 +283,7 @@
   qf_done: 'Bitti',
   qf_failed: 'Başarısız',
   queue_no_match: 'Eşleşen indirme yok',
+  tl_downloaded: 'Zaten indirildi',
+  tl_have_count: '{n} indirildi',
+  tl_download_missing: 'Eksikleri indir',
 };
