@@ -2,7 +2,7 @@
 
 <p align="center">JASD is just a simple downloader for videos and audio from YouTube and hundreds of other sites.</p>
 
-https://github.com/user-attachments/assets/5c1850ed-82ea-469e-8da7-43b389c09b85
+https://github.com/user-attachments/assets/2ba0d699-f57b-410b-bb67-f38a038792f2
 
 - **Video + Audio** or **audio only** download
 - **Download queue** with a steady progress and ETA; pause and resume any download
