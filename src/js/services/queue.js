@@ -3,6 +3,7 @@ import { escHtml, formatTs, formatBytes } from '../lib/formatters.js';
 import { syncOverlayToView, refreshOverlay } from '../components/ui.js';
 import { t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
+import { downloadFinished, downloadFailed, queueIdle } from './notify.js';
 
 const STATUSES = new Set(['queued', 'downloading', 'paused', 'done', 'error', 'cancelled']);
 const FINISHED = new Set(['done', 'error', 'cancelled', 'paused']);
@@ -76,6 +77,8 @@ export function processNextInQueue() {
   updatePauseAll();
   syncOverlayToView();
   refreshOverlay();
+  // Nothing left to run: one message for everything that finished meanwhile.
+  if (!S.queue.some(running)) queueIdle();
 }
 
 export function enqueueDownload(qItem) {
@@ -131,6 +134,10 @@ export function onComplete(data) {
     skipped: !!skipped,
     completedAt: ts,
   });
+  downloadFinished(
+    S.queue.find((q) => q.id === downloadId),
+    { skipped: !!skipped }
+  );
   persistQueue();
   updateBadge();
   processNextInQueue();
@@ -143,6 +150,7 @@ export function onDlError(data) {
   if (S.cancelledIds.has(downloadId)) return;
   S.activeDownloadIds.delete(downloadId);
   patchQueue(downloadId, { status: 'error', percent: 0 });
+  downloadFailed();
   persistQueue();
   updateBadge();
   processNextInQueue();
