@@ -10,6 +10,7 @@ import {
   patchQueue,
   persistQueue,
   setupPauseAll,
+  restoreQueue,
 } from './services/queue.js';
 import {
   fetchInfo,
@@ -65,6 +66,7 @@ import { setupTrackList, loadTrackList, setupListOptions } from './services/trac
     .catch(() => setTby(false));
   window.api.onWindowState((s) => setTby(s === 'max'));
 
+  restoreQueue();
   renderQueue();
   updateBadge();
 

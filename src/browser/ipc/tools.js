@@ -3,6 +3,8 @@ const { ipcMain, shell, app } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const { execFile } = require('child_process');
+const { parseUpdateOutput } = require('../utils/ytdlp-update');
 const { writeLog } = require('../utils/logger');
 const {
   getYtDlpPath,
@@ -38,6 +40,24 @@ function register(cookiePath, logPath, settingsPath) {
     try {
       fs.writeFileSync(logPath, '');
     } catch {}
+  });
+
+  // Runs yt-dlp's own updater; sites change often and an old yt-dlp is the usual cause of
+  // failing downloads. Pip or package manager installs refuse, and say so.
+  ipcMain.handle('update-ytdlp', async () => {
+    const bin = await getYtDlpPath();
+    if (!bin) return { error: 'yt-dlp not found.' };
+    const before = await getYtDlpVersion(bin);
+    return new Promise((resolve) => {
+      execFile(bin, ['-U'], { timeout: 120000, windowsHide: true }, async (err, stdout, stderr) => {
+        const out = `${stdout || ''}\n${stderr || ''}`;
+        writeLog(`yt-dlp update: ${out.trim().slice(0, 1000)}`);
+        const after = await getYtDlpVersion(bin);
+        const result = parseUpdateOutput(out, before, after);
+        if (err && !result.updated && !result.upToDate) result.error = result.error || err.message;
+        resolve(result);
+      });
+    });
   });
 
   ipcMain.handle('check-tools', async () => {

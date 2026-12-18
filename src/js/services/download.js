@@ -80,7 +80,8 @@ export async function fetchInfo() {
   document.getElementById('btnFetch').disabled = false;
 
   if (info.error) {
-    notify('errors', info.error, 'error');
+    const detail = info.reason ? t(`err_${info.reason}`) : info.message;
+    notify('errors', [t('err_fetch'), detail].filter(Boolean).join(': '), 'error');
     return;
   }
 

@@ -84,7 +84,9 @@ Settings that apply to every download:
 
 ### Queue
 
-Downloads can be paused and resumed one by one, per playlist or all at once. A paused download keeps its partial file and continues where it stopped. Finished, failed, cancelled and paused entries can be removed from the queue. Paused downloads that are still in the queue when the app closes are cancelled and their partial files are deleted.
+Downloads can be paused and resumed one by one, per playlist or all at once. A paused download keeps its partial file and continues where it stopped. Finished, failed, cancelled and paused entries can be removed from the queue. The queue survives a restart: downloads that were running or waiting come back paused and continue from their partial file when resumed.
+
+When a site limits requests (HTTP 429), the download waits and tries again up to three times (after 30 s, 1 min and 2 min). Failed downloads show the reason in the queue, for example a private, age restricted or region locked video, a bot check that needs cookies, a missing ffmpeg or a full disk. yt-dlp itself can be updated from Settings.
 
 ## Track Lists
 

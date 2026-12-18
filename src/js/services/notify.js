@@ -31,7 +31,7 @@ export function downloadFinished(item, { skipped = false } = {}) {
   }
 }
 
-export function downloadFailed() {
+export function downloadFailed(detail = '') {
   run.failed++;
   if (!allows(S.settings.notify, 'errors')) return;
   const now = Date.now();
@@ -39,7 +39,9 @@ export function downloadFailed() {
   burst.until = now + BURST_MS;
   run.errorsShown = true;
   showToast(
-    burst.n === 1 ? t('toast_dl_failed') : t('toast_dl_failed_n').replace('{n}', burst.n),
+    burst.n === 1
+      ? [t('toast_dl_failed'), detail].filter(Boolean).join(': ')
+      : t('toast_dl_failed_n').replace('{n}', burst.n),
     'error',
     null,
     'dl-failed'

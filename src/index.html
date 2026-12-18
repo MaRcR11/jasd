@@ -846,7 +846,20 @@
                     <div class="rows">
                       <div class="setting-row">
                         <span class="setting-label">yt-dlp</span>
-                        <span class="tool-badge" id="settYtdlpVer">-</span>
+                        <div class="flex min-w-0 items-center gap-2">
+                          <span
+                            class="text-muted-foreground truncate text-xs"
+                            id="ytdlpUpdateStatus"
+                          ></span>
+                          <button
+                            class="btn btn-outline btn-sm"
+                            id="btnUpdateYtdlp"
+                            data-i18n="btn_update_ytdlp"
+                          >
+                            Update
+                          </button>
+                          <span class="tool-badge" id="settYtdlpVer">-</span>
+                        </div>
                       </div>
                       <div class="setting-row">
                         <span class="setting-label">ffmpeg</span>
