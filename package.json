@@ -37,20 +37,22 @@
     "directories": {
       "output": "dist"
     },
-    "files": [
-      "src/**/*",
-      "!src/styles/**",
-      "assets/**/*"
-    ],
-    "extraResources": [
-      {
-        "from": "bin/",
-        "to": "bin/",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
+    "fileOptions": {
+      "files": [
+        "src/**/*",
+        "!src/styles/**",
+        "assets/**/*"
+      ],
+      "extraResources": [
+        {
+          "from": "bin/",
+          "to": "bin/",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
+    },
     "mac": {
       "category": "public.app-category.video",
       "target": [

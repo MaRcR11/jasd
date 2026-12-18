@@ -94,7 +94,30 @@ function createWindow() {
 // Windows only shows notifications for an app id that matches its shortcut.
 if (process.platform === 'win32') app.setAppUserModelId('com.jasd.downloader');
 
+// One JASD at a time: a second one would write the same queue and settings files. Starting it
+// again brings the open window to the front instead.
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+app.on('second-instance', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+});
+
+// The window only ever shows the app itself; links open in the browser.
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-navigate', (ev, url) => {
+    if (!url.startsWith('file://')) ev.preventDefault();
+  });
+  contents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+});
+
 app.whenReady().then(() => {
+  if (!gotLock) return;
   const win = createWindow();
 
   win.webContents.on('context-menu', (_e, params) => {
