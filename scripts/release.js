@@ -57,7 +57,9 @@ const run = (cmd) => execSync(cmd, { stdio: 'inherit' });
 run(`npm version ${newVersion} --no-git-tag-version`);
 run('git add package.json package-lock.json');
 run(`git commit -m "chore(release): ${tag}"`);
-run(`git tag ${tag}`);
-run('git push --follow-tags');
+run(`git tag -a ${tag} -m ${tag}`);
+// The tag is pushed by name: --follow-tags alone skips it when the tag is not annotated.
+run('git push');
+run(`git push origin ${tag}`);
 
 console.log(`\nDone — ${tag} has been pushed.`);
