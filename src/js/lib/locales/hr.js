@@ -283,4 +283,7 @@
   qf_done: 'Gotova',
   qf_failed: 'Neuspjela',
   queue_no_match: 'Nema odgovarajućih preuzimanja',
+  tl_downloaded: 'Već preuzeto',
+  tl_have_count: 'Preuzeto: {n}',
+  tl_download_missing: 'Preuzmi nedostajuće',
 };

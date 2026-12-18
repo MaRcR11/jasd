@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('api', {
   deleteCookies: () => ipcRenderer.invoke('delete-cookies'),
 
   checkOutputExists: (p) => ipcRenderer.invoke('check-output-exists', p),
+  existingOutputs: (p) => ipcRenderer.invoke('existing-outputs', p),
 
   trackListLoad: () => ipcRenderer.invoke('tracklist-load'),
   trackListOpen: () => ipcRenderer.invoke('tracklist-open'),

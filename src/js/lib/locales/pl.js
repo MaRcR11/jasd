@@ -283,4 +283,7 @@
   qf_done: 'Gotowe',
   qf_failed: 'Nieudane',
   queue_no_match: 'Brak pasujących pobrań',
+  tl_downloaded: 'Już pobrane',
+  tl_have_count: 'Pobrane: {n}',
+  tl_download_missing: 'Pobierz brakujące',
 };

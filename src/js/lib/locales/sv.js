@@ -283,4 +283,7 @@
   qf_done: 'Klara',
   qf_failed: 'Misslyckade',
   queue_no_match: 'Inga nedladdningar matchar',
+  tl_downloaded: 'Redan nedladdad',
+  tl_have_count: '{n} nedladdade',
+  tl_download_missing: 'Ladda ner saknade',
 };

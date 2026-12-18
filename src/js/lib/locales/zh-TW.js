@@ -282,4 +282,7 @@
   qf_done: '已完成',
   qf_failed: '失敗',
   queue_no_match: '沒有符合的下載',
+  tl_downloaded: '已下載',
+  tl_have_count: '已下載 {n} 首',
+  tl_download_missing: '下載缺少的',
 };

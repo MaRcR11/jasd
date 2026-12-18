@@ -283,4 +283,7 @@
   qf_done: 'Færdige',
   qf_failed: 'Mislykkede',
   queue_no_match: 'Ingen downloads passer',
+  tl_downloaded: 'Allerede downloadet',
+  tl_have_count: '{n} downloadet',
+  tl_download_missing: 'Download manglende',
 };

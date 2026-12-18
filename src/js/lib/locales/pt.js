@@ -282,4 +282,7 @@
   qf_done: 'Concluídas',
   qf_failed: 'Falhadas',
   queue_no_match: 'Nenhuma transferência corresponde',
+  tl_downloaded: 'Já transferido',
+  tl_have_count: '{n} transferidos',
+  tl_download_missing: 'Transferir os em falta',
 };

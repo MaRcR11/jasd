@@ -283,4 +283,7 @@
   qf_done: 'Готово',
   qf_failed: 'С ошибкой',
   queue_no_match: 'Нет подходящих загрузок',
+  tl_downloaded: 'Уже загружено',
+  tl_have_count: 'Загружено: {n}',
+  tl_download_missing: 'Загрузить недостающие',
 };

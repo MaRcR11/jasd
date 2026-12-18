@@ -13,6 +13,7 @@ const {
   isTrustedUrl,
 } = require('../utils/self-update');
 const { writeLog } = require('../utils/logger');
+const { findOutput, existingNames } = require('../utils/output-name');
 const {
   getYtDlpPath,
   getYtDlpVersion,
@@ -138,16 +139,21 @@ function register(cookiePath, logPath, settingsPath) {
         files = fs.readdirSync(outputDir);
         _dirCache.set(outputDir, { files, ts: now });
       }
-      const needle = title.toLowerCase().slice(0, 40);
-      const extLower = ext.toLowerCase();
-      const found = files.find(
-        (f) =>
-          f.toLowerCase().startsWith(needle.slice(0, 20)) &&
-          f.toLowerCase().endsWith('.' + extLower)
-      );
+      const found = findOutput(files, title, ext);
       return found ? path.join(outputDir, found) : null;
     } catch {
       return null;
+    }
+  });
+
+  // Which of these file names already have a media file in the folder (read fresh, since
+  // the Lists page asks right after downloads finish).
+  ipcMain.handle('existing-outputs', (_e, { outputDir, names } = {}) => {
+    try {
+      if (!outputDir || !Array.isArray(names) || !fs.existsSync(outputDir)) return [];
+      return existingNames(fs.readdirSync(outputDir), names);
+    } catch {
+      return [];
     }
   });
 

@@ -283,4 +283,7 @@
   qf_done: 'Готові',
   qf_failed: 'З помилкою',
   queue_no_match: 'Немає відповідних завантажень',
+  tl_downloaded: 'Уже завантажено',
+  tl_have_count: 'Завантажено: {n}',
+  tl_download_missing: 'Завантажити відсутні',
 };

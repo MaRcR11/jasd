@@ -283,4 +283,7 @@
   qf_done: '完了',
   qf_failed: '失敗',
   queue_no_match: '一致するダウンロードはありません',
+  tl_downloaded: 'ダウンロード済み',
+  tl_have_count: '{n} 件ダウンロード済み',
+  tl_download_missing: '未取得をダウンロード',
 };

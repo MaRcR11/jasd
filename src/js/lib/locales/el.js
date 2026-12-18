@@ -283,4 +283,7 @@
   qf_done: 'Ολοκληρωμένες',
   qf_failed: 'Αποτυχημένες',
   queue_no_match: 'Καμία λήψη δεν ταιριάζει',
+  tl_downloaded: 'Έχει ήδη ληφθεί',
+  tl_have_count: '{n} ληφθέντα',
+  tl_download_missing: 'Λήψη όσων λείπουν',
 };
