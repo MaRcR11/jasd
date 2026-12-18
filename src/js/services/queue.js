@@ -4,7 +4,8 @@ import { syncOverlayToView, refreshOverlay } from '../components/ui.js';
 import { t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 
-const STATUSES = new Set(['queued', 'downloading', 'done', 'error', 'cancelled']);
+const STATUSES = new Set(['queued', 'downloading', 'paused', 'done', 'error', 'cancelled']);
+const FINISHED = new Set(['done', 'error', 'cancelled', 'paused']);
 
 function statusOf(item) {
   return STATUSES.has(item.status) ? item.status : 'queued';
@@ -40,6 +41,7 @@ export function updateBadge() {
   const badge = document.getElementById('queueBadge');
   badge.style.display = n > 0 ? '' : 'none';
   badge.textContent = n > 99 ? '99+' : n;
+  updatePauseAll();
 }
 
 export function updateEmptyState() {
@@ -70,6 +72,7 @@ export function processNextInQueue() {
   }
 
   updateBadge();
+  updatePauseAll();
   syncOverlayToView();
   refreshOverlay();
 }
@@ -99,7 +102,7 @@ export function onProgress(data) {
 }
 
 export function onComplete(data) {
-  const { downloadId, outputDir, outputFile, outputFileHash, outputFileSize } = data;
+  const { downloadId, outputDir, outputFile, outputFileHash, outputFileSize, skipped } = data;
   S.activeDownloadIds.delete(downloadId);
   const ts = new Date().toISOString();
   patchQueue(downloadId, {
@@ -109,6 +112,7 @@ export function onComplete(data) {
     outputFile,
     outputFileHash,
     outputFileSize: outputFileSize ?? null,
+    skipped: !!skipped,
     completedAt: ts,
   });
   persistQueue();
@@ -142,12 +146,121 @@ export function onCancelled(data) {
   syncOverlayToView();
 }
 
+export function onPaused({ downloadId }) {
+  S.activeDownloadIds.delete(downloadId);
+  const item = S.queue.find((q) => q.id === downloadId);
+  if (item) {
+    const resume = item.resumeWhenPaused;
+    delete item.resumeWhenPaused;
+    if (resume) {
+      requeue(item);
+    } else {
+      patchQueue(downloadId, { status: 'paused', speed: '', eta: '' });
+    }
+  }
+  persistQueue();
+  updateBadge();
+  processNextInQueue();
+  refreshOverlay();
+  syncOverlayToView();
+  updatePauseAll();
+}
+
+// A searched track keeps the video it found, so a resume continues the same file.
+export function onResolved({ downloadId, url }) {
+  const item = S.queue.find((q) => q.id === downloadId);
+  if (item?.opts && url) item.opts = { ...item.opts, url, search: null };
+}
+
+function requeue(item) {
+  item.status = 'queued';
+  item.speed = '';
+  item.eta = '';
+  if (item.opts) item.opts = { ...item.opts, resume: true };
+  updateQueueEl(document.getElementById(`qi-${item.id}`), item);
+  if (item.parentId) updateGroupFromChildren(item.parentId);
+}
+
+// Running downloads stop and keep their partial files; waiting ones are held back.
+export function pauseItem(id) {
+  const item = S.queue.find((q) => q.id === id);
+  if (!item?.opts) return;
+  if (item.status === 'downloading') {
+    // The slot frees once the main process reports the stop.
+    delete item.resumeWhenPaused;
+    window.api.pauseDownload(id);
+    patchQueue(id, { status: 'paused', speed: '', eta: '' });
+  } else if (item.status === 'queued') {
+    patchQueue(id, { status: 'paused' });
+  }
+}
+
+export function resumeItem(id) {
+  const item = S.queue.find((q) => q.id === id);
+  if (!item?.opts || item.status !== 'paused') return;
+  if (S.activeDownloadIds.has(id)) {
+    // Still stopping: start again as soon as it has.
+    item.resumeWhenPaused = true;
+    return;
+  }
+  requeue(item);
+}
+
+function pauseGroup(groupId) {
+  S.queue.filter((q) => q.parentId === groupId).forEach((c) => pauseItem(c.id));
+  afterBulk();
+}
+
+function resumeGroup(groupId) {
+  S.queue.filter((q) => q.parentId === groupId).forEach((c) => resumeItem(c.id));
+  afterBulk();
+}
+
+function afterBulk() {
+  persistQueue();
+  updateBadge();
+  processNextInQueue();
+}
+
+const running = (q) =>
+  q.opts && !q.isPlaylistGroup && (q.status === 'downloading' || q.status === 'queued');
+const paused = (q) => q.opts && !q.isPlaylistGroup && q.status === 'paused';
+
+export function updatePauseAll() {
+  const btn = document.getElementById('btnPauseAll');
+  if (!btn) return;
+  const anyRunning = S.queue.some(running);
+  const anyPaused = S.queue.some(paused);
+  btn.style.display = anyRunning || anyPaused ? '' : 'none';
+  btn.dataset.action = anyRunning ? 'pause' : 'resume';
+  document.getElementById('pauseAllIcon').innerHTML = icon(
+    anyRunning ? 'pause' : 'play',
+    'h-3.5 w-3.5'
+  );
+  document.getElementById('pauseAllText').textContent = t(
+    anyRunning ? 'btn_pause_all' : 'btn_resume_all'
+  );
+}
+
+export function setupPauseAll() {
+  document.getElementById('btnPauseAll').addEventListener('click', (e) => {
+    const pause = e.currentTarget.dataset.action === 'pause';
+    // Waiting items first, so a freed slot does not start one of them.
+    const items = S.queue.filter(pause ? running : paused);
+    if (pause)
+      items.sort((a, b) => (a.status === 'queued' ? -1 : 0) - (b.status === 'queued' ? -1 : 0));
+    items.forEach((q) => (pause ? pauseItem(q.id) : resumeItem(q.id)));
+    afterBulk();
+  });
+  updatePauseAll();
+}
+
 export function cancelSpecific(id) {
   const item = S.queue.find((q) => q.id === id);
   if (item?.isPlaylistGroup) {
     const children = S.queue.filter((q) => q.parentId === id);
     children.forEach((c) => {
-      if (S.activeDownloadIds.has(c.id)) {
+      if (S.activeDownloadIds.has(c.id) || c.status === 'paused') {
         window.api.cancelDownload(c.id);
       } else if (c.status === 'queued') {
         c.status = 'cancelled';
@@ -170,7 +283,7 @@ export function removeFromQueue(id) {
     removePlaylistGroup(id);
     return;
   }
-  if (S.activeDownloadIds.has(id)) window.api.cancelDownload(id);
+  if (S.activeDownloadIds.has(id) || item?.status === 'paused') window.api.cancelDownload(id);
   const parentId = item?.parentId;
   S.queue = S.queue.filter((q) => q.id !== id);
   S.activeDownloadIds.delete(id);
@@ -190,7 +303,7 @@ export function removeFromQueue(id) {
 function removePlaylistGroup(id) {
   const children = S.queue.filter((q) => q.parentId === id);
   children.forEach((c) => {
-    if (S.activeDownloadIds.has(c.id)) window.api.cancelDownload(c.id);
+    if (S.activeDownloadIds.has(c.id) || c.status === 'paused') window.api.cancelDownload(c.id);
     S.activeDownloadIds.delete(c.id);
   });
   const allIds = new Set([id, ...children.map((c) => c.id)]);
@@ -219,7 +332,8 @@ export async function persistQueue() {
   _persistQueued = S.queue.map((q) => {
     const copy = { ...q };
     delete copy.opts;
-    if (copy.status === 'downloading' || copy.status === 'queued') {
+    delete copy.resumeWhenPaused;
+    if (['downloading', 'queued', 'paused'].includes(copy.status)) {
       copy.status = 'cancelled';
       copy.percent = 0;
     }
@@ -272,10 +386,13 @@ export function buildQueueEl(item, isChild = false) {
   el.innerHTML = `
     ${rowBody({ thumb: item.thumb, text: item.title }, '<span class="qi-badge">…</span>')}
     <div class="qi-btns flex shrink-0 items-center gap-1">
-      <button class="qi-cancel ${ICON_BTN} hover:text-destructive" style="display:none" title="${t('title_cancel_download')}">${icon('x')}</button>
+      <button class="qi-pause ${ICON_BTN}" style="display:none">${icon('pause')}</button>
+      <button class="qi-resume ${ICON_BTN}" style="display:none">${icon('play')}</button>
       <button class="qi-retry ${ICON_BTN}" style="display:none" title="${t('title_retry_download')}">${icon('rotate-ccw')}</button>
       <button class="qi-play ${ICON_BTN}" style="display:none" title="${t('title_play_file')}">${icon('play')}</button>
       <button class="qi-action btn btn-ghost btn-sm" style="display:none">${t('btn_open_folder')}</button>
+      <button class="qi-cancel ${ICON_BTN} hover:text-destructive" style="display:none" title="${t('title_cancel_download')}">${icon('x')}</button>
+      <button class="qi-remove ${ICON_BTN} hover:text-destructive" style="display:none">${icon('trash-2')}</button>
     </div>
   `;
   return el;
@@ -294,8 +411,9 @@ export function updateQueueEl(el, item) {
   const status = statusOf(item);
   p.style.width = `${item.percent || 0}%`;
   p.dataset.status = status;
-  // The bar only shows while a download runs; the badge and status line tell the rest.
-  p.parentElement.style.display = item.status === 'downloading' ? '' : 'none';
+  // The bar only shows while a download runs or waits paused; the badge tells the rest.
+  const showBar = item.status === 'downloading' || (item.status === 'paused' && item.percent > 0);
+  p.parentElement.style.display = showBar ? '' : 'none';
   badge.textContent = statusLabel(item.status);
   badge.className = `qi-badge ${status}`;
   stat.classList.remove('text-destructive');
@@ -309,6 +427,11 @@ export function updateQueueEl(el, item) {
     if (item.fileType) parts.push(item.fileType.toUpperCase());
     if (item.outputFileSize != null) parts.push(formatBytes(item.outputFileSize));
     stat.textContent = parts.join(' · ');
+  } else if (item.status === 'done' && item.skipped) {
+    stat.textContent = t('queue_already_downloaded');
+  } else if (item.status === 'paused') {
+    const pct = item.percent > 0 ? `${Math.round(item.percent)}% · ` : '';
+    stat.textContent = pct + t('queue_paused');
   } else if (item.status === 'queued') {
     stat.textContent = t('queue_waiting');
   } else if (item.status === 'error') {
@@ -361,13 +484,27 @@ export function updateQueueEl(el, item) {
     act.style.display = '';
     act.textContent = t('btn_open_folder');
     act.onclick = () => window.api.openFolder(item.outputDir);
-  } else if (item.status === 'done' || item.status === 'cancelled' || item.status === 'error') {
-    act.style.display = '';
-    act.textContent = t('btn_remove');
-    act.onclick = () => removeFromQueue(item.id);
   } else {
     act.style.display = 'none';
+    act.onclick = null;
   }
+
+  const canPause = !!item.opts && (item.status === 'downloading' || item.status === 'queued');
+  const canResume = !!item.opts && item.status === 'paused';
+  setButton(el.querySelector('.qi-pause'), canPause, t('title_pause'), () => {
+    pauseItem(item.id);
+    afterBulk();
+  });
+  setButton(el.querySelector('.qi-resume'), canResume, t('title_resume'), () => {
+    resumeItem(item.id);
+    afterBulk();
+  });
+  setButton(
+    el.querySelector('.qi-remove'),
+    FINISHED.has(item.status),
+    t('title_remove_from_queue'),
+    () => removeFromQueue(item.id)
+  );
 
   if (retryBtn) {
     retryBtn.title = t('title_retry_download');
@@ -396,6 +533,13 @@ export function updateQueueEl(el, item) {
   }
 }
 
+function setButton(btn, show, title, onClick) {
+  if (!btn) return;
+  btn.style.display = show ? '' : 'none';
+  btn.title = title;
+  btn.onclick = show ? onClick : null;
+}
+
 export function patchQueue(id, patch) {
   const item = S.queue.find((q) => q.id === id);
   if (item) Object.assign(item, patch);
@@ -422,6 +566,7 @@ function updateGroupFromChildren(groupId) {
   const doneCount = children.filter((c) => c.status === 'done').length;
   const downloading = children.some((c) => c.status === 'downloading');
   const queued = children.some((c) => c.status === 'queued');
+  const pausedKids = children.some((c) => c.status === 'paused');
   group.doneCount = doneCount;
   group.totalCount = total;
   group.percent = children.reduce((s, c) => s + (c.percent || 0), 0) / total;
@@ -435,11 +580,13 @@ function updateGroupFromChildren(groupId) {
     group.outputFileSize = sizes.length ? sizes.reduce((a, b) => a + b, 0) : null;
   } else if (downloading) group.status = 'downloading';
   else if (queued) group.status = 'queued';
+  else if (pausedKids) group.status = 'paused';
   else if (children.some((c) => c.status === 'error')) group.status = 'error';
   else group.status = 'cancelled';
   const el = document.getElementById(`qi-${groupId}`);
   updateGroupEl(el, group);
   updateBadge();
+  updatePauseAll();
 }
 
 function buildGroupEl(group, children) {
@@ -456,9 +603,12 @@ function buildGroupEl(group, children) {
       `0/${children.length}`
     )}
     <div class="qi-btns flex shrink-0 items-center gap-1">
-      <button class="qi-cancel ${ICON_BTN} hover:text-destructive" title="${t('title_cancel_all')}">${icon('x')}</button>
+      <button class="qi-pause ${ICON_BTN}" style="display:none">${icon('pause')}</button>
+      <button class="qi-resume ${ICON_BTN}" style="display:none">${icon('play')}</button>
       <button class="qi-retry ${ICON_BTN}" style="display:none" title="${t('title_retry_all')}">${icon('rotate-ccw')}</button>
       <button class="qi-action btn btn-ghost btn-sm" style="display:none"></button>
+      <button class="qi-cancel ${ICON_BTN} hover:text-destructive" title="${t('title_cancel_all')}">${icon('x')}</button>
+      <button class="qi-remove ${ICON_BTN} hover:text-destructive" style="display:none">${icon('trash-2')}</button>
       <button class="qi-expand ${ICON_BTN}" title="${t('title_show_items')}" ${
         children.length === 0 ? 'style="display:none"' : ''
       }>${icon('chevron-down', 'h-4 w-4 transition-transform duration-200')}</button>
@@ -494,7 +644,9 @@ function updateGroupEl(el, group) {
   const status = statusOf(group);
   p.style.width = `${group.percent || 0}%`;
   p.dataset.status = status;
-  p.parentElement.style.display = group.status === 'downloading' ? '' : 'none';
+  const showBar =
+    group.status === 'downloading' || (group.status === 'paused' && group.percent > 0);
+  p.parentElement.style.display = showBar ? '' : 'none';
   badge.textContent = statusLabel(group.status);
   badge.className = `qi-badge ${status}`;
   const done = group.doneCount ?? 0;
@@ -538,15 +690,29 @@ function updateGroupEl(el, group) {
     }
   }
   if (act) {
-    if (['done', 'cancelled', 'error'].includes(group.status)) {
+    if (group.status === 'done' && group.outputDir) {
       act.style.display = '';
-      act.textContent = t('btn_remove');
-      act.onclick = () => removePlaylistGroup(group.id);
+      act.textContent = t('btn_open_folder');
+      act.onclick = () => window.api.openFolder(group.outputDir);
     } else {
       act.style.display = 'none';
       act.onclick = null;
     }
   }
+  const kids = S.queue.filter((q) => q.parentId === group.id);
+  const header = (cls) => el.querySelector(`:scope > .qi-group-header ${cls}`);
+  setButton(header('.qi-pause'), kids.some(running), t('title_pause_all'), () =>
+    pauseGroup(group.id)
+  );
+  setButton(
+    header('.qi-resume'),
+    !kids.some(running) && kids.some(paused),
+    t('title_resume_all'),
+    () => resumeGroup(group.id)
+  );
+  setButton(header('.qi-remove'), FINISHED.has(group.status), t('title_remove_from_queue'), () =>
+    removePlaylistGroup(group.id)
+  );
 }
 
 function retryGroup(groupId) {

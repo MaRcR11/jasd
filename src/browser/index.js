@@ -6,6 +6,7 @@ const userDataPath = app.getPath('userData');
 const settingsPath = path.join(userDataPath, 'settings.json');
 const queuePath = path.join(userDataPath, 'queue.json');
 const cookiePath = path.join(userDataPath, 'cookies.txt');
+const archivePath = path.join(userDataPath, 'archive.txt');
 const logPath = path.join(userDataPath, 'app.log');
 
 const logger = require('./utils/logger');
@@ -108,7 +109,7 @@ app.whenReady().then(() => {
   dataIpc.register(settingsPath, queuePath);
   toolsIpc.register(cookiePath, logPath, settingsPath);
   trackListIpc.register(settingsPath);
-  downloadIpc.register(win, cookiePath);
+  downloadIpc.register(win, cookiePath, archivePath);
 
   ipcMain.handle('get-app-version', () => app.getVersion());
   ipcMain.handle('is-maximized', () => mainWindow?.isMaximized() ?? false);
@@ -132,6 +133,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on('will-quit', () => downloadIpc.shutdown());
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

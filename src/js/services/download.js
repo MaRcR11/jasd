@@ -1,7 +1,15 @@
-﻿import { S } from '../state.js';
+import { S } from '../state.js';
 import { t } from '../lib/i18n.js';
 import { formatDuration, formatCount, formatDate, escHtml } from '../lib/formatters.js';
 import { showToast, showOverwriteModal, showPlaylistOverwriteModal } from '../components/ui.js';
+import { createDownloadOptions } from '../components/download-options.js';
+import {
+  normalizeUrl,
+  netOptions,
+  toRequest,
+  fileExt,
+  parseItems,
+} from '../lib/download-options.js';
 import {
   enqueueDownload,
   enqueuePlaylistGroup,
@@ -10,11 +18,53 @@ import {
   onComplete,
   onDlError,
   onCancelled,
+  onPaused,
+  onResolved,
 } from './queue.js';
 
+let panel = null;
+let saveTimer = null;
+
+// Remembers the options of a page ("download" or "lists") for the next start.
+export function storeOptions(key, o) {
+  S.settings.downloadOptions = { ...(S.settings.downloadOptions || {}), [key]: o };
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(
+    () => window.api.saveSettings({ downloadOptions: S.settings.downloadOptions }),
+    300
+  );
+}
+
+export function setupDownloadOptions() {
+  panel = createDownloadOptions(document.getElementById('dlOptions'), {
+    context: 'single',
+    value: S.settings.downloadOptions?.download,
+    onChange: (o) => storeOptions('download', o),
+  });
+}
+
+function setUrlError(key) {
+  const input = document.getElementById('urlInput');
+  const msg = document.getElementById('urlError');
+  if (key) {
+    input.setAttribute('aria-invalid', 'true');
+    msg.textContent = t(key);
+    msg.hidden = false;
+  } else {
+    input.removeAttribute('aria-invalid');
+    msg.hidden = true;
+  }
+}
+
 export async function fetchInfo() {
-  const url = document.getElementById('urlInput').value.trim();
-  if (!url) return;
+  const input = document.getElementById('urlInput');
+  const checked = normalizeUrl(input.value);
+  if (checked.error) {
+    if (checked.error !== 'url_empty') setUrlError(checked.error);
+    return;
+  }
+  setUrlError(null);
+  input.value = checked.url;
 
   document.getElementById('infoCard').style.display = 'none';
   document.getElementById('playlistPanel').style.display = 'none';
@@ -23,11 +73,7 @@ export async function fetchInfo() {
   document.getElementById('btnFetch').disabled = true;
   document.getElementById('btnDownload').disabled = true;
 
-  const info = await window.api.fetchInfo(
-    url,
-    !!S.settings.noCheckCertificate,
-    S.settings.proxy || ''
-  );
+  const info = await window.api.fetchInfo(checked.url, netOptions(S.settings));
 
   document.getElementById('loadingState').style.display = 'none';
   document.getElementById('btnFetch').disabled = false;
@@ -38,22 +84,19 @@ export async function fetchInfo() {
   }
 
   S.videoInfo = info;
+  panel.resetExtras();
 
   if (info.isPlaylist) {
     populatePlaylist(info);
+    panel.setContext('playlist');
+    panel.setFormats([]);
+    panel.setItemsMax(info.entryCount);
     document.getElementById('playlistPanel').style.display = '';
-    document.getElementById('infoCard').style.display = 'none';
-    document.getElementById('playlistItemsRow').style.display = '';
-    document.getElementById('customFilenameRow').style.display = 'none';
-    document.getElementById('customFilename').value = '';
   } else {
     populateInfo(info);
-    populateFormats(info.formats || []);
+    panel.setContext('single');
+    panel.setFormats(info.formats || []);
     document.getElementById('infoCard').style.display = '';
-    document.getElementById('playlistPanel').style.display = 'none';
-    document.getElementById('playlistItemsRow').style.display = 'none';
-    document.getElementById('playlistItems').value = '';
-    document.getElementById('customFilenameRow').style.display = '';
   }
 
   document.getElementById('optionsPanel').style.display = '';
@@ -102,84 +145,31 @@ function populatePlaylist(info) {
   });
 }
 
-function populateFormats(formats) {
-  const sel = document.getElementById('fmtSelect');
-  sel.innerHTML = `<option value="bestvideo+bestaudio/best">${t('quality_best')}</option>`;
-
-  const videoFmts = formats.filter(
-    (f) => f.vcodec && f.vcodec !== 'none' && f.resolution && f.resolution !== 'audio only'
-  );
-  const seen = new Map();
-  videoFmts.forEach((f) => {
-    if (!seen.has(f.resolution)) seen.set(f.resolution, f);
-  });
-
-  if (seen.size) {
-    [...seen.entries()]
-      .sort((a, b) => (parseInt(b[0]) || 0) - (parseInt(a[0]) || 0))
-      .forEach(([res, f]) => {
-        const opt = document.createElement('option');
-        opt.value = f.format_id;
-        const fps = f.fps ? ` ${f.fps}fps` : '';
-        const size = f.filesize ? ` · ${(f.filesize / 1e6).toFixed(0)}MB` : '';
-        opt.textContent = `${res}${fps}${size}`;
-        sel.appendChild(opt);
-      });
-  }
-}
-
 export async function startDownload() {
   if (!S.videoInfo) return;
 
-  const audioOnly = S.audioOnly;
-  const outputDir = S.settings.outputDir || '';
-  const audioFormat = document.getElementById('audioFmtSelect').value;
-  const container = document.getElementById('containerSelect').value;
-  const ext = audioOnly ? audioFormat : container;
+  const o = panel.get();
+  const extras = panel.extras();
+  if (extras.error) {
+    showToast(t(extras.error), 'error');
+    return;
+  }
+  const base = toRequest(o, S.settings);
+  const outputDir = base.outputDir;
+  const ext = fileExt(o);
 
   if (S.videoInfo.isPlaylist) {
     let entries = S.videoInfo.entries || [];
-    if (!entries.length) return;
-
-    const groupId = `dl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const sharedOpts = {
-      outputDir,
-      formatId: audioOnly ? null : document.getElementById('fmtSelect').value,
-      audioOnly,
-      audioFormat,
-      audioQuality: document.getElementById('audioQualSelect').value,
-      videoAudioQuality: document.getElementById('videoAudioQualSelect')?.value || '0',
-      preferOpus: !!S.settings.preferOpus,
-      embedThumbnail: document.getElementById('chkThumb').checked,
-      addMetadata: document.getElementById('chkMeta').checked,
-      writeSubs: document.getElementById('chkSubs').checked,
-      rateLimit: document.getElementById('rateLimit').value.trim() || null,
-      container,
-      forceOverwrite: !!S.settings.alwaysOverwrite,
-      noCheckCertificate: !!S.settings.noCheckCertificate,
-      proxy: S.settings.proxy || '',
-      customFilename: null,
-    };
-
-    const playlistItemsVal = document.getElementById('playlistItems').value.trim();
-    if (playlistItemsVal) {
-      const allowed = new Set();
-      for (const part of playlistItemsVal.split(',')) {
-        const range = part.trim().split('-');
-        if (range.length === 2) {
-          const a = parseInt(range[0], 10);
-          const b = parseInt(range[1], 10);
-          if (!isNaN(a) && !isNaN(b)) for (let n = a; n <= b; n++) allowed.add(n);
-        } else {
-          const n = parseInt(range[0], 10);
-          if (!isNaN(n)) allowed.add(n);
-        }
-      }
-      entries = entries.filter((e) => allowed.has(e.index));
+    if (extras.playlistItems) {
+      const allowed = parseItems(extras.playlistItems);
+      if (allowed.size) entries = entries.filter((e) => allowed.has(e.index));
     }
     if (!entries.length) return;
 
-    if (!S.settings.alwaysOverwrite && outputDir) {
+    const groupId = `dl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const sharedOpts = { ...base, customFilename: null };
+
+    if (!base.forceOverwrite && outputDir) {
       const existChecks = await Promise.all(
         entries.map((entry) =>
           window.api
@@ -225,12 +215,7 @@ export async function startDownload() {
         speed: '',
         eta: '',
         outputDir,
-        opts: {
-          ...sharedOpts,
-          url: entry.url,
-          downloadId: childId,
-          playlistItems: null,
-        },
+        opts: { ...sharedOpts, url: entry.url, downloadId: childId, playlistItems: null },
       };
     });
 
@@ -238,10 +223,8 @@ export async function startDownload() {
     return;
   }
 
-  const title =
-    document.getElementById('customFilename')?.value.trim() || S.videoInfo.title || 'download';
-
-  let forceOverwrite = !!S.settings.alwaysOverwrite;
+  const title = extras.customFilename || S.videoInfo.title || 'download';
+  let forceOverwrite = base.forceOverwrite;
 
   if (!forceOverwrite && outputDir) {
     const existingPath = await window.api.checkOutputExists({ outputDir, title, ext });
@@ -254,41 +237,17 @@ export async function startDownload() {
   }
 
   const downloadId = `dl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-
-  const fmtSelectValue = audioOnly ? null : document.getElementById('fmtSelect').value;
-  const selectedFmt =
-    fmtSelectValue && fmtSelectValue !== 'bestvideo+bestaudio/best'
-      ? (S.videoInfo?.formats || []).find((f) => f.format_id === fmtSelectValue)
-      : null;
-  const formatHeight = selectedFmt?.resolution
-    ? parseInt((selectedFmt.resolution.match(/\d+x(\d+)/) || [])[1]) ||
-      parseInt((selectedFmt.resolution.match(/^(\d+)p/) || [])[1]) ||
-      null
-    : null;
-
   const opts = {
+    ...base,
     url: S.videoInfo.webpage_url || document.getElementById('urlInput').value.trim(),
-    outputDir,
-    formatId: fmtSelectValue,
-    formatHeight,
-    audioOnly,
-    audioFormat,
-    audioQuality: document.getElementById('audioQualSelect').value,
-    videoAudioQuality: document.getElementById('videoAudioQualSelect')?.value || '0',
-    preferOpus: !!S.settings.preferOpus,
-    embedThumbnail: document.getElementById('chkThumb').checked,
-    addMetadata: document.getElementById('chkMeta').checked,
-    playlistItems: document.getElementById('playlistItems').value.trim() || null,
-    rateLimit: document.getElementById('rateLimit').value.trim() || null,
-    customFilename: document.getElementById('customFilename').value.trim() || null,
-    container,
+    customFilename: extras.customFilename,
+    clipStart: extras.clipStart ?? null,
+    clipEnd: extras.clipEnd ?? null,
     downloadId,
     forceOverwrite,
-    noCheckCertificate: !!S.settings.noCheckCertificate,
-    proxy: S.settings.proxy || '',
   };
 
-  const qItem = {
+  enqueueDownload({
     id: downloadId,
     title: S.videoInfo.title || 'Downloading…',
     thumb: S.videoInfo.thumbnail || '',
@@ -299,25 +258,11 @@ export async function startDownload() {
     eta: '',
     outputDir,
     opts,
-  };
-
-  enqueueDownload(qItem);
+  });
 }
 
 export function handleCancelActive() {
   cancelActive();
-}
-
-export function setMode(mode) {
-  S.audioOnly = mode === 'audio';
-  document.getElementById('modeVideo').classList.toggle('active', !S.audioOnly);
-  document.getElementById('modeAudio').classList.toggle('active', S.audioOnly);
-  document.getElementById('videoSection').style.display = S.audioOnly ? 'none' : '';
-  document.getElementById('audioSection').style.display = S.audioOnly ? '' : 'none';
-  const vaqRow = document.getElementById('videoAudioQualRow');
-  if (vaqRow) vaqRow.style.display = S.audioOnly ? 'none' : '';
-  const subsRow = document.getElementById('chkSubsRow');
-  if (subsRow) subsRow.style.display = S.audioOnly ? 'none' : '';
 }
 
 export function wireDownloadEvents() {
@@ -326,7 +271,8 @@ export function wireDownloadEvents() {
     if (S.cancelledIds.has(data.downloadId)) return;
     const outDir = S.queue.find((q) => q.id === data.downloadId)?.outputDir;
     onComplete(data);
-    showToast('Download complete!', 'success', outDir);
+    if (data.skipped) showToast(t('queue_already_downloaded'), 'info');
+    else showToast('Download complete!', 'success', outDir);
   });
   window.api.onError((data) => {
     if (S.cancelledIds.has(data.downloadId)) return;
@@ -334,54 +280,8 @@ export function wireDownloadEvents() {
     showToast('Download failed. Check Settings → Logs for details.', 'error');
   });
   window.api.onCancelled(onCancelled);
+  window.api.onPaused(onPaused);
+  window.api.onResolved(onResolved);
 
-  document.getElementById('playlistItems').addEventListener('input', (e) => {
-    const max = S.videoInfo?.entryCount;
-    if (!max || max < 1) return;
-    sanitizePlaylistItems(e.target, max);
-  });
-}
-
-function sanitizePlaylistItems(input, max) {
-  const orig = input.value;
-  const cursor = input.selectionStart;
-  const endsWithComma = orig.endsWith(',');
-
-  const parts = orig.replace(/[^\d\-,]/g, '').split(',');
-
-  const sanitized = parts.map((part) => {
-    if (!part) return '';
-    const dashIdx = part.indexOf('-');
-
-    if (dashIdx === -1) {
-      const n = parseInt(part, 10);
-      if (isNaN(n) || n < 1) return '';
-      return String(Math.min(n, max));
-    }
-
-    if (dashIdx === 0) return '';
-
-    const aStr = part.slice(0, dashIdx);
-    const bStr = part.slice(dashIdx + 1);
-    const a = parseInt(aStr, 10);
-    if (isNaN(a)) return '';
-    const aVal = Math.min(Math.max(a, 1), max);
-
-    if (!bStr) return `${aVal}-`;
-
-    const b = parseInt(bStr, 10);
-    if (isNaN(b)) return `${aVal}-`;
-    const bVal = Math.min(Math.max(b, aVal), max);
-    return `${aVal}-${bVal}`;
-  });
-
-  let result = sanitized.filter((p) => p !== '').join(',');
-  if (endsWithComma) result += ',';
-
-  if (result !== orig) {
-    const diff = result.length - orig.length;
-    input.value = result;
-    const pos = Math.max(0, Math.min(cursor + diff, result.length));
-    input.setSelectionRange(pos, pos);
-  }
+  document.getElementById('urlInput').addEventListener('input', () => setUrlError(null));
 }
