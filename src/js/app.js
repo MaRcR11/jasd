@@ -11,6 +11,7 @@ import {
   persistQueue,
   setupPauseAll,
   restoreQueue,
+  setupQueueFilter,
 } from './services/queue.js';
 import {
   fetchInfo,
@@ -114,6 +115,7 @@ function setupListeners() {
 
   document.getElementById('btnCancelDl').onclick = handleCancelActive;
   setupPauseAll();
+  setupQueueFilter();
 
   document.getElementById('btnClearDone').addEventListener('pointerdown', () => {
     const removable = new Set(['done', 'cancelled', 'error']);

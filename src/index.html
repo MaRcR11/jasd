@@ -509,8 +509,61 @@
           </header>
           <div class="relative flex-1 overflow-y-auto overscroll-y-contain">
             <div class="animate-fade-in p-4 sm:p-6">
+              <div class="mb-4 flex flex-wrap items-center gap-2" id="queueTools" hidden>
+                <div class="relative min-w-[200px] flex-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-search text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2"
+                    aria-hidden="true"
+                  >
+                    <path d="m21 21-4.34-4.34" />
+                    <circle cx="11" cy="11" r="8" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="queueSearch"
+                    class="input ps-8"
+                    data-i18n-placeholder="queue_search"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <div class="tabs-list" id="queueFilter">
+                  <button class="tabs-trigger gap-1.5 active" data-qf="all">
+                    <span data-i18n="qf_all">All</span
+                    ><span class="qf-n text-muted-foreground text-xs tabular-nums"></span>
+                  </button>
+                  <button class="tabs-trigger gap-1.5" data-qf="active">
+                    <span data-i18n="qf_active">Active</span
+                    ><span class="qf-n text-muted-foreground text-xs tabular-nums"></span>
+                  </button>
+                  <button class="tabs-trigger gap-1.5" data-qf="paused">
+                    <span data-i18n="qf_paused">Paused</span
+                    ><span class="qf-n text-muted-foreground text-xs tabular-nums"></span>
+                  </button>
+                  <button class="tabs-trigger gap-1.5" data-qf="done">
+                    <span data-i18n="qf_done">Done</span
+                    ><span class="qf-n text-muted-foreground text-xs tabular-nums"></span>
+                  </button>
+                  <button class="tabs-trigger gap-1.5" data-qf="failed">
+                    <span data-i18n="qf_failed">Failed</span
+                    ><span class="qf-n text-muted-foreground text-xs tabular-nums"></span>
+                  </button>
+                </div>
+              </div>
               <div class="border-border bg-background overflow-hidden rounded-xl border">
                 <div class="divide-border divide-y" id="queueList"></div>
+                <div class="text-muted-foreground py-16 text-center" id="queueNoMatch" hidden>
+                  <span data-i18n="queue_no_match">No downloads match</span>
+                </div>
                 <div class="text-muted-foreground py-16 text-center" id="emptyQueue">
                   <span data-i18n="queue_empty">No downloads yet</span>
                 </div>

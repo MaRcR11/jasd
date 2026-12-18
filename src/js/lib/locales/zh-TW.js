@@ -275,4 +275,11 @@
   label_minimize_tray: '最小化到系統匣',
   tray_show: '顯示 JASD',
   tray_quit: '結束',
+  queue_search: '搜尋下載',
+  qf_all: '全部',
+  qf_active: '進行中',
+  qf_paused: '已暫停',
+  qf_done: '已完成',
+  qf_failed: '失敗',
+  queue_no_match: '沒有符合的下載',
 };

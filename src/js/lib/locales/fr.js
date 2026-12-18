@@ -276,4 +276,11 @@
   label_minimize_tray: 'Réduire dans la zone de notification',
   tray_show: 'Afficher JASD',
   tray_quit: 'Quitter',
+  queue_search: 'Rechercher des téléchargements',
+  qf_all: 'Tous',
+  qf_active: 'Actifs',
+  qf_paused: 'En pause',
+  qf_done: 'Terminés',
+  qf_failed: 'Échoués',
+  queue_no_match: 'Aucun téléchargement ne correspond',
 };

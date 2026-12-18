@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimiziraj u traku sustava',
   tray_show: 'Prikaži JASD',
   tray_quit: 'Izlaz',
+  queue_search: 'Pretraži preuzimanja',
+  qf_all: 'Sva',
+  qf_active: 'Aktivna',
+  qf_paused: 'Pauzirana',
+  qf_done: 'Gotova',
+  qf_failed: 'Neuspjela',
+  queue_no_match: 'Nema odgovarajućih preuzimanja',
 };

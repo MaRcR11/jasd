@@ -276,4 +276,11 @@
   label_minimize_tray: 'Sistem tepsisine küçült',
   tray_show: 'JASD’yi göster',
   tray_quit: 'Çık',
+  queue_search: 'İndirmelerde ara',
+  qf_all: 'Tümü',
+  qf_active: 'Etkin',
+  qf_paused: 'Duraklatıldı',
+  qf_done: 'Bitti',
+  qf_failed: 'Başarısız',
+  queue_no_match: 'Eşleşen indirme yok',
 };

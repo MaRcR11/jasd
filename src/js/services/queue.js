@@ -4,6 +4,7 @@ import { syncOverlayToView, refreshOverlay } from '../components/ui.js';
 import { t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { downloadFinished, downloadFailed, queueIdle } from './notify.js';
+import { filterQueue } from '../lib/queue-filter.js';
 
 const STATUSES = new Set(['queued', 'downloading', 'paused', 'done', 'error', 'cancelled']);
 const FINISHED = new Set(['done', 'error', 'cancelled', 'paused']);
@@ -47,6 +48,55 @@ export function updateBadge() {
 
 export function updateEmptyState() {
   document.getElementById('emptyQueue').style.display = S.queue.length === 0 ? '' : 'none';
+  scheduleFilter();
+}
+
+// ─── Search and status filter ───
+const queueFilter = { text: '', status: 'all' };
+let filterFrame = 0;
+
+// Rows change status all the time, so the filter runs at most once a frame.
+function scheduleFilter() {
+  if (!filterFrame) filterFrame = requestAnimationFrame(applyFilter);
+}
+
+function applyFilter() {
+  filterFrame = 0;
+  const { show, open, counts } = filterQueue(S.queue, queueFilter);
+  for (const q of S.queue) {
+    const el = document.getElementById(`qi-${q.id}`);
+    if (!el) continue;
+    el.hidden = !show.has(q.id);
+    if (q.isPlaylistGroup) el.classList.toggle('filter-open', open.has(q.id));
+  }
+  const tools = document.getElementById('queueTools');
+  tools.hidden = S.queue.length === 0;
+  tools.querySelectorAll('[data-qf]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.qf === queueFilter.status);
+    b.querySelector('.qf-n').textContent = counts[b.dataset.qf] ?? 0;
+  });
+  document.getElementById('queueNoMatch').hidden = S.queue.length === 0 || show.size > 0;
+}
+
+export function setupQueueFilter() {
+  const input = document.getElementById('queueSearch');
+  input.addEventListener('input', () => {
+    queueFilter.text = input.value;
+    scheduleFilter();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && input.value) {
+      input.value = '';
+      queueFilter.text = '';
+      scheduleFilter();
+    }
+  });
+  document.querySelectorAll('#queueFilter [data-qf]').forEach((b) =>
+    b.addEventListener('click', () => {
+      queueFilter.status = b.dataset.qf;
+      scheduleFilter();
+    })
+  );
 }
 
 export function primaryActiveId() {
@@ -482,6 +532,7 @@ export function buildQueueEl(item, isChild = false) {
 
 export function updateQueueEl(el, item) {
   if (!el) return;
+  scheduleFilter();
   const p = el.querySelector('.qi-p');
   const badge = el.querySelector('.qi-badge');
   const stat = el.querySelector('.qi-status');
@@ -738,6 +789,7 @@ function buildGroupEl(group, children) {
 
 function updateGroupEl(el, group) {
   if (!el) return;
+  scheduleFilter();
   const p = el.querySelector(':scope > .qi-group-header .qi-p');
   const badge = el.querySelector(':scope > .qi-group-header .qi-badge');
   const stat = el.querySelector(':scope > .qi-group-header .qi-status');

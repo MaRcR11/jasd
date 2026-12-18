@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimer til systemstatusfeltet',
   tray_show: 'Vis JASD',
   tray_quit: 'Avslutt',
+  queue_search: 'Søk i nedlastinger',
+  qf_all: 'Alle',
+  qf_active: 'Aktive',
+  qf_paused: 'Satt på pause',
+  qf_done: 'Ferdige',
+  qf_failed: 'Mislyktes',
+  queue_no_match: 'Ingen nedlastinger samsvarer',
 };

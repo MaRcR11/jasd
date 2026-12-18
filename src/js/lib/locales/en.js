@@ -275,4 +275,11 @@
   label_minimize_tray: 'Minimize to the tray',
   tray_show: 'Show JASD',
   tray_quit: 'Quit',
+  queue_search: 'Search downloads',
+  qf_all: 'All',
+  qf_active: 'Active',
+  qf_paused: 'Paused',
+  qf_done: 'Done',
+  qf_failed: 'Failed',
+  queue_no_match: 'No downloads match',
 };

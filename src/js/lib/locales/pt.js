@@ -275,4 +275,11 @@
   label_minimize_tray: 'Minimizar para a área de notificação',
   tray_show: 'Mostrar JASD',
   tray_quit: 'Sair',
+  queue_search: 'Pesquisar transferências',
+  qf_all: 'Todas',
+  qf_active: 'Ativas',
+  qf_paused: 'Em pausa',
+  qf_done: 'Concluídas',
+  qf_failed: 'Falhadas',
+  queue_no_match: 'Nenhuma transferência corresponde',
 };

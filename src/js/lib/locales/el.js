@@ -276,4 +276,11 @@
   label_minimize_tray: 'Ελαχιστοποίηση στην περιοχή ειδοποιήσεων',
   tray_show: 'Εμφάνιση JASD',
   tray_quit: 'Έξοδος',
+  queue_search: 'Αναζήτηση λήψεων',
+  qf_all: 'Όλες',
+  qf_active: 'Ενεργές',
+  qf_paused: 'Σε παύση',
+  qf_done: 'Ολοκληρωμένες',
+  qf_failed: 'Αποτυχημένες',
+  queue_no_match: 'Καμία λήψη δεν ταιριάζει',
 };

@@ -275,4 +275,11 @@
   label_minimize_tray: 'تصغير إلى علبة النظام',
   tray_show: 'إظهار JASD',
   tray_quit: 'إنهاء',
+  queue_search: 'البحث في التنزيلات',
+  qf_all: 'الكل',
+  qf_active: 'نشطة',
+  qf_paused: 'متوقفة مؤقتًا',
+  qf_done: 'مكتملة',
+  qf_failed: 'فاشلة',
+  queue_no_match: 'لا توجد تنزيلات مطابقة',
 };
