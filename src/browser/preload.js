@@ -11,11 +11,10 @@ contextBridge.exposeInMainWorld('api', {
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   checkTools: () => ipcRenderer.invoke('check-tools'),
   checkForUpdate: () => ipcRenderer.invoke('check-for-update'),
-  fetchInfo: (url, noCheckCertificate, proxy) =>
-    ipcRenderer.invoke('fetch-info', url, noCheckCertificate, proxy),
-  pickFolder: () => ipcRenderer.invoke('pick-folder'),
+  fetchInfo: (url, net) => ipcRenderer.invoke('fetch-info', url, net),
   startDownload: (opts) => ipcRenderer.invoke('start-download', opts),
   cancelDownload: (id) => ipcRenderer.send('cancel-download', id),
+  pauseDownload: (id) => ipcRenderer.send('pause-download', id),
   openFolder: (p) => ipcRenderer.send('open-folder', p),
   openFile: (filePath, hash) => ipcRenderer.invoke('open-file', { filePath, hash }),
 
@@ -62,6 +61,8 @@ contextBridge.exposeInMainWorld('api', {
   onComplete: (cb) => ipcRenderer.on('download-complete', (_e, d) => cb(d)),
   onError: (cb) => ipcRenderer.on('download-error', (_e, d) => cb(d)),
   onCancelled: (cb) => ipcRenderer.on('download-cancelled', (_e, d) => cb(d)),
+  onPaused: (cb) => ipcRenderer.on('download-paused', (_e, d) => cb(d)),
+  onResolved: (cb) => ipcRenderer.on('download-resolved', (_e, d) => cb(d)),
   onLog: (cb) => ipcRenderer.on('download-log', (_e, d) => cb(d)),
   removeAll: (ch) => ipcRenderer.removeAllListeners(ch),
 });

@@ -28,6 +28,12 @@ export function applySettings() {
   if (themeEl && S.settings.theme) themeEl.value = S.settings.theme;
   const mcEl = document.getElementById('settMaxConcurrent');
   if (mcEl) mcEl.value = String(S.settings.maxConcurrent || 1);
+  const fragEl = document.getElementById('settFragments');
+  if (fragEl) fragEl.value = String(S.settings.concurrentFragments || 1);
+  const archEl = document.getElementById('chkDownloadArchive');
+  if (archEl) archEl.checked = !!S.settings.downloadArchive;
+  const browserEl = document.getElementById('settBrowserCookies');
+  if (browserEl) browserEl.value = S.settings.cookiesFromBrowser || '';
   const ctRow = document.getElementById('customThemeRow');
   if (ctRow) ctRow.style.display = S.settings.theme === 'custom' ? '' : 'none';
 }
@@ -339,8 +345,21 @@ export function setupSettingsListeners() {
       const val = Number(e.target.value) || 1;
       S.settings.maxConcurrent = val;
       await saveSetting('maxConcurrent', val);
+      // A higher limit starts waiting downloads right away.
+      const { processNextInQueue } = await import('./queue.js');
+      processNextInQueue();
     });
   }
+
+  document.getElementById('settFragments')?.addEventListener('change', async (e) => {
+    await saveSetting('concurrentFragments', Number(e.target.value) || 1);
+  });
+  document.getElementById('chkDownloadArchive')?.addEventListener('change', async (e) => {
+    await saveSetting('downloadArchive', e.target.checked);
+  });
+  document.getElementById('settBrowserCookies')?.addEventListener('change', async (e) => {
+    await saveSetting('cookiesFromBrowser', e.target.value);
+  });
 
   document.getElementById('btnEditCustomTheme')?.addEventListener('click', () => {
     openCustomThemeModal();
@@ -397,6 +416,9 @@ export function setupSettingsListeners() {
       noCheckCertificate: false,
       proxy: '',
       maxConcurrent: 1,
+      concurrentFragments: 1,
+      downloadArchive: false,
+      cookiesFromBrowser: '',
       theme: 'dark',
       lang: 'auto',
       checkForUpdates: true,

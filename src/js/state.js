@@ -1,6 +1,5 @@
 ﻿export const S = {
   videoInfo: null,
-  audioOnly: false,
   queue: [],
   settings: {},
   activeDownloadIds: new Set(),

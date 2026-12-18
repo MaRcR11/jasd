@@ -9,13 +9,14 @@ import {
   updateEmptyState,
   patchQueue,
   persistQueue,
+  setupPauseAll,
 } from './services/queue.js';
 import {
   fetchInfo,
   startDownload,
   handleCancelActive,
-  setMode,
   wireDownloadEvents,
+  setupDownloadOptions,
 } from './services/download.js';
 import {
   applySettings,
@@ -23,7 +24,7 @@ import {
   setupSettingsListeners,
   checkForUpdate,
 } from './services/settings.js';
-import { setupTrackList, loadTrackList } from './services/tracklist.js';
+import { setupTrackList, loadTrackList, setupListOptions } from './services/tracklist.js';
 
 (async () => {
   [S.settings, S.queue] = await Promise.all([
@@ -48,6 +49,9 @@ import { setupTrackList, loadTrackList } from './services/tracklist.js';
 
   S.theme = S.settings.theme || 'dark';
   applyTheme(S.theme);
+  // Mounted first so translation and the custom selects cover them.
+  setupDownloadOptions();
+  setupListOptions();
   enhanceSelects();
   setupDialogs();
   applyLang();
@@ -97,23 +101,13 @@ function setupListeners() {
     });
   });
 
-  document.querySelectorAll('.tab').forEach((tab) => {
-    tab.addEventListener('pointerdown', () => {
-      const tabId = tab.dataset.tab;
-      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === tab));
-      document
-        .querySelectorAll('.tab-body')
-        .forEach((b) => b.classList.toggle('active', b.id === `tab-${tabId}`));
-    });
-  });
-
-  document.getElementById('modeVideo').onclick = () => setMode('video');
-  document.getElementById('modeAudio').onclick = () => setMode('audio');
-
   document.getElementById('btnPaste').onclick = async () => {
     try {
       const txt = await navigator.clipboard.readText();
-      if (txt) document.getElementById('urlInput').value = txt.trim();
+      if (!txt) return;
+      const input = document.getElementById('urlInput');
+      input.value = txt.trim();
+      input.dispatchEvent(new Event('input'));
     } catch {}
   };
   document.getElementById('btnFetch').onclick = fetchInfo;
@@ -124,6 +118,7 @@ function setupListeners() {
   document.getElementById('btnDownload').onclick = startDownload;
 
   document.getElementById('btnCancelDl').onclick = handleCancelActive;
+  setupPauseAll();
 
   document.getElementById('btnClearDone').addEventListener('pointerdown', () => {
     const removable = new Set(['done', 'cancelled', 'error']);

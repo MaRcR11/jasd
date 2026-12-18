@@ -206,6 +206,8 @@
                 </button>
               </div>
 
+              <p class="text-destructive -mt-2 text-xs" id="urlError" hidden></p>
+
               <div
                 class="text-muted-foreground items-center justify-center gap-2 py-8 text-sm"
                 id="loadingState"
@@ -260,148 +262,7 @@
               </div>
 
               <div class="card overflow-hidden" id="optionsPanel" style="display: none">
-                <div class="border-border border-b px-4 py-3">
-                  <div class="tabs-list">
-                    <button class="tabs-trigger tab active" data-tab="media" data-i18n="tab_media">
-                      Media
-                    </button>
-                    <button class="tabs-trigger tab" data-tab="options" data-i18n="tab_options">
-                      Options
-                    </button>
-                  </div>
-                </div>
-
-                <div class="tab-body active overflow-hidden" id="tab-media">
-                  <div class="-mt-px">
-                    <div class="setting-row">
-                      <span class="setting-label" data-i18n="label_mode">Mode</span>
-                      <div class="tabs-list">
-                        <button
-                          class="tabs-trigger tgl active"
-                          id="modeVideo"
-                          data-i18n="mode_video"
-                        >
-                          Video + Audio
-                        </button>
-                        <button class="tabs-trigger tgl" id="modeAudio" data-i18n="mode_audio">
-                          Audio Only
-                        </button>
-                      </div>
-                    </div>
-
-                    <div id="videoSection">
-                      <div class="setting-row">
-                        <span class="setting-label" data-i18n="label_format">Format</span>
-                        <select id="containerSelect" class="sel" data-class="max-w-[200px]">
-                          <option value="mp4">MP4</option>
-                          <option value="mkv">MKV</option>
-                          <option value="webm">WebM</option>
-                          <option value="mov">MOV</option>
-                        </select>
-                      </div>
-                      <div class="setting-row" id="videoAudioQualRow">
-                        <span class="setting-label" data-i18n="label_video_audio_q"
-                          >Audio Quality</span
-                        >
-                        <select id="videoAudioQualSelect" class="sel" data-class="max-w-[200px]">
-                          <option value="0" data-i18n="aud_best">Best (VBR 0)</option>
-                          <option value="2" data-i18n="aud_high">High (VBR 2)</option>
-                          <option value="5" data-i18n="aud_mid">Medium (VBR 5)</option>
-                          <option value="128K">128 kbps</option>
-                          <option value="192K">192 kbps</option>
-                          <option value="320K">320 kbps</option>
-                        </select>
-                      </div>
-                      <div class="setting-row">
-                        <span class="setting-label" data-i18n="label_quality">Video Quality</span>
-                        <select id="fmtSelect" class="sel" data-class="max-w-[200px]">
-                          <option value="bestvideo+bestaudio/best">Best</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div id="audioSection" style="display: none">
-                      <div class="setting-row">
-                        <span class="setting-label" data-i18n="label_format">Format</span>
-                        <select id="audioFmtSelect" class="sel" data-class="max-w-[200px]">
-                          <option value="mp3">MP3</option>
-                          <option value="aac">AAC</option>
-                          <option value="flac">FLAC</option>
-                          <option value="opus">Opus</option>
-                          <option value="wav">WAV</option>
-                          <option value="m4a">M4A</option>
-                        </select>
-                      </div>
-                      <div class="setting-row">
-                        <span class="setting-label" data-i18n="label_audio_quality"
-                          >Audio Quality</span
-                        >
-                        <select id="audioQualSelect" class="sel" data-class="max-w-[200px]">
-                          <option value="0" data-i18n="aud_best">Best (VBR 0)</option>
-                          <option value="2" data-i18n="aud_high">High (VBR 2)</option>
-                          <option value="5" data-i18n="aud_mid">Medium (VBR 5)</option>
-                          <option value="128K">128 kbps</option>
-                          <option value="192K">192 kbps</option>
-                          <option value="320K">320 kbps</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="tab-body overflow-hidden" id="tab-options">
-                  <div class="-mt-px">
-                    <div class="setting-row">
-                      <span class="setting-label" data-i18n="label_embed_thumb"
-                        >Embed Thumbnail</span
-                      >
-                      <label class="switch">
-                        <input type="checkbox" id="chkThumb" /><span class="slider"></span>
-                      </label>
-                    </div>
-                    <div class="setting-row">
-                      <span class="setting-label" data-i18n="label_embed_meta">Embed Metadata</span>
-                      <label class="switch">
-                        <input type="checkbox" id="chkMeta" checked /><span class="slider"></span>
-                      </label>
-                    </div>
-                    <div class="setting-row" id="chkSubsRow">
-                      <span class="setting-label" data-i18n="label_embed_subs"
-                        >Embed Subtitles</span
-                      >
-                      <label class="switch">
-                        <input type="checkbox" id="chkSubs" /><span class="slider"></span>
-                      </label>
-                    </div>
-                    <div class="setting-row" id="customFilenameRow">
-                      <span class="setting-label" data-i18n="label_filename">Custom Filename</span>
-                      <input
-                        type="text"
-                        id="customFilename"
-                        class="input max-w-[220px]"
-                        placeholder="Leave blank for media title"
-                      />
-                    </div>
-                    <div class="setting-row">
-                      <span class="setting-label" data-i18n="label_rate">Rate Limit</span>
-                      <input
-                        type="text"
-                        id="rateLimit"
-                        class="input max-w-[220px]"
-                        placeholder="e.g. 2M, 500K"
-                      />
-                    </div>
-                    <div class="setting-row" id="playlistItemsRow" style="display: none">
-                      <span class="setting-label" data-i18n="label_playlist">Playlist Items</span>
-                      <input
-                        type="text"
-                        id="playlistItems"
-                        class="input max-w-[220px]"
-                        placeholder="e.g. 1-5, 1,3,5"
-                      />
-                    </div>
-                  </div>
-                </div>
+                <div id="dlOptions"></div>
               </div>
             </div>
           </div>
@@ -585,7 +446,14 @@
                   >
                     <div class="text-muted-foreground text-xs" id="tlStatus"></div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <select id="tlFormat" class="sel" data-class="h-8 w-[150px] text-xs"></select>
+                      <button
+                        class="btn btn-outline btn-sm gap-1.5"
+                        id="btnTlOptions"
+                        data-i18n-title="tl_options"
+                      >
+                        <span data-icon="sliders-horizontal" data-icon-class="h-3.5 w-3.5"></span
+                        ><span id="tlOptionsSummary">MP3</span>
+                      </button>
                       <button class="btn btn-outline btn-sm gap-1.5" id="btnTlDownload" disabled>
                         <span data-icon="download" data-icon-class="h-3.5 w-3.5"></span
                         ><span data-i18n="tl_download">Download</span>
@@ -627,6 +495,9 @@
           <header class="page-header">
             <h1 class="page-title" data-i18n="nav_queue">Queue</h1>
             <div class="page-actions">
+              <button class="btn btn-outline btn-sm gap-1.5" id="btnPauseAll" style="display: none">
+                <span id="pauseAllIcon"></span><span id="pauseAllText"></span>
+              </button>
               <button class="btn btn-outline btn-sm" id="btnClearDone" data-i18n="btn_clear_done">
                 Clear Completed
               </button>
@@ -742,7 +613,32 @@
                           <option value="3">3</option>
                           <option value="4">4</option>
                           <option value="5">5</option>
+                          <option value="6">6</option>
+                          <option value="8">8</option>
+                          <option value="10">10</option>
                         </select>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_fragments"
+                          >Fragments per Download</span
+                        >
+                        <select id="settFragments" class="sel" data-class="max-w-[100px]">
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="4">4</option>
+                          <option value="8">8</option>
+                          <option value="16">16</option>
+                        </select>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_archive"
+                          >Skip Already Downloaded</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkDownloadArchive" /><span
+                            class="slider"
+                          ></span>
+                        </label>
                       </div>
                     </div>
                   </div>
@@ -840,6 +736,21 @@
                         >
                           Remove
                         </button>
+                      </div>
+                      <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_browser_cookies"
+                          >Cookies from Browser</span
+                        >
+                        <select id="settBrowserCookies" class="sel" data-class="max-w-[200px]">
+                          <option value="" data-i18n="browser_none">Off</option>
+                          <option value="chrome">Chrome</option>
+                          <option value="edge">Edge</option>
+                          <option value="firefox">Firefox</option>
+                          <option value="brave">Brave</option>
+                          <option value="opera">Opera</option>
+                          <option value="vivaldi">Vivaldi</option>
+                          <option value="chromium">Chromium</option>
+                        </select>
                       </div>
                       <div class="setting-row">
                         <span class="setting-label" data-i18n="label_manual_import"
@@ -1269,6 +1180,29 @@
             <button type="submit" class="btn btn-default btn-md" id="tlDialogSubmit">Add</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <div class="dialog-root" id="tlOptionsDialog" hidden>
+      <div class="dialog-overlay" data-state="closed"></div>
+      <div class="dialog-content max-w-lg" role="dialog" aria-modal="true" data-state="closed">
+        <div class="dialog-header">
+          <h2 class="dialog-title" data-i18n="tl_options">Download options</h2>
+          <p class="dialog-description" data-i18n="tl_options_hint"></p>
+        </div>
+        <div
+          class="border-border max-h-[60vh] overflow-y-auto rounded-lg border"
+          id="tlOptions"
+        ></div>
+        <div class="dialog-footer">
+          <button
+            class="btn btn-default btn-md min-w-[90px]"
+            data-dialog-close
+            data-i18n="opt_done"
+          >
+            Done
+          </button>
+        </div>
       </div>
     </div>
 

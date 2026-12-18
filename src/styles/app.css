@@ -396,6 +396,9 @@
   .qi-badge.error {
     @apply bg-red-500/15 text-red-400;
   }
+  .qi-badge.paused {
+    @apply bg-amber-500/15 text-amber-500;
+  }
 
   /* ─── Card ───────────────────────────────────────────────────────── */
   .card {
@@ -417,6 +420,9 @@
   }
   .progress-bar[data-status='cancelled'] {
     @apply bg-muted-foreground;
+  }
+  .progress-bar[data-status='paused'] {
+    @apply bg-amber-500;
   }
 
   /* ─── Tabs (JS toggles .active) ──────────────────────────────────── */

@@ -5,7 +5,7 @@
 https://github.com/user-attachments/assets/5c1850ed-82ea-469e-8da7-43b389c09b85
 
 - **Video + Audio** or **audio only** download
-- **Download queue** with a steady progress and ETA
+- **Download queue** with a steady progress and ETA; pause and resume any download
 - **Track lists**: download tracks by artist and title from a file you keep
 - **Proxy** support for fetching and downloading
 - **30 languages** with auto-detection
@@ -51,22 +51,39 @@ npm run build:linux    # AppImage + deb
 
 ## Download Options
 
+The same options are used on the Download page and for track lists. Each page remembers its own choices.
+
 | Option | Description |
 |--------|-------------|
-| **Video Quality** | Best, or specific resolution (populated after fetch) |
+| **Video Quality** | Best, or a maximum resolution (the ones the video offers, after fetch) |
 | **Container** | MP4, MKV, WebM, MOV |
 | **Audio Quality** | VBR 0 (best) to 5, or fixed bitrate (128K / 192K / 320K) |
-| **Prefer Opus Audio** | Use Opus stream instead of AAC (re-encoded to AAC for compatibility) |
 | **Audio Only** | MP3 / AAC / FLAC / Opus / WAV / M4A |
 | **Embed Thumbnail** | Attach cover art to file |
-| **Embed Metadata** | Add title, artist, album tags |
+| **Embed Metadata** | Add title, artist, album tags; track list downloads use the list's artist, title, album and year |
+| **Embed Chapters** | Keep the video's chapters in the file |
+| **Embed Subtitles** | Subtitles and auto captions, optionally only some languages (`en,de`, `all`) |
+| **SponsorBlock** | Mark sponsor segments as chapters, or cut sponsors, self promotion and non music parts out |
+| **Clip** | Download only a part of a single video (`0:30` to `1:45`) |
 | **Rate Limit** | Throttle bandwidth (e.g. `2M`, `500K`) |
 | **Playlist Items** | Specific items only: `1-5`, `1,3,7` |
 | **Custom Filename** | Override the auto title-based filename |
-| **Output Folder** | Per-download override or global default in Settings |
-| **Cookies** | Import cookies.txt for restricted content |
-| **Parallel Downloads** | Run multiple downloads simultaneously |
-| **Proxy** | HTTP, HTTPS or SOCKS proxy for all requests (Settings) |
+
+Settings that apply to every download:
+
+| Setting | Description |
+|---------|-------------|
+| **Output Folder** | Where finished files go |
+| **Parallel Downloads** | 1 to 10 downloads at once |
+| **Fragments per Download** | Download parts of one video in parallel (`--concurrent-fragments`) |
+| **Skip Already Downloaded** | Keeps an archive and skips videos downloaded before |
+| **Prefer Opus Audio** | Use Opus stream instead of AAC (re-encoded to AAC for compatibility) |
+| **Cookies** | Import cookies.txt, or read cookies from an installed browser, for restricted content |
+| **Proxy** | HTTP, HTTPS or SOCKS proxy for all requests |
+
+### Queue
+
+Downloads can be paused and resumed one by one, per playlist or all at once. A paused download keeps its partial file and continues where it stopped. Finished, failed, cancelled and paused entries can be removed from the queue. Paused downloads that are still in the queue when the app closes are cancelled and their partial files are deleted.
 
 ## Track Lists
 
@@ -76,7 +93,7 @@ The **Lists** view links a file with tracks and downloads them by artist and tit
 - **Table**: sort by any column, click rows to select them (`Ctrl+A` selects all matching, `Esc` clears, `F2` edits, `Delete` deletes), double-click a row to download it. Tracks can be added, edited and deleted; deleting can be undone.
 - **Search and filters**: search across all columns, and filter each column (artist, title, album, year, section) with operators like *contains*, *is any of*, *starts with*, *between* or *is empty*. Filters, search and sort are kept between sessions.
 - **Fast**: lists with tens of thousands of tracks load, filter and save in milliseconds, and lines that are not changed stay exactly as they were.
-- **Downloads**: pick an audio (MP3, M4A, AAC, Opus, FLAC, WAV) or video (MP4, MKV, WebM) format; several tracks go to the queue as one group.
+- **Downloads**: the download options (format, quality, tags and the rest) are set in the list's own options dialog; several tracks go to the queue as one group.
 
 ### Supported files
 

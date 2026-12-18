@@ -24,7 +24,8 @@ function partialHash(filePath) {
 const { getYtDlpPath } = require('../utils/ytdlp');
 const { writeLog } = require('../utils/logger');
 const { createProgressTracker } = require('../utils/progress');
-const { isValidProxy, redactProxy } = require('../utils/proxy');
+const { redactProxy } = require('../utils/proxy');
+const { netArgs, buildDownloadArgs, ARCHIVE_HIT_RE } = require('../utils/ytdlp-args');
 const { pickSearchResult } = require('../utils/search-match');
 
 const SEARCH_RESULTS = 10;
@@ -32,9 +33,9 @@ const SEARCH_TIMEOUT = 30000;
 
 // Finds the best fitting video for "Artist - Title" among the first search results;
 // null when the search fails, so the caller can fall back to the first result.
-function findTrack(ytdlp, query, { netArgs, downloadId, register }) {
+function findTrack(ytdlp, query, { net, downloadId, register }) {
   return new Promise((resolve) => {
-    const args = ['--flat-playlist', '-J', '--no-warnings', ...netArgs];
+    const args = ['--flat-playlist', '-J', '--no-warnings', ...net];
     args.push(`ytsearch${SEARCH_RESULTS}:${query}`);
     const proc = spawn(ytdlp, args, { windowsHide: true });
     register(proc);
@@ -65,18 +66,44 @@ function findTrack(ytdlp, query, { netArgs, downloadId, register }) {
 
 const activeDownloads = new Map();
 const cancelledIds = new Set();
+const pausedIds = new Set();
+// Temp folders of paused downloads: kept so a resume continues the .part files.
+const pausedTmp = new Map();
 
-function register(mainWindow, cookiePath) {
-  ipcMain.handle('fetch-info', async (_e, url, noCheckCertificate, proxy) => {
+function killTree(proc) {
+  if (process.platform === 'win32') {
+    try {
+      require('child_process').execSync(`taskkill /F /T /PID ${proc.pid}`, {
+        stdio: 'ignore',
+        timeout: 5000,
+      });
+    } catch {}
+    return;
+  }
+  try {
+    proc.kill('SIGTERM');
+  } catch {}
+  setTimeout(() => {
+    try {
+      if (proc.exitCode === null) proc.kill('SIGKILL');
+    } catch {}
+  }, 1000);
+}
+
+function register(mainWindow, cookiePath, archivePath) {
+  const cookieFile = () => (fs.existsSync(cookiePath) ? cookiePath : null);
+  const send = (channel, data) => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send(channel, data);
+  };
+
+  ipcMain.handle('fetch-info', async (_e, url, net = {}) => {
     const ytdlp = await getYtDlpPath();
     if (!ytdlp) return { error: 'yt-dlp not found. Install it and place it in the bin/ folder.' };
+    if (!/^https?:\/\/\S+$/i.test(String(url))) return { error: 'Invalid URL.' };
     writeLog(`Fetching info: ${url}`);
 
     return new Promise((resolve) => {
-      const args = ['--dump-single-json', '--flat-playlist'];
-      if (noCheckCertificate) args.push('--no-check-certificate');
-      if (isValidProxy(proxy)) args.push('--proxy', proxy);
-      if (fs.existsSync(cookiePath)) args.push('--cookies', cookiePath);
+      const args = ['--dump-single-json', '--flat-playlist', ...netArgs(net, cookieFile())];
       args.push(url);
 
       const proc = spawn(ytdlp, args, { windowsHide: true });
@@ -165,32 +192,14 @@ function register(mainWindow, cookiePath) {
   });
 
   ipcMain.handle('start-download', async (_e, opts) => {
+    const { url, outputDir, customFilename, downloadId, search } = opts;
+    // Cleared before the first await, so a pause sent right after the start still counts.
+    cancelledIds.delete(downloadId);
+    pausedIds.delete(downloadId);
+    pausedTmp.delete(downloadId);
+
     const ytdlp = await getYtDlpPath();
     if (!ytdlp) return { error: 'yt-dlp not found. Place it in the bin/ folder.' };
-
-    const {
-      url,
-      outputDir,
-      formatId,
-      formatHeight,
-      audioOnly,
-      audioFormat,
-      audioQuality,
-      videoAudioQuality,
-      preferOpus,
-      embedThumbnail,
-      addMetadata,
-      writeSubs,
-      playlistItems,
-      rateLimit,
-      customFilename,
-      downloadId,
-      container,
-      forceOverwrite,
-      noCheckCertificate,
-      proxy,
-      search,
-    } = opts;
 
     const outDir = outputDir || path.join(os.homedir(), 'Downloads');
     if (!fs.existsSync(outDir)) {
@@ -214,84 +223,20 @@ function register(mainWindow, cookiePath) {
       ? path.join(tmpDir, safeName + '.%(ext)s')
       : path.join(tmpDir, '%(title)s.%(ext)s');
 
-    const args = ['--newline', '--progress', '-o', template];
+    const args = buildDownloadArgs(opts, {
+      template,
+      cookieFile: cookieFile(),
+      archiveFile: archivePath,
+    });
 
-    if (forceOverwrite) {
-      args.push('--force-overwrites');
-    }
-
-    if (noCheckCertificate) {
-      args.push('--no-check-certificate');
-    }
-
-    if (isValidProxy(proxy)) {
-      args.push('--proxy', proxy);
-    }
-
-    if (audioOnly) {
-      args.push(
-        '-x',
-        '--audio-format',
-        audioFormat || 'mp3',
-        '--audio-quality',
-        String(audioQuality ?? 0)
-      );
-    } else {
-      const aud = buildAudioFormatPart(videoAudioQuality, !!preferOpus);
-      const isWebm = container === 'webm';
-      const needsH264 = container === 'mp4' || container === 'mov';
-      const isMkv = container === 'mkv';
-
-      let fmtStr;
-      if (isWebm) {
-        fmtStr =
-          'bestvideo[vcodec^=vp]+bestaudio[ext=webm]/bestvideo[vcodec^=vp]+bestaudio/bestvideo+bestaudio';
-      } else if (needsH264) {
-        const h = formatHeight ? `[height<=${formatHeight}]` : '';
-        if (formatId && formatId !== 'bestvideo+bestaudio/best') {
-          fmtStr = `bestvideo[vcodec^=avc1]${h}+${aud.m4a}/bestvideo[vcodec^=avc1]${h}+${aud.any}/${formatId}+${aud.m4a}/${formatId}+${aud.any}/${formatId}/best`;
-        } else {
-          fmtStr = `bestvideo[vcodec^=avc1]+${aud.m4a}/bestvideo[vcodec^=avc1]+${aud.any}/bestvideo[ext=mp4]+${aud.m4a}/bestvideo[ext=mp4]+${aud.any}/bestvideo+${aud.m4a}/bestvideo+${aud.any}/bestvideo+bestaudio/best`;
-        }
-      } else {
-        if (formatId && formatId !== 'bestvideo+bestaudio/best') {
-          fmtStr = `${formatId}+${aud.m4a}/${formatId}+${aud.any}/${formatId}/best`;
-        } else {
-          fmtStr = `bestvideo+${aud.m4a}/bestvideo+${aud.any}/bestvideo+bestaudio/best`;
-        }
+    // A stop request while the search runs ends the download before it starts.
+    const stopped = () => {
+      if (pausedIds.has(downloadId)) {
+        pausedIds.delete(downloadId);
+        pausedTmp.set(downloadId, tmpDir);
+        send('download-paused', { downloadId });
+        return { paused: true };
       }
-
-      args.push('-f', fmtStr);
-      args.push('--merge-output-format', container || 'mp4');
-
-      if (isWebm || isMkv) {
-        args.push('--postprocessor-args', 'Merger+ffmpeg:-c copy');
-      } else {
-        args.push('--postprocessor-args', 'Merger+ffmpeg:-c:v copy -c:a aac -b:a 192k');
-      }
-    }
-
-    if (embedThumbnail) args.push('--embed-thumbnail');
-    if (addMetadata) args.push('--add-metadata', '--embed-metadata');
-    if (writeSubs && !audioOnly) args.push('--write-subs', '--write-auto-subs', '--embed-subs');
-    if (rateLimit) args.push('-r', rateLimit);
-    if (playlistItems) args.push('--playlist-items', playlistItems);
-    args.push('--no-abort-on-error');
-    if (fs.existsSync(cookiePath)) args.push('--cookies', cookiePath);
-
-    // Track list entries come as "Artist - Title": find the matching video first.
-    let target = url;
-    if (search) {
-      const netArgs = [];
-      if (noCheckCertificate) netArgs.push('--no-check-certificate');
-      if (isValidProxy(proxy)) netArgs.push('--proxy', proxy);
-      if (fs.existsSync(cookiePath)) netArgs.push('--cookies', cookiePath);
-      const found = await findTrack(ytdlp, String(search), {
-        netArgs,
-        downloadId,
-        register: (proc) => activeDownloads.set(downloadId, { proc, outDir, tmpDir }),
-      });
-      activeDownloads.delete(downloadId);
       if (cancelledIds.has(downloadId)) {
         cancelledIds.delete(downloadId);
         try {
@@ -299,24 +244,41 @@ function register(mainWindow, cookiePath) {
         } catch {}
         return { cancelled: true };
       }
+      return null;
+    };
+
+    // Track list entries come as "Artist - Title": find the matching video first.
+    let target = url;
+    if (search) {
+      const found = await findTrack(ytdlp, String(search), {
+        net: netArgs(opts, cookieFile()),
+        downloadId,
+        register: (proc) => activeDownloads.set(downloadId, { proc, outDir, tmpDir }),
+      });
+      activeDownloads.delete(downloadId);
       target = found || `ytsearch1:${search}`;
+      // Resuming uses the same video instead of searching again.
+      if (found) send('download-resolved', { downloadId, url: found });
     }
+    const early = stopped();
+    if (early) return early;
     args.push(target);
     writeLog(
-      `Download start: id=${downloadId}, audioOnly=${audioOnly}, args: ${JSON.stringify(args.map(redactProxy))}`
+      `Download start: id=${downloadId}, audioOnly=${!!opts.audioOnly}, args: ${JSON.stringify(args.map(redactProxy))}`
     );
 
     const proc = spawn(ytdlp, args, { windowsHide: true });
     activeDownloads.set(downloadId, { proc, outDir, tmpDir });
-    cancelledIds.delete(downloadId);
 
     const progress = createProgressTracker();
+    let archived = false;
     proc.stdout.on('data', (data) => {
       const text = data.toString();
       writeLog(`[dl:${downloadId}] ${text.trim()}`);
+      if (ARCHIVE_HIT_RE.test(text)) archived = true;
       const updates = progress.push(text);
       if (updates.length) {
-        mainWindow.webContents.send('download-progress', { downloadId, ...updates.at(-1) });
+        send('download-progress', { downloadId, ...updates.at(-1) });
       }
     });
 
@@ -329,9 +291,9 @@ function register(mainWindow, cookiePath) {
         activeDownloads.delete(downloadId);
         writeLog(`Download finished: id=${downloadId}, code=${code}`);
 
-        if (cancelledIds.has(downloadId)) {
-          cancelledIds.delete(downloadId);
-          resolve({ cancelled: true });
+        const stop = stopped();
+        if (stop) {
+          resolve(stop);
           return;
         }
 
@@ -345,56 +307,53 @@ function register(mainWindow, cookiePath) {
               outputFileSize = fs.statSync(outputFile).size;
             } catch {}
           }
-          mainWindow.webContents.send('download-complete', {
+          send('download-complete', {
             downloadId,
             outputDir: outDir,
             outputFile,
             outputFileHash,
             outputFileSize,
+            skipped: archived && !outputFile,
           });
           resolve({ success: true, outputDir: outDir, outputFile, outputFileHash });
         } else {
           try {
             fs.rmSync(tmpDir, { recursive: true, force: true });
           } catch {}
-          mainWindow.webContents.send('download-error', { downloadId, code });
+          send('download-error', { downloadId, code });
           resolve({ error: `yt-dlp exited with code ${code}` });
         }
       });
     });
   });
 
+  // Stops yt-dlp but keeps the temp folder; starting the same id again resumes it.
+  ipcMain.on('pause-download', (_e, downloadId) => {
+    // Without a process yet, start-download sees the flag before it spawns one.
+    pausedIds.add(downloadId);
+    const entry = activeDownloads.get(downloadId);
+    if (entry) killTree(entry.proc);
+    writeLog(`Download paused: ${downloadId}`);
+  });
+
   ipcMain.on('cancel-download', (_e, downloadId) => {
     const entry = activeDownloads.get(downloadId);
     cancelledIds.add(downloadId);
+    pausedIds.delete(downloadId);
     if (entry) {
-      const { proc, tmpDir } = entry;
-      if (process.platform === 'win32') {
-        try {
-          require('child_process').execSync(`taskkill /F /T /PID ${proc.pid}`, {
-            stdio: 'ignore',
-            timeout: 5000,
-          });
-        } catch {}
-        activeDownloads.delete(downloadId);
-        deleteTmpWithRetry(tmpDir, downloadId, 0);
-      } else {
-        try {
-          proc.kill('SIGTERM');
-        } catch {}
-        setTimeout(() => {
-          if (activeDownloads.has(downloadId)) {
-            try {
-              proc.kill('SIGKILL');
-            } catch {}
-            activeDownloads.delete(downloadId);
-          }
-          deleteTmpWithRetry(tmpDir, downloadId, 0);
-        }, 1000);
-      }
+      killTree(entry.proc);
+      activeDownloads.delete(downloadId);
+      setTimeout(
+        () => deleteTmpWithRetry(entry.tmpDir, downloadId, 0),
+        process.platform === 'win32' ? 0 : 1000
+      );
       writeLog(`Download cancelled: ${downloadId}`);
+    } else if (pausedTmp.has(downloadId)) {
+      deleteTmpWithRetry(pausedTmp.get(downloadId), downloadId, 0);
+      pausedTmp.delete(downloadId);
+      cancelledIds.delete(downloadId);
     }
-    mainWindow.webContents.send('download-cancelled', { downloadId });
+    send('download-cancelled', { downloadId });
   });
 
   ipcMain.on('open-folder', (_e, folderPath) => {
@@ -451,24 +410,23 @@ function moveFromTmp(tmpDir, outDir, downloadId) {
   return moved;
 }
 
-function buildAudioFormatPart(quality, preferOpus = false) {
-  if (preferOpus) {
-    if (!quality || quality === 'best' || quality === '0')
-      return { m4a: 'bestaudio', any: 'bestaudio' };
-    if (quality === '2') return { m4a: 'bestaudio[abr<=320]', any: 'bestaudio[abr<=320]' };
-    if (quality === '5') return { m4a: 'bestaudio[abr<=192]', any: 'bestaudio[abr<=192]' };
-    const kbps = parseInt(quality);
-    if (!isNaN(kbps)) return { m4a: `bestaudio[abr<=${kbps}]`, any: `bestaudio[abr<=${kbps}]` };
-    return { m4a: 'bestaudio', any: 'bestaudio' };
+// Stops running downloads and drops their temp folders, paused ones included, on quit.
+function shutdown() {
+  for (const [id, { proc, tmpDir }] of activeDownloads) {
+    cancelledIds.add(id);
+    killTree(proc);
+    pausedTmp.set(id, tmpDir);
   }
-  if (!quality || quality === 'best' || quality === '0')
-    return { m4a: 'bestaudio[ext=m4a]', any: 'bestaudio' };
-  if (quality === '2') return { m4a: 'bestaudio[ext=m4a][abr<=320]', any: 'bestaudio[abr<=320]' };
-  if (quality === '5') return { m4a: 'bestaudio[ext=m4a][abr<=192]', any: 'bestaudio[abr<=192]' };
-  const kbps = parseInt(quality);
-  if (!isNaN(kbps))
-    return { m4a: `bestaudio[ext=m4a][abr<=${kbps}]`, any: `bestaudio[abr<=${kbps}]` };
-  return { m4a: 'bestaudio[ext=m4a]', any: 'bestaudio' };
+  activeDownloads.clear();
+  for (const dir of pausedTmp.values()) {
+    for (let i = 0; i < 5; i++) {
+      try {
+        fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+        break;
+      } catch {}
+    }
+  }
+  pausedTmp.clear();
 }
 
-module.exports = { register };
+module.exports = { register, shutdown };

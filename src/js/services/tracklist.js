@@ -26,11 +26,14 @@ import {
   isDialogOpen,
 } from '../components/ui.js';
 import { createFilterBar, closeLayer, isLayerOpen } from '../components/filterbar.js';
+import { createDownloadOptions } from '../components/download-options.js';
+import { LIST_DEFAULTS, toRequest, fileExt } from '../lib/download-options.js';
 import { enqueueDownload, enqueuePlaylistGroup } from './queue.js';
+import { storeOptions } from './download.js';
 
 const NEW_SECTION = '\u0000new';
 const AUDIO_FORMATS = ['mp3', 'm4a', 'aac', 'opus', 'flac', 'wav'];
-const VIDEO_FORMATS = ['mp4', 'mkv', 'webm'];
+let listOptions = null;
 const VIEW_KEY = 'jasd.lists.view';
 
 // Lists at or below this render every row; above it only the rows in view are drawn.
@@ -484,26 +487,45 @@ async function saveAsList() {
 
 // ─── Downloading ───
 
-function formatOptions() {
-  const sel = $('tlFormat');
-  const video = t('tl_video');
-  sel.innerHTML =
-    AUDIO_FORMATS.map((f) => `<option value="${f}">${f.toUpperCase()}</option>`).join('') +
-    VIDEO_FORMATS.map(
-      (f) =>
-        `<option value="${f}">${f === 'webm' ? 'WebM' : f.toUpperCase()} · ${escHtml(video)}</option>`
-    ).join('');
-  const prev = S.settings.listFormat;
-  sel.value = [...AUDIO_FORMATS, ...VIDEO_FORMATS].includes(prev) ? prev : 'mp3';
+// The list's own options; earlier versions only stored a file format.
+function initialListOptions() {
+  const saved = S.settings.downloadOptions?.lists;
+  if (saved) return saved;
+  const fmt = S.settings.listFormat;
+  if (!fmt) return LIST_DEFAULTS;
+  return AUDIO_FORMATS.includes(fmt)
+    ? { ...LIST_DEFAULTS, audioFormat: fmt }
+    : { ...LIST_DEFAULTS, mode: 'video', container: fmt };
+}
+
+export function setupListOptions() {
+  listOptions = createDownloadOptions($('tlOptions'), {
+    context: 'list',
+    value: initialListOptions(),
+    base: LIST_DEFAULTS,
+    onChange: (o) => {
+      storeOptions('lists', o);
+      renderOptionsSummary();
+    },
+  });
+  renderOptionsSummary();
+}
+
+function renderOptionsSummary() {
+  const o = listOptions.get();
+  const parts = [fileExt(o) === 'webm' ? 'WebM' : fileExt(o).toUpperCase()];
+  if (o.mode === 'video' && typeof o.videoQuality === 'number') parts.push(`${o.videoQuality}p`);
+  $('tlOptionsSummary').textContent = parts.join(' · ');
 }
 
 async function download(list) {
   let items = list;
   if (!items.length) return;
-  const outputDir = S.settings.outputDir || '';
-  const ext = $('tlFormat').value;
-  const audioOnly = AUDIO_FORMATS.includes(ext);
-  let forceOverwrite = !!S.settings.alwaysOverwrite;
+  const o = listOptions.get();
+  const base = toRequest(o, S.settings);
+  const outputDir = base.outputDir;
+  const ext = fileExt(o);
+  let forceOverwrite = base.forceOverwrite;
 
   if (!forceOverwrite && outputDir) {
     const hits = await Promise.all(
@@ -523,24 +545,14 @@ async function download(list) {
   }
 
   const baseId = `dl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-  const shared = {
-    outputDir,
-    formatId: null,
-    audioOnly,
-    audioFormat: audioOnly ? ext : 'mp3',
-    audioQuality: '0',
-    videoAudioQuality: '0',
-    preferOpus: !!S.settings.preferOpus,
-    embedThumbnail: $('chkThumb')?.checked ?? true,
-    addMetadata: $('chkMeta')?.checked ?? true,
-    writeSubs: false,
-    rateLimit: null,
-    playlistItems: null,
-    container: audioOnly ? 'mp4' : ext,
-    forceOverwrite,
-    noCheckCertificate: !!S.settings.noCheckCertificate,
-    proxy: S.settings.proxy || '',
-  };
+  const shared = { ...base, forceOverwrite, playlistItems: null };
+  // The list knows artist, title, album and year better than the video does.
+  const meta = (tr) => ({
+    artist: tr.artist || '',
+    title: tr.title || '',
+    album: tr.album || '',
+    date: tr.year || '',
+  });
   const item = (tr, id, parentId) => ({
     id,
     ...(parentId ? { parentId } : {}),
@@ -557,6 +569,7 @@ async function download(list) {
       url: `ytsearch1:${searchQuery(tr)}`,
       search: searchQuery(tr),
       customFilename: trackFilename(tr),
+      meta: meta(tr),
       downloadId: id,
     },
   });
@@ -849,17 +862,8 @@ export function setupTrackList() {
     if (isNew) $('tlNewSection').focus();
   });
 
-  formatOptions();
-  $('tlFormat').addEventListener('change', (e) => {
-    S.settings.listFormat = e.target.value;
-    window.api.saveSettings({ listFormat: e.target.value });
-  });
-  document.addEventListener('jasd:lang', () => {
-    const keep = $('tlFormat').value;
-    formatOptions();
-    $('tlFormat').value = keep;
-    render();
-  });
+  $('btnTlOptions').onclick = () => openDialog($('tlOptionsDialog'));
+  document.addEventListener('jasd:lang', render);
 
   $('btnTlDownload').onclick = () => {
     const items = selectedTracks();
