@@ -275,4 +275,11 @@
   label_minimize_tray: 'ย่อไปที่ถาดระบบ',
   tray_show: 'แสดง JASD',
   tray_quit: 'ออก',
+  queue_search: 'ค้นหารายการดาวน์โหลด',
+  qf_all: 'ทั้งหมด',
+  qf_active: 'กำลังทำงาน',
+  qf_paused: 'หยุดชั่วคราว',
+  qf_done: 'เสร็จแล้ว',
+  qf_failed: 'ล้มเหลว',
+  queue_no_match: 'ไม่มีรายการดาวน์โหลดที่ตรงกัน',
 };

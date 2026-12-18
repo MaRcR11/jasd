@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimer til meddelelsesområdet',
   tray_show: 'Vis JASD',
   tray_quit: 'Afslut',
+  queue_search: 'Søg i downloads',
+  qf_all: 'Alle',
+  qf_active: 'Aktive',
+  qf_paused: 'På pause',
+  qf_done: 'Færdige',
+  qf_failed: 'Mislykkede',
+  queue_no_match: 'Ingen downloads passer',
 };

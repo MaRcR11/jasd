@@ -276,4 +276,11 @@
   label_minimize_tray: 'Perkecil ke baki sistem',
   tray_show: 'Tampilkan JASD',
   tray_quit: 'Keluar',
+  queue_search: 'Cari unduhan',
+  qf_all: 'Semua',
+  qf_active: 'Aktif',
+  qf_paused: 'Dijeda',
+  qf_done: 'Selesai',
+  qf_failed: 'Gagal',
+  queue_no_match: 'Tidak ada unduhan yang cocok',
 };

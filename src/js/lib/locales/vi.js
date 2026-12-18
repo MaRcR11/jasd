@@ -275,4 +275,11 @@
   label_minimize_tray: 'Thu nhỏ xuống khay hệ thống',
   tray_show: 'Hiện JASD',
   tray_quit: 'Thoát',
+  queue_search: 'Tìm bản tải xuống',
+  qf_all: 'Tất cả',
+  qf_active: 'Đang chạy',
+  qf_paused: 'Tạm dừng',
+  qf_done: 'Xong',
+  qf_failed: 'Thất bại',
+  queue_no_match: 'Không có bản tải xuống phù hợp',
 };

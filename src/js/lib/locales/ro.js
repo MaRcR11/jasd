@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimizează în zona de notificare',
   tray_show: 'Afișează JASD',
   tray_quit: 'Ieșire',
+  queue_search: 'Caută descărcări',
+  qf_all: 'Toate',
+  qf_active: 'Active',
+  qf_paused: 'În pauză',
+  qf_done: 'Gata',
+  qf_failed: 'Eșuate',
+  queue_no_match: 'Nicio descărcare nu se potrivește',
 };

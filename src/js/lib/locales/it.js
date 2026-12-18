@@ -276,4 +276,11 @@
   label_minimize_tray: 'Riduci nell’area di notifica',
   tray_show: 'Mostra JASD',
   tray_quit: 'Esci',
+  queue_search: 'Cerca download',
+  qf_all: 'Tutti',
+  qf_active: 'Attivi',
+  qf_paused: 'In pausa',
+  qf_done: 'Completati',
+  qf_failed: 'Non riusciti',
+  queue_no_match: 'Nessun download corrisponde',
 };

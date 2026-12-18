@@ -276,4 +276,11 @@
   label_minimize_tray: 'Сворачивать в трей',
   tray_show: 'Показать JASD',
   tray_quit: 'Выход',
+  queue_search: 'Поиск загрузок',
+  qf_all: 'Все',
+  qf_active: 'Активные',
+  qf_paused: 'На паузе',
+  qf_done: 'Готово',
+  qf_failed: 'С ошибкой',
+  queue_no_match: 'Нет подходящих загрузок',
 };

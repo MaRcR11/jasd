@@ -564,6 +564,12 @@
   .qi-child {
     @apply ps-8;
   }
+  .qi-group.filter-open > .qi-children {
+    @apply block;
+  }
+  .qi-group.filter-open .qi-expand {
+    @apply hidden;
+  }
   .qi-group.open .qi-expand svg {
     @apply rotate-180;
   }

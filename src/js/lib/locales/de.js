@@ -277,4 +277,11 @@
   label_minimize_tray: 'In den Infobereich minimieren',
   tray_show: 'JASD anzeigen',
   tray_quit: 'Beenden',
+  queue_search: 'Downloads durchsuchen',
+  qf_all: 'Alle',
+  qf_active: 'Aktiv',
+  qf_paused: 'Pausiert',
+  qf_done: 'Fertig',
+  qf_failed: 'Fehlgeschlagen',
+  queue_no_match: 'Keine passenden Downloads',
 };

@@ -276,4 +276,11 @@
   label_minimize_tray: 'Згортати в трей',
   tray_show: 'Показати JASD',
   tray_quit: 'Вийти',
+  queue_search: 'Пошук завантажень',
+  qf_all: 'Усі',
+  qf_active: 'Активні',
+  qf_paused: 'Призупинені',
+  qf_done: 'Готові',
+  qf_failed: 'З помилкою',
+  queue_no_match: 'Немає відповідних завантажень',
 };

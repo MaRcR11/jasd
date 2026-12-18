@@ -275,4 +275,11 @@
   label_minimize_tray: '트레이로 최소화',
   tray_show: 'JASD 표시',
   tray_quit: '종료',
+  queue_search: '다운로드 검색',
+  qf_all: '전체',
+  qf_active: '진행 중',
+  qf_paused: '일시 정지',
+  qf_done: '완료',
+  qf_failed: '실패',
+  queue_no_match: '일치하는 다운로드가 없습니다',
 };

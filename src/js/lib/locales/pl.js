@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimalizuj do zasobnika',
   tray_show: 'Pokaż JASD',
   tray_quit: 'Zakończ',
+  queue_search: 'Szukaj pobrań',
+  qf_all: 'Wszystkie',
+  qf_active: 'Aktywne',
+  qf_paused: 'Wstrzymane',
+  qf_done: 'Gotowe',
+  qf_failed: 'Nieudane',
+  queue_no_match: 'Brak pasujących pobrań',
 };

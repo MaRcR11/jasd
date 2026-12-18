@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimalizovať do oblasti oznámení',
   tray_show: 'Zobraziť JASD',
   tray_quit: 'Ukončiť',
+  queue_search: 'Hľadať sťahovania',
+  qf_all: 'Všetky',
+  qf_active: 'Aktívne',
+  qf_paused: 'Pozastavené',
+  qf_done: 'Hotové',
+  qf_failed: 'Neúspešné',
+  queue_no_match: 'Žiadne sťahovania nezodpovedajú',
 };

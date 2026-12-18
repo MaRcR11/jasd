@@ -276,4 +276,11 @@
   label_minimize_tray: 'Minimera till systemfältet',
   tray_show: 'Visa JASD',
   tray_quit: 'Avsluta',
+  queue_search: 'Sök nedladdningar',
+  qf_all: 'Alla',
+  qf_active: 'Aktiva',
+  qf_paused: 'Pausade',
+  qf_done: 'Klara',
+  qf_failed: 'Misslyckade',
+  queue_no_match: 'Inga nedladdningar matchar',
 };

@@ -276,4 +276,11 @@
   label_minimize_tray: 'Pienennä ilmaisinalueelle',
   tray_show: 'Näytä JASD',
   tray_quit: 'Lopeta',
+  queue_search: 'Hae latauksia',
+  qf_all: 'Kaikki',
+  qf_active: 'Käynnissä',
+  qf_paused: 'Tauolla',
+  qf_done: 'Valmiit',
+  qf_failed: 'Epäonnistuneet',
+  queue_no_match: 'Ei vastaavia latauksia',
 };

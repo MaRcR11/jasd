@@ -276,4 +276,11 @@
   label_minimize_tray: 'Kicsinyítés a tálcára',
   tray_show: 'JASD megjelenítése',
   tray_quit: 'Kilépés',
+  queue_search: 'Letöltések keresése',
+  qf_all: 'Összes',
+  qf_active: 'Aktív',
+  qf_paused: 'Szüneteltetve',
+  qf_done: 'Kész',
+  qf_failed: 'Sikertelen',
+  queue_no_match: 'Nincs egyező letöltés',
 };

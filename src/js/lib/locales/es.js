@@ -275,4 +275,11 @@
   label_minimize_tray: 'Minimizar a la bandeja',
   tray_show: 'Mostrar JASD',
   tray_quit: 'Salir',
+  queue_search: 'Buscar descargas',
+  qf_all: 'Todas',
+  qf_active: 'Activas',
+  qf_paused: 'En pausa',
+  qf_done: 'Listas',
+  qf_failed: 'Fallidas',
+  queue_no_match: 'Ninguna descarga coincide',
 };

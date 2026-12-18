@@ -277,4 +277,11 @@
   label_minimize_tray: 'Minimaliseren naar het systeemvak',
   tray_show: 'JASD tonen',
   tray_quit: 'Afsluiten',
+  queue_search: 'Downloads zoeken',
+  qf_all: 'Alle',
+  qf_active: 'Actief',
+  qf_paused: 'Gepauzeerd',
+  qf_done: 'Klaar',
+  qf_failed: 'Mislukt',
+  queue_no_match: 'Geen downloads gevonden',
 };

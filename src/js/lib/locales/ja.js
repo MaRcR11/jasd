@@ -276,4 +276,11 @@
   label_minimize_tray: 'トレイに最小化',
   tray_show: 'JASD を表示',
   tray_quit: '終了',
+  queue_search: 'ダウンロードを検索',
+  qf_all: 'すべて',
+  qf_active: '進行中',
+  qf_paused: '一時停止',
+  qf_done: '完了',
+  qf_failed: '失敗',
+  queue_no_match: '一致するダウンロードはありません',
 };

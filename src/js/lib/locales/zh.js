@@ -275,4 +275,11 @@
   label_minimize_tray: '最小化到托盘',
   tray_show: '显示 JASD',
   tray_quit: '退出',
+  queue_search: '搜索下载',
+  qf_all: '全部',
+  qf_active: '进行中',
+  qf_paused: '已暂停',
+  qf_done: '已完成',
+  qf_failed: '失败',
+  queue_no_match: '没有匹配的下载',
 };
