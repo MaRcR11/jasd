@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Opdatering mislykkedes: {e}',
   ytdlp_busy: 'Vent til downloadene er færdige.',
   update_err_verify: 'filen passer ikke til udgivelsen. Prøv igen senere.',
+  url_skipped: '{n} poster er ikke links og blev sprunget over',
+  batch_title: '{n} links',
+  batch_failed: '{n} links kunne ikke indlæses',
+  pl_count: '{n} videoer',
+  drop_hint: 'Slip links for at downloade',
+  drop_no_links: 'Ingen links fundet i det, der blev sluppet',
+  label_fetch_on_paste: 'Hent links ved indsæt',
 };

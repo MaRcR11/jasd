@@ -17,6 +17,8 @@ export function applySettings() {
   if (chkUpdEl) chkUpdEl.checked = S.settings.checkForUpdates !== false;
   const chkOpus = document.getElementById('chkPreferOpus');
   if (chkOpus) chkOpus.checked = !!S.settings.preferOpus;
+  const chkPaste = document.getElementById('chkFetchOnPaste');
+  if (chkPaste) chkPaste.checked = S.settings.fetchOnPaste !== false;
   const chkCache = document.getElementById('chkCacheBinPath');
   if (chkCache) chkCache.checked = !!S.settings.cacheBinPath;
   const chkNoCert = document.getElementById('chkNoCheckCertificate');
@@ -359,6 +361,10 @@ export function setupSettingsListeners() {
     });
   }
 
+  document
+    .getElementById('chkFetchOnPaste')
+    ?.addEventListener('change', (e) => saveSetting('fetchOnPaste', e.target.checked));
+
   const chkOpus = document.getElementById('chkPreferOpus');
   if (chkOpus) {
     chkOpus.addEventListener('change', async (e) => {
@@ -480,6 +486,7 @@ export function setupSettingsListeners() {
       outputDir: S._downloadsDir || '',
       alwaysOverwrite: false,
       preferOpus: false,
+      fetchOnPaste: true,
       noCheckCertificate: false,
       proxy: '',
       maxConcurrent: 1,

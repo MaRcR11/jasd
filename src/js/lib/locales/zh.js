@@ -264,4 +264,11 @@
   ytdlp_update_failed: '更新失败：{e}',
   ytdlp_busy: '请等待下载完成。',
   update_err_verify: '文件与发布版本不一致，请稍后再试。',
+  url_skipped: '{n} 项不是链接，已跳过',
+  batch_title: '{n} 个链接',
+  batch_failed: '{n} 个链接无法加载',
+  pl_count: '{n} 个视频',
+  drop_hint: '拖放链接以下载',
+  drop_no_links: '拖放的内容中没有找到链接',
+  label_fetch_on_paste: '粘贴时获取链接',
 };

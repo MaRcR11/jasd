@@ -405,6 +405,18 @@
     @apply border-border bg-card text-card-foreground rounded-xl border shadow-sm;
   }
 
+  /* ─── Drop zone for links ─────────────────────────────────────────── */
+  .drop-zone {
+    @apply bg-background/70 fixed inset-0 z-50 flex items-center justify-center p-6 backdrop-blur-sm;
+    top: calc(var(--tby) + env(titlebar-area-height, var(--tbh)));
+  }
+  .drop-zone[hidden] {
+    display: none;
+  }
+  .drop-zone-inner {
+    @apply border-primary text-foreground pointer-events-none flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed;
+  }
+
   /* ─── Progress ───────────────────────────────────────────────────── */
   .progress {
     @apply bg-muted h-2 w-full overflow-hidden rounded-full;

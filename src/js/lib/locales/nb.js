@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Oppdatering mislyktes: {e}',
   ytdlp_busy: 'Vent til nedlastingene er ferdige.',
   update_err_verify: 'filen samsvarer ikke med utgivelsen. Prøv igjen senere.',
+  url_skipped: '{n} oppføringer er ikke lenker og ble hoppet over',
+  batch_title: '{n} lenker',
+  batch_failed: '{n} lenker kunne ikke lastes inn',
+  pl_count: '{n} videoer',
+  drop_hint: 'Slipp lenker for å laste ned',
+  drop_no_links: 'Fant ingen lenker i det som ble sluppet',
+  label_fetch_on_paste: 'Hent lenker ved innliming',
 };

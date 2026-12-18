@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Aktualizácia zlyhala: {e}',
   ytdlp_busy: 'Počkajte, kým sa sťahovanie skončí.',
   update_err_verify: 'súbor nezodpovedá vydaniu. Skúste to neskôr.',
+  url_skipped: 'Preskočené položky, ktoré nie sú odkazy: {n}',
+  batch_title: 'Odkazy: {n}',
+  batch_failed: 'Nepodarilo sa načítať odkazy: {n}',
+  pl_count: 'Videá: {n}',
+  drop_hint: 'Pretiahnite odkazy na stiahnutie',
+  drop_no_links: 'V pretiahnutom obsahu sa nenašli odkazy',
+  label_fetch_on_paste: 'Načítať odkazy pri vložení',
 };

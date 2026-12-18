@@ -264,4 +264,11 @@
   ytdlp_update_failed: 'Cập nhật thất bại: {e}',
   ytdlp_busy: 'Hãy đợi tải xuống xong.',
   update_err_verify: 'tệp không khớp với bản phát hành. Hãy thử lại sau.',
+  url_skipped: 'Đã bỏ qua {n} mục không phải liên kết',
+  batch_title: '{n} liên kết',
+  batch_failed: 'Không thể tải {n} liên kết',
+  pl_count: '{n} video',
+  drop_hint: 'Thả liên kết để tải xuống',
+  drop_no_links: 'Không tìm thấy liên kết trong nội dung đã thả',
+  label_fetch_on_paste: 'Lấy liên kết khi dán',
 };

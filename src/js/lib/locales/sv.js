@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Uppdateringen misslyckades: {e}',
   ytdlp_busy: 'Vänta tills nedladdningarna är klara.',
   update_err_verify: 'filen stämmer inte med versionen. Försök senare.',
+  url_skipped: '{n} poster är inga länkar och hoppades över',
+  batch_title: '{n} länkar',
+  batch_failed: '{n} länkar kunde inte läsas in',
+  pl_count: '{n} videor',
+  drop_hint: 'Släpp länkar för att ladda ner',
+  drop_no_links: 'Inga länkar hittades i det som släpptes',
+  label_fetch_on_paste: 'Hämta länkar när du klistrar in',
 };

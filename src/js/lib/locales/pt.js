@@ -264,4 +264,11 @@
   ytdlp_update_failed: 'A atualização falhou: {e}',
   ytdlp_busy: 'Aguarde até as transferências terminarem.',
   update_err_verify: 'o ficheiro não corresponde à versão publicada. Tente mais tarde.',
+  url_skipped: '{n} entradas não são ligações e foram ignoradas',
+  batch_title: '{n} ligações',
+  batch_failed: 'Não foi possível carregar {n} ligações',
+  pl_count: '{n} vídeos',
+  drop_hint: 'Largue ligações para transferir',
+  drop_no_links: 'Nenhuma ligação encontrada no que foi largado',
+  label_fetch_on_paste: 'Carregar ligações ao colar',
 };

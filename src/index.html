@@ -572,6 +572,14 @@
                         </label>
                       </div>
                       <div class="setting-row">
+                        <span class="setting-label" data-i18n="label_fetch_on_paste"
+                          >Fetch links on paste</span
+                        >
+                        <label class="switch">
+                          <input type="checkbox" id="chkFetchOnPaste" /><span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="setting-row">
                         <span class="setting-label" data-i18n="label_prefer_opus"
                           >Prefer Opus Audio</span
                         >
@@ -994,6 +1002,27 @@
     </div>
 
     <!-- Active download -->
+    <div class="drop-zone" id="dropZone" hidden>
+      <div class="drop-zone-inner">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-link h-8 w-8"
+          aria-hidden="true"
+        >
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span class="text-sm font-medium" data-i18n="drop_hint">Drop links to download</span>
+      </div>
+    </div>
     <div
       class="bg-card border-border fixed end-6 bottom-6 z-40 w-72 rounded-xl border p-4 shadow-lg"
       id="dlOverlay"

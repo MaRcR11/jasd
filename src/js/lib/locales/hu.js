@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'A frissítés sikertelen: {e}',
   ytdlp_busy: 'Várd meg, amíg a letöltések befejeződnek.',
   update_err_verify: 'a fájl nem egyezik a kiadással. Próbáld később.',
+  url_skipped: '{n} bejegyzés nem hivatkozás, ezeket kihagytuk',
+  batch_title: '{n} hivatkozás',
+  batch_failed: '{n} hivatkozást nem sikerült betölteni',
+  pl_count: '{n} videó',
+  drop_hint: 'Húzd ide a letöltendő hivatkozásokat',
+  drop_no_links: 'Nem található hivatkozás a behúzott tartalomban',
+  label_fetch_on_paste: 'Hivatkozások betöltése beillesztéskor',
 };

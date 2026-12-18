@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Aggiornamento non riuscito: {e}',
   ytdlp_busy: 'Attendi la fine dei download.',
   update_err_verify: 'il file non corrisponde alla versione pubblicata. Riprova più tardi.',
+  url_skipped: '{n} voci non sono link e sono state saltate',
+  batch_title: '{n} link',
+  batch_failed: 'Impossibile caricare {n} link',
+  pl_count: '{n} video',
+  drop_hint: 'Rilascia i link da scaricare',
+  drop_no_links: 'Nessun link trovato in ciò che hai rilasciato',
+  label_fetch_on_paste: 'Carica i link quando incolli',
 };

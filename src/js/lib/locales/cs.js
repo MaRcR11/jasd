@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Aktualizace selhala: {e}',
   ytdlp_busy: 'Počkejte, až stahování skončí.',
   update_err_verify: 'soubor neodpovídá vydání. Zkuste to později.',
+  url_skipped: 'Přeskočeno položek, které nejsou odkazy: {n}',
+  batch_title: 'Odkazy: {n}',
+  batch_failed: 'Nepodařilo se načíst odkazy: {n}',
+  pl_count: 'Videa: {n}',
+  drop_hint: 'Přetáhněte odkazy ke stažení',
+  drop_no_links: 'V přetaženém obsahu nebyly nalezeny odkazy',
+  label_fetch_on_paste: 'Načíst odkazy při vložení',
 };

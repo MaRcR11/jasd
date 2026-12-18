@@ -154,6 +154,36 @@ export function normalizeUrl(input) {
   }
 }
 
+// Every link in pasted or dropped text, normalized and without duplicates. Words that are no
+// link are counted, so the page can say how many were skipped.
+export function splitUrls(text) {
+  const urls = [];
+  let invalid = 0;
+  let firstError = null;
+  for (const word of String(text ?? '').split(/[\s<>"']+/)) {
+    if (!word) continue;
+    const r = normalizeUrl(word.replace(/[),.;]+$/, ''));
+    if (r.url) {
+      if (!urls.includes(r.url)) urls.push(r.url);
+    } else {
+      invalid++;
+      firstError = firstError || r.error;
+    }
+  }
+  return { urls, invalid, error: urls.length ? null : firstError || 'url_empty' };
+}
+
+// Links from a dropped text, .url (Windows shortcut), .webloc or .m3u file.
+export function urlsFromFile(name, text) {
+  const s = String(text ?? '');
+  if (/\.url$/i.test(name)) return s.match(/^URL=(.+)$/im)?.[1].trim() || '';
+  if (/\.webloc$/i.test(name)) return s.match(/<string>([^<]+)<\/string>/)?.[1] || '';
+  return s
+    .split(/\r?\n/)
+    .filter((l) => !l.trim().startsWith('#'))
+    .join('\n');
+}
+
 // Height of a format such as "1920x1080" or "1080p"; null for audio only formats.
 export function formatHeightOf(f) {
   if (!f || !f.vcodec || f.vcodec === 'none') return null;

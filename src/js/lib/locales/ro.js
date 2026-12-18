@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Actualizarea a eșuat: {e}',
   ytdlp_busy: 'Așteaptă să se termine descărcările.',
   update_err_verify: 'fișierul nu corespunde versiunii. Încearcă mai târziu.',
+  url_skipped: '{n} intrări nu sunt linkuri și au fost omise',
+  batch_title: '{n} linkuri',
+  batch_failed: '{n} linkuri nu au putut fi încărcate',
+  pl_count: '{n} videoclipuri',
+  drop_hint: 'Plasează linkuri pentru descărcare',
+  drop_no_links: 'Nu s-au găsit linkuri în ce ai plasat',
+  label_fetch_on_paste: 'Încarcă linkurile la lipire',
 };

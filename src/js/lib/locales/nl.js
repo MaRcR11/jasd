@@ -266,4 +266,11 @@
   ytdlp_update_failed: 'Bijwerken mislukt: {e}',
   ytdlp_busy: 'Wacht tot de downloads klaar zijn.',
   update_err_verify: 'het bestand komt niet overeen met de release. Probeer het later opnieuw.',
+  url_skipped: '{n} items zijn geen links en zijn overgeslagen',
+  batch_title: '{n} links',
+  batch_failed: '{n} links konden niet worden geladen',
+  pl_count: '{n} video’s',
+  drop_hint: 'Zet links neer om te downloaden',
+  drop_no_links: 'Geen links gevonden in wat is neergezet',
+  label_fetch_on_paste: 'Links ophalen bij plakken',
 };

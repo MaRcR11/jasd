@@ -264,4 +264,11 @@
   ytdlp_update_failed: '업데이트 실패: {e}',
   ytdlp_busy: '다운로드가 끝날 때까지 기다리세요.',
   update_err_verify: '파일이 릴리스와 일치하지 않습니다. 나중에 다시 시도하세요.',
+  url_skipped: '링크가 아닌 항목 {n}개를 건너뛰었습니다',
+  batch_title: '링크 {n}개',
+  batch_failed: '링크 {n}개를 불러올 수 없습니다',
+  pl_count: '동영상 {n}개',
+  drop_hint: '다운로드할 링크를 놓으세요',
+  drop_no_links: '놓은 항목에서 링크를 찾지 못했습니다',
+  label_fetch_on_paste: '붙여넣을 때 링크 가져오기',
 };

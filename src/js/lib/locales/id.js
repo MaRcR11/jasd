@@ -265,4 +265,11 @@
   ytdlp_update_failed: 'Gagal memperbarui: {e}',
   ytdlp_busy: 'Tunggu sampai unduhan selesai.',
   update_err_verify: 'berkas tidak cocok dengan rilis. Coba lagi nanti.',
+  url_skipped: '{n} entri bukan tautan dan dilewati',
+  batch_title: '{n} tautan',
+  batch_failed: '{n} tautan tidak dapat dimuat',
+  pl_count: '{n} video',
+  drop_hint: 'Letakkan tautan untuk diunduh',
+  drop_no_links: 'Tidak ada tautan dalam yang diletakkan',
+  label_fetch_on_paste: 'Ambil tautan saat menempel',
 };

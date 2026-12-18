@@ -18,6 +18,7 @@ import {
   handleCancelActive,
   wireDownloadEvents,
   setupDownloadOptions,
+  pasteFromClipboard,
 } from './services/download.js';
 import {
   applySettings,
@@ -103,15 +104,7 @@ function setupListeners() {
     });
   });
 
-  document.getElementById('btnPaste').onclick = async () => {
-    try {
-      const txt = await navigator.clipboard.readText();
-      if (!txt) return;
-      const input = document.getElementById('urlInput');
-      input.value = txt.trim();
-      input.dispatchEvent(new Event('input'));
-    } catch {}
-  };
+  document.getElementById('btnPaste').onclick = pasteFromClipboard;
   document.getElementById('btnFetch').onclick = fetchInfo;
   document.getElementById('urlInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') fetchInfo();

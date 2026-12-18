@@ -264,4 +264,11 @@
   ytdlp_update_failed: 'فشل التحديث: {e}',
   ytdlp_busy: 'انتظر حتى تنتهي التنزيلات.',
   update_err_verify: 'الملف لا يطابق الإصدار. حاول لاحقًا.',
+  url_skipped: 'تم تخطي {n} من الإدخالات لأنها ليست روابط',
+  batch_title: '{n} روابط',
+  batch_failed: 'تعذر تحميل {n} روابط',
+  pl_count: '{n} فيديو',
+  drop_hint: 'أفلت الروابط للتنزيل',
+  drop_no_links: 'لم يتم العثور على روابط فيما تم إفلاته',
+  label_fetch_on_paste: 'جلب الروابط عند اللصق',
 };
