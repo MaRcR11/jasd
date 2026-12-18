@@ -4,14 +4,21 @@
  *
  *   npm run demo:video                → dist/demo.mp4
  *   DEMO_OUT=path/to/file.mp4 npm run demo:video
- *   DEMO_SCALE=1.5 npm run demo:video → smaller video (default 2)
+ *   DEMO_SCALE=1.5 npm run demo:video → smaller video (default 2, 2560×1600)
+ *   DEMO_FPS=30 / DEMO_CRF=20         → frame rate (60) and quality (16, lower is better)
+ *   DEMO_COOKIES=none | path          → cookies for YouTube (default: the installed JASD's)
  *
  * It starts JASD with a fresh profile in a temporary folder, plays a fixed scene with a drawn
- * cursor and real mouse and keyboard input, and pipes the window's frames into ffmpeg. The
- * downloads are real (short videos and three classical pieces), so it needs a network
+ * cursor and real mouse and keyboard input, and records the window with the system's window
+ * capture. The downloads are real (a short video and a track list), so it needs a network
  * connection, yt-dlp and ffmpeg on PATH. Everything it downloads is deleted at the end.
  *
- * The window must stay on screen while it records (about a minute).
+ * YouTube asks many downloads in a row to sign in; the cookies of the installed JASD
+ * (Settings, Cookies) prevent that. They are copied into the temporary profile and deleted
+ * with it.
+ *
+ * The window must fit on the screen at the chosen scale and must not be minimized while it
+ * records (a few minutes). Keep the mouse off it: the capture shows the real cursor too.
  */
 
 const { app } = require('electron');
@@ -23,15 +30,27 @@ const { spawn } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(process.env.DEMO_OUT || path.join(ROOT, 'dist', 'demo.mp4'));
 const SCALE = Number(process.env.DEMO_SCALE) || 2;
-const FPS = 30;
+const FPS = Number(process.env.DEMO_FPS) || 60;
+const BITRATE = 50e6;
+const CRF = Number(process.env.DEMO_CRF) || 16;
 const WIDTH = 1280;
 const HEIGHT = 800;
 
 const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
-const TRACKS = `### Classical ###
-Erik Satie - Gymnopédie No. 1 (1888)
-Claude Debussy - Clair de Lune (1905)
-Johann Sebastian Bach - Cello Suite No. 1 Prelude (1720)
+const TRACKS = `### Electronic ###
+Digitalism - Blitz
+Error Error - Your Everlasting Breath (Paul Kalkbrenner Remix)
+Paul Kalkbrenner - Schmökelung (2008)
+Paul Kalkbrenner - The Grouch (2008)
+Paul Kalkbrenner - Since 77 (2008)
+Paul Kalkbrenner - Zeit
+Paul Kalkbrenner - Böxig Leise (2008)
+
+### Classics ###
+Culture Beat - Mr. Vain (1993)
+Torch - Wir waren mal Stars (2000)
+Falco - Ganz Wien (1981)
+The Notorious B.I.G. - Playa Hater (1997)
 `;
 
 app.commandLine.appendSwitch('force-device-scale-factor', String(SCALE));
@@ -59,6 +78,14 @@ fs.writeFileSync(
     windowHeight: HEIGHT,
   })
 );
+const cookies =
+  process.env.DEMO_COOKIES === 'none'
+    ? null
+    : process.env.DEMO_COOKIES || path.join(app.getPath('appData'), 'JASD', 'cookies.txt');
+if (cookies && fs.existsSync(cookies)) {
+  fs.copyFileSync(cookies, path.join(profile, 'cookies.txt'));
+  console.log(`Using cookies from ${cookies}`);
+}
 app.setPath('userData', profile);
 const { version } = require(path.join(ROOT, 'package.json'));
 app.getVersion = () => version;
@@ -67,107 +94,97 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ─── Recording ───
 
-function startRecorder(wc) {
-  let frame = null;
-  let size = null;
-  let ffmpeg = null;
-  let written = 0;
-  let t0 = 0;
-  let timer = null;
-  let closed = null;
-  let pausedAt = 0;
-
-  wc.beginFrameSubscription(false, (image) => {
-    frame = image;
-    if (!size) begin(image.getSize());
+const run = (args) =>
+  new Promise((resolve, reject) => {
+    const p = spawn('ffmpeg', args, { stdio: ['ignore', 'inherit', 'inherit'] });
+    p.on('error', reject);
+    p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}`))));
   });
 
-  function begin({ width, height }) {
-    size = { width: width - (width % 2), height: height - (height % 2) };
-    fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    ffmpeg = spawn(
-      'ffmpeg',
-      [
-        '-y',
-        '-loglevel',
-        'error',
-        '-f',
-        'rawvideo',
-        '-pix_fmt',
-        'bgra',
-        '-s',
-        `${size.width}x${size.height}`,
-        '-r',
-        String(FPS),
-        '-i',
-        '-',
-        '-c:v',
-        'libx264',
-        '-preset',
-        'veryfast',
-        '-crf',
-        '24',
-        '-pix_fmt',
-        'yuv420p',
-        '-movflags',
-        '+faststart',
-        OUT,
-      ],
-      { stdio: ['pipe', 'inherit', 'inherit'] }
-    );
-    closed = new Promise((r) => ffmpeg.on('close', r));
-    t0 = Date.now();
-    // Frames are written by the clock, so the video keeps real time even when the page does
-    // not repaint.
-    timer = setInterval(
-      () => {
-        if (pausedAt) return;
-        const due = Math.floor(((Date.now() - t0) * FPS) / 1000);
-        if (written >= due) return;
-        const img = sameSize(frame) ? frame : frame.resize(size);
-        const buf = img.toBitmap().subarray(0, size.width * size.height * 4);
-        while (written < due) {
-          ffmpeg.stdin.write(buf);
-          written++;
-        }
-      },
-      1000 / FPS / 2
-    );
-  }
+// The system's window capture (the one screen recorders use) at 60 frames, with the real
+// window buttons, recorded by Chromium's hardware encoder. The page hands over the recorded
+// chunks every second; a jump cut pauses the recorder.
+function startRecorder(win) {
+  const wc = win.webContents;
+  let file = null;
+  let fd = null;
+  let poll = null;
+  let draining = Promise.resolve();
 
-  const sameSize = (img) => {
-    const s = img.getSize();
-    return s.width === size.width && s.height === size.height;
-  };
+  const drain = () =>
+    (draining = draining.then(async () => {
+      const b64 = await wc.executeJavaScript(`(async () => {
+        const parts = window.__rec.chunks.splice(0);
+        if (!parts.length) return '';
+        const buf = new Uint8Array(await new Blob(parts).arrayBuffer());
+        let s = '';
+        for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        return btoa(s);
+      })()`);
+      if (b64) fs.writeSync(fd, Buffer.from(b64, 'base64'));
+    }));
 
   return {
-    ready: async () => {
-      while (!size) await wait(50);
+    start: async () => {
+      const width = Math.round(WIDTH * SCALE);
+      const height = Math.round(HEIGHT * SCALE);
+      const mime = await wc.executeJavaScript(`(async () => {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: {
+          chromeMediaSource: 'desktop', chromeMediaSourceId: ${JSON.stringify(win.getMediaSourceId())},
+          minWidth: ${width}, maxWidth: ${width}, minHeight: ${height}, maxHeight: ${height},
+          minFrameRate: ${FPS}, maxFrameRate: ${FPS} } } });
+        const mimeType = ['video/mp4;codecs=avc1.640034', 'video/webm;codecs=h264', 'video/webm;codecs=vp9']
+          .find((t) => MediaRecorder.isTypeSupported(t));
+        const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: ${BITRATE} });
+        rec.chunks = [];
+        rec.ondataavailable = (e) => e.data.size && rec.chunks.push(e.data);
+        window.__rec = rec;
+        rec.start(500);
+        return mimeType;
+      })()`);
+      file = path.join(work, mime.includes('mp4') ? 'capture.mp4' : 'capture.webm');
+      fd = fs.openSync(file, 'w');
+      poll = setInterval(drain, 1000);
     },
     // A jump cut: records keepMs of the wait, then leaves out the rest of it.
     cut: async (promise, keepMs) => {
       await Promise.race([promise, wait(keepMs)]);
-      pausedAt = Date.now();
+      await wc.executeJavaScript('window.__rec.pause()');
       const result = await promise;
-      await wait(150);
-      t0 += Date.now() - pausedAt;
-      pausedAt = 0;
+      await wait(400);
+      await wc.executeJavaScript('window.__rec.resume()');
       return result;
     },
     stop: async () => {
-      clearInterval(timer);
-      wc.endFrameSubscription();
-      if (!ffmpeg) return;
-      ffmpeg.stdin.end();
-      await closed;
+      clearInterval(poll);
+      if (!fd) return null;
+      await wc.executeJavaScript(`new Promise((r) => {
+        window.__rec.onstop = r;
+        window.__rec.stop();
+        window.__rec.stream.getTracks().forEach((t) => t.stop());
+      })`);
+      await drain();
+      fs.closeSync(fd);
+      return file;
     },
   };
 }
 
+// The capture has a varying frame rate and a high bitrate; this makes an even 60 frames with
+// a slow preset and a low CRF, so text stays sharp at a small size.
+async function encode(file) {
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  await run([
+    ...['-y', '-loglevel', 'error', '-i', file, '-vf', `fps=${FPS},format=yuv420p`],
+    ...['-c:v', 'libx264', '-preset', 'slow', '-crf', String(CRF), '-tune', 'animation'],
+    ...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'],
+    ...['-movflags', '+faststart', OUT],
+  ]);
+}
+
 // ─── Cursor and input ───
 
-// A drawn cursor (screen captures leave the real one out) and the window buttons, which the
-// system draws outside the page.
+// A drawn cursor that glides and shows clicks; the real one would jump.
 const STAGE_JS = `(() => {
   if (window.__demo) return;
   const c = document.createElement('div');
@@ -175,11 +192,6 @@ const STAGE_JS = `(() => {
   Object.assign(c.style, { position: 'fixed', left: '-5px', top: '-3px', zIndex: 2147483647, pointerEvents: 'none',
     transform: 'translate(${WIDTH / 2}px, ${HEIGHT / 2}px)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.6))' });
   document.body.appendChild(c);
-  const ctl = document.createElement('div');
-  ctl.innerHTML = ['M0 5.5h10', 'M.5.5h9v9h-9z', 'M0 0l10 10M10 0L0 10'].map(d =>
-    '<span style="width:46px;display:grid;place-items:center"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#a8a8a8"><path d="' + d + '"/></svg></span>').join('');
-  Object.assign(ctl.style, { position: 'fixed', top: '0', right: '0', height: '32px', display: 'flex', zIndex: 2147483646, pointerEvents: 'none' });
-  document.body.appendChild(ctl);
   window.__demo = {
     move(x, y, ms) {
       c.style.transition = 'transform ' + ms + 'ms cubic-bezier(.45,0,.2,1)';
@@ -354,16 +366,19 @@ app.on('browser-window-created', (_e, win) => {
       .executeJavaScript(`window.api.fetchInfo(${JSON.stringify(VIDEO_URL)}, {})`)
       .catch(() => {});
     let failed = null;
-    const rec = startRecorder(wc);
+    const rec = startRecorder(win);
     try {
       await wait(1500);
-      wc.invalidate();
-      await rec.ready();
+      await rec.start();
       await scene(stage(wc), rec);
     } catch (e) {
       failed = e;
     }
-    await rec.stop();
+    const file = await rec.stop().catch((e) => ((failed = failed || e), null));
+    if (!failed && file) {
+      console.log('Encoding…');
+      await encode(file).catch((e) => (failed = e));
+    }
     if (failed) console.error('Demo failed:', failed.stack);
     else console.log(`Wrote ${OUT} (${(fs.statSync(OUT).size / 1e6).toFixed(1)} MB)`);
     process.exitCode = failed ? 1 : 0;
@@ -371,10 +386,10 @@ app.on('browser-window-created', (_e, win) => {
   });
 });
 
-// The downloads go; the rest of the profile may still be held by Chromium and is left to the
-// system's temp cleanup if it cannot be removed.
+// The downloads and the cookies go; the rest of the profile may still be held by Chromium and
+// is left to the system's temp cleanup if it cannot be removed.
 app.on('will-quit', () => {
-  for (const p of [downloads, listFile, work]) {
+  for (const p of [downloads, listFile, path.join(profile, 'cookies.txt'), work]) {
     try {
       fs.rmSync(p, { recursive: true, force: true });
     } catch {}
