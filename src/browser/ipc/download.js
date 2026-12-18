@@ -249,7 +249,10 @@ function register(mainWindow, cookiePath, archivePath) {
 
     // Track list entries come as "Artist - Title": find the matching video first.
     let target = url;
+    const stage = (name) =>
+      send('download-progress', { downloadId, percent: 0, speed: '', eta: '', stage: name });
     if (search) {
+      stage('searching');
       const found = await findTrack(ytdlp, String(search), {
         net: netArgs(opts, cookieFile()),
         downloadId,
@@ -269,6 +272,7 @@ function register(mainWindow, cookiePath, archivePath) {
 
     const proc = spawn(ytdlp, args, { windowsHide: true });
     activeDownloads.set(downloadId, { proc, outDir, tmpDir });
+    stage('starting');
 
     const progress = createProgressTracker();
     let archived = false;

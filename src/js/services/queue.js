@@ -60,6 +60,7 @@ export function processNextInQueue() {
     if (!next) break;
 
     next.status = 'downloading';
+    next.stage = next.opts.search ? 'searching' : 'starting';
     S.activeDownloadIds.add(next.id);
     const el = document.getElementById(`qi-${next.id}`);
     if (el) updateQueueEl(el, next);
@@ -88,17 +89,32 @@ export function enqueueDownload(qItem) {
   processNextInQueue();
 }
 
+// Stages before yt-dlp reports progress; they keep the percent a resumed download had.
+const EARLY_STAGES = new Set(['searching', 'starting']);
+
 export function onProgress(data) {
-  const { downloadId, percent, speed, eta } = data;
+  const { downloadId, speed, eta, stage = 'downloading' } = data;
   const item = S.queue.find((q) => q.id === downloadId);
   if (!item || item.status !== 'downloading') return;
-  patchQueue(downloadId, { percent, speed, eta });
+  const percent = EARLY_STAGES.has(stage) ? item.percent || 0 : data.percent;
+  patchQueue(downloadId, { percent, speed, eta, stage });
   if (downloadId === primaryActiveId()) {
     document.getElementById('dlProgBar').style.width = `${percent}%`;
     document.getElementById('dlOvPct').textContent = `${Math.round(percent)}%`;
-    document.getElementById('dlOvSpeed').textContent = speed || '';
-    document.getElementById('dlOvEta').textContent = eta ? `ETA ${eta}` : '';
+    document.getElementById('dlOvSpeed').textContent =
+      stage === 'downloading' ? speed || '' : t(`stage_${stage}`);
+    document.getElementById('dlOvEta').textContent =
+      stage === 'downloading' && eta ? `ETA ${eta}` : '';
   }
+}
+
+// The step a running download is at, as badge word and status line.
+function stageText(item) {
+  const stage = item.stage || 'starting';
+  return {
+    badge: t(`stage_${stage}`),
+    line: t(`stage_${stage}_hint`).replace('{fmt}', (item.fileType || '').toUpperCase()),
+  };
 }
 
 export function onComplete(data) {
@@ -333,6 +349,7 @@ export async function persistQueue() {
     const copy = { ...q };
     delete copy.opts;
     delete copy.resumeWhenPaused;
+    delete copy.stage;
     if (['downloading', 'queued', 'paused'].includes(copy.status)) {
       copy.status = 'cancelled';
       copy.percent = 0;
@@ -414,11 +431,18 @@ export function updateQueueEl(el, item) {
   // The bar only shows while a download runs or waits paused; the badge tells the rest.
   const showBar = item.status === 'downloading' || (item.status === 'paused' && item.percent > 0);
   p.parentElement.style.display = showBar ? '' : 'none';
-  badge.textContent = statusLabel(item.status);
+  const stage = item.status === 'downloading' ? item.stage || 'downloading' : null;
+  const working = !!stage && stage !== 'downloading';
+  // Steps without a percent (search, merge, convert, tags) pulse instead.
+  p.classList.toggle('animate-pulse', working);
+  if (working && !EARLY_STAGES.has(stage)) p.style.width = '100%';
+  badge.textContent = working ? stageText(item).badge : statusLabel(item.status);
   badge.className = `qi-badge ${status}`;
   stat.classList.remove('text-destructive');
 
-  if (item.status === 'downloading') {
+  if (working) {
+    stat.textContent = stageText(item).line;
+  } else if (item.status === 'downloading') {
     const pct = `${Math.round(item.percent || 0)}%`;
     const parts = [pct, item.speed, item.eta ? `ETA ${item.eta}` : ''].filter(Boolean);
     stat.textContent = parts.join(' · ');

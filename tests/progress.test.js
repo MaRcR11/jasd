@@ -7,10 +7,43 @@ const { createProgressTracker } = require('../src/browser/utils/progress.js');
 const feed = (tracker, lines) => tracker.push(lines.map((l) => l + '\n').join(''));
 
 describe('createProgressTracker', () => {
+  it('reports what yt-dlp does after the download', () => {
+    const t = createProgressTracker();
+    const stages = feed(t, [
+      '[youtube] abc: Downloading webpage',
+      '[download] Destination: a.f137.mp4',
+      '[download]  50.0% of 10.00MiB at 1.00MiB/s ETA 00:05',
+      '[download] 100% of 10.00MiB in 00:00:10 at 1.00MiB/s',
+      '[Merger] Merging formats into "a.mp4"',
+      '[ModifyChapters] Removing chapters from a.mp4',
+      '[FixupM4a] Correcting container of "a.m4a"',
+      '[ExtractAudio] Destination: a.mp3',
+      '[Metadata] Adding metadata to "a.mp3"',
+      '[EmbedThumbnail] ffmpeg: Adding thumbnail to "a.mp3"',
+    ]).map((u) => u.stage);
+    expect(stages).toEqual([
+      'downloading',
+      'downloading',
+      'downloading',
+      'merging',
+      'cutting',
+      'processing',
+      'converting',
+      'tagging',
+    ]);
+  });
+
+  it('keeps the percent while processing', () => {
+    const t = createProgressTracker();
+    feed(t, ['[download] 100% of 10.00MiB in 00:00:10 at 1.00MiB/s']);
+    const [u] = feed(t, ['[ExtractAudio] Destination: a.mp3']);
+    expect(u).toEqual({ percent: 100, speed: '', eta: '', stage: 'converting' });
+  });
+
   it('reports progress for a single stream', () => {
     const t = createProgressTracker();
     const [u] = feed(t, ['[download]  50.0% of 10.00MiB at 1.00MiB/s ETA 00:05']);
-    expect(u).toEqual({ percent: 50, speed: '1.00MiB/s', eta: '00:05' });
+    expect(u).toEqual({ percent: 50, speed: '1.00MiB/s', eta: '00:05', stage: 'downloading' });
   });
 
   it('keeps the last ETA and speed when yt-dlp reports Unknown', () => {
@@ -31,7 +64,7 @@ describe('createProgressTracker', () => {
       '[download]   0.0% of 3.70MiB at 649.78KiB/s ETA 00:05',
       '[download] 100% of 3.70MiB in 00:00:01 at 4.00MiB/s',
     ]);
-    expect(updates.map((u) => u.percent)).toEqual([50, 50, 100]);
+    expect(updates.map((u) => u.percent)).toEqual([0, 50, 50, 100]);
   });
 
   it('never lets percent go backwards', () => {
