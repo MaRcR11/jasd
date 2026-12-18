@@ -35,6 +35,14 @@ function getTitlebarOverlay(theme) {
 
 let mainWindow;
 
+// Keep electron.exe development runs separate from the installed app's taskbar identity.
+const APP_ID = app.isPackaged ? 'com.jasd.downloader' : 'com.jasd.downloader.dev';
+const WINDOW_ICON = path.join(
+  __dirname,
+  '../../assets',
+  process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+);
+
 function createWindow() {
   const saved = readJSON(settingsPath, {});
 
@@ -66,9 +74,24 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
     },
-    icon: path.join(__dirname, '../../assets/icon.png'),
+    icon: WINDOW_ICON,
     show: true,
   });
+
+  // Pin the packaged executable, not electron.exe or an icon inside app.asar.
+  if (process.platform === 'win32') {
+    mainWindow.setAppDetails(
+      app.isPackaged
+        ? {
+            appId: APP_ID,
+            appIconPath: process.execPath,
+            appIconIndex: 0,
+            relaunchCommand: `"${process.execPath}"`,
+            relaunchDisplayName: 'JASD',
+          }
+        : { appId: APP_ID, appIconPath: WINDOW_ICON, appIconIndex: 0 }
+    );
+  }
 
   mainWindow.loadFile(path.join(__dirname, '../index.html'));
 
@@ -92,7 +115,7 @@ function createWindow() {
 }
 
 // Windows only shows notifications for an app id that matches its shortcut.
-if (process.platform === 'win32') app.setAppUserModelId('com.jasd.downloader');
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
 // One JASD at a time: a second one would write the same queue and settings files. Starting it
 // again brings the open window to the front instead.

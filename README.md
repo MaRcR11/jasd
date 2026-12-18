@@ -49,6 +49,8 @@ npm run build:linux    # AppImage + deb
 
 The demo video at the top is recorded with `npm run demo:video` (needs ffmpeg and yt-dlp on PATH and a network connection). It plays a fixed scene in a fresh profile and writes `dist/demo.mp4`; upload that file to the README on GitHub to replace the video.
 
+On Windows, development runs use a separate taskbar app ID so Electron's icon is not associated with the installed JASD app. If an existing taskbar pin still shows Electron after updating, unpin it, launch JASD from the Start menu, and pin the running JASD window again.
+
 ### Updates
 
 JASD checks GitHub for a new release and can install it from Settings. On Windows the installer runs silently as an update: same folder, shortcuts stay where they are (a removed one is not brought back), settings and queue are kept, and JASD starts again on its own. The AppImage replaces itself in place. On macOS and for the .deb package the button opens the release page. Every download is checked against the size and SHA-256 that GitHub lists for the file before anything runs.
@@ -122,4 +124,3 @@ Read-only playlists can be downloaded right away, or saved as a `.txt` or `.csv`
 ## License
 
 Free for private personal use. Any other use requires a commercial license — see [LICENSE](LICENSE) for details.
-
