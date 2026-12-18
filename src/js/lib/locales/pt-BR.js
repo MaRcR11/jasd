@@ -286,4 +286,7 @@
   tl_downloaded: 'Já baixado',
   tl_have_count: '{n} baixados',
   tl_download_missing: 'Baixar os que faltam',
+  opt_square_cover: 'Capa quadrada',
+  label_folder_playlist: 'Pasta por playlist',
+  label_folder_section: 'Pasta por seção da lista',
 };

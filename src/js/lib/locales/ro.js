@@ -286,4 +286,7 @@
   tl_downloaded: 'Deja descărcat',
   tl_have_count: '{n} descărcate',
   tl_download_missing: 'Descarcă ce lipsește',
+  opt_square_cover: 'Copertă pătrată',
+  label_folder_playlist: 'Dosar pentru fiecare playlist',
+  label_folder_section: 'Dosar pentru fiecare secțiune a listei',
 };

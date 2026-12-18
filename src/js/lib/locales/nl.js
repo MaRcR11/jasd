@@ -287,4 +287,7 @@
   tl_downloaded: 'Al gedownload',
   tl_have_count: '{n} gedownload',
   tl_download_missing: 'Ontbrekende downloaden',
+  opt_square_cover: 'Vierkante hoes',
+  label_folder_playlist: 'Map per afspeellijst',
+  label_folder_section: 'Map per lijstsectie',
 };

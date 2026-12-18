@@ -6,6 +6,11 @@ import { t } from '../lib/i18n.js';
 import { notify } from './notify.js';
 import { notifySettings, NOTIFY_DEFAULTS } from '../lib/notify-policy.js';
 
+const FOLDER_SWITCHES = [
+  ['chkFolderPlaylist', 'folderPerPlaylist'],
+  ['chkFolderSection', 'folderPerSection'],
+];
+
 const PROXY_RE = /^(https?|socks4a?|socks5h?):\/\/\S+$/i;
 
 export function applySettings() {
@@ -17,6 +22,10 @@ export function applySettings() {
   if (chkUpdEl) chkUpdEl.checked = S.settings.checkForUpdates !== false;
   const chkOpus = document.getElementById('chkPreferOpus');
   if (chkOpus) chkOpus.checked = !!S.settings.preferOpus;
+  for (const [id, key] of FOLDER_SWITCHES) {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!S.settings[key];
+  }
   const chkAwake = document.getElementById('chkKeepAwake');
   if (chkAwake) chkAwake.checked = S.settings.keepAwake !== false;
   const chkTray = document.getElementById('chkMinimizeToTray');
@@ -374,6 +383,11 @@ export function setupSettingsListeners() {
     });
   }
 
+  for (const [id, key] of FOLDER_SWITCHES) {
+    document
+      .getElementById(id)
+      ?.addEventListener('change', (e) => saveSetting(key, e.target.checked));
+  }
   document.getElementById('chkKeepAwake')?.addEventListener('change', async (e) => {
     await saveSetting('keepAwake', e.target.checked);
     window.api.keepAwakeChanged();
@@ -512,6 +526,8 @@ export function setupSettingsListeners() {
       fetchOnPaste: true,
       keepAwake: true,
       minimizeToTray: false,
+      folderPerPlaylist: false,
+      folderPerSection: false,
       noCheckCertificate: false,
       proxy: '',
       maxConcurrent: 1,

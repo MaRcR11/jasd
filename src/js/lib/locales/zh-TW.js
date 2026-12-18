@@ -285,4 +285,7 @@
   tl_downloaded: '已下載',
   tl_have_count: '已下載 {n} 首',
   tl_download_missing: '下載缺少的',
+  opt_square_cover: '方形封面',
+  label_folder_playlist: '每個播放清單一個資料夾',
+  label_folder_section: '每個清單區段一個資料夾',
 };

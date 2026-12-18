@@ -286,4 +286,7 @@
   tl_downloaded: 'Уже завантажено',
   tl_have_count: 'Завантажено: {n}',
   tl_download_missing: 'Завантажити відсутні',
+  opt_square_cover: 'Квадратна обкладинка',
+  label_folder_playlist: 'Папка для кожного плейлиста',
+  label_folder_section: 'Папка для кожного розділу списку',
 };

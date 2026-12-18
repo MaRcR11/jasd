@@ -86,6 +86,9 @@ function sectionArg(start, end) {
   return `*${a}-${b === Infinity ? 'inf' : b}`;
 }
 
+const SQUARE_COVER_PPA =
+  "ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg -qmin 1 -qscale:v 1 -vf \"crop='min(iw,ih)':'min(iw,ih)'\"";
+
 // Every argument for one download except the URL.
 function buildDownloadArgs(opts, { template, cookieFile, archiveFile }) {
   const args = ['--newline', '--progress', '-o', template];
@@ -114,6 +117,10 @@ function buildDownloadArgs(opts, { template, cookieFile, archiveFile }) {
   }
 
   if (opts.embedThumbnail) args.push('--embed-thumbnail');
+  // Video thumbnails are 16:9; music players show covers square, so the middle is cut out.
+  if (opts.embedThumbnail && opts.audioOnly && opts.squareCover) {
+    args.push('--convert-thumbnails', 'jpg', '--ppa', SQUARE_COVER_PPA);
+  }
   if (opts.addMetadata) args.push('--embed-metadata');
   if (opts.embedChapters) args.push('--embed-chapters');
   if (opts.writeSubs && !opts.audioOnly) {

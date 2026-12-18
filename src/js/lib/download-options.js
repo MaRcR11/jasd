@@ -18,6 +18,7 @@ export const DEFAULT_OPTIONS = {
   audioFormat: 'mp3',
   audioQuality: '0',
   embedThumbnail: false,
+  squareCover: false,
   addMetadata: true,
   embedChapters: false,
   writeSubs: false,
@@ -31,6 +32,7 @@ export const LIST_DEFAULTS = {
   ...DEFAULT_OPTIONS,
   mode: 'audio',
   embedThumbnail: true,
+  squareCover: true,
 };
 
 const RATE_RE = /^\d+(\.\d+)?[KMG]?$/i;
@@ -58,6 +60,7 @@ export function normalizeOptions(o, base = DEFAULT_OPTIONS) {
     audioQuality: pick(String(src.audioQuality), AUDIO_QUALITIES, base.audioQuality),
     embedThumbnail:
       typeof src.embedThumbnail === 'boolean' ? src.embedThumbnail : base.embedThumbnail,
+    squareCover: typeof src.squareCover === 'boolean' ? src.squareCover : base.squareCover,
     addMetadata: typeof src.addMetadata === 'boolean' ? src.addMetadata : base.addMetadata,
     embedChapters: typeof src.embedChapters === 'boolean' ? src.embedChapters : base.embedChapters,
     writeSubs: typeof src.writeSubs === 'boolean' ? src.writeSubs : base.writeSubs,
@@ -113,6 +116,7 @@ export function toRequest(o, settings) {
     videoAudioQuality: o.videoAudioQuality,
     preferOpus: !!settings.preferOpus,
     embedThumbnail: o.embedThumbnail,
+    squareCover: audioOnly && o.embedThumbnail && !!o.squareCover,
     addMetadata: o.addMetadata,
     embedChapters: o.embedChapters,
     writeSubs: !audioOnly && o.writeSubs,
@@ -228,4 +232,27 @@ export function parseItems(value) {
     }
   }
   return allowed;
+}
+
+const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
+
+// A playlist or section name as one folder name that Windows, macOS and Linux all accept.
+export function folderName(name) {
+  let s = String(name ?? '')
+    .replace(/[\u0000-\u001f\\/:*?"<>|]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[. ]+|[. ]+$/g, '')
+    .slice(0, 80)
+    .trim();
+  if (RESERVED.test(s)) s += '_';
+  return s;
+}
+
+// The output folder with a subfolder for the playlist or section, when there is a name.
+export function subfolder(base, name) {
+  const sub = folderName(name);
+  if (!base || !sub) return base;
+  const sep = base.includes('\\') ? '\\' : '/';
+  return base.replace(/[\\/]+$/, '') + sep + sub;
 }

@@ -285,4 +285,7 @@
   tl_downloaded: 'تم تنزيله مسبقًا',
   tl_have_count: 'تم تنزيل {n}',
   tl_download_missing: 'تنزيل المفقود',
+  opt_square_cover: 'غلاف مربع',
+  label_folder_playlist: 'مجلد لكل قائمة تشغيل',
+  label_folder_section: 'مجلد لكل قسم في القائمة',
 };

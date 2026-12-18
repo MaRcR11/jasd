@@ -286,4 +286,7 @@
   tl_downloaded: 'ダウンロード済み',
   tl_have_count: '{n} 件ダウンロード済み',
   tl_download_missing: '未取得をダウンロード',
+  opt_square_cover: '正方形のカバー画像',
+  label_folder_playlist: 'プレイリストごとのフォルダー',
+  label_folder_section: 'リストのセクションごとのフォルダー',
 };

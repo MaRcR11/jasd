@@ -286,4 +286,7 @@
   tl_downloaded: 'Zaten indirildi',
   tl_have_count: '{n} indirildi',
   tl_download_missing: 'Eksikleri indir',
+  opt_square_cover: 'Kare kapak',
+  label_folder_playlist: 'Her çalma listesi için klasör',
+  label_folder_section: 'Her liste bölümü için klasör',
 };

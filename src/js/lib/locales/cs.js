@@ -286,4 +286,7 @@
   tl_downloaded: 'Již staženo',
   tl_have_count: 'Staženo: {n}',
   tl_download_missing: 'Stáhnout chybějící',
+  opt_square_cover: 'Čtvercový obal',
+  label_folder_playlist: 'Složka pro každý playlist',
+  label_folder_section: 'Složka pro každou sekci seznamu',
 };

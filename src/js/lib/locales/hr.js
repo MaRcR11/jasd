@@ -286,4 +286,7 @@
   tl_downloaded: 'Već preuzeto',
   tl_have_count: 'Preuzeto: {n}',
   tl_download_missing: 'Preuzmi nedostajuće',
+  opt_square_cover: 'Kvadratni omot',
+  label_folder_playlist: 'Mapa za svaki popis za reprodukciju',
+  label_folder_section: 'Mapa za svaki odjeljak popisa',
 };

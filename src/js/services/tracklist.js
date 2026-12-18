@@ -26,7 +26,7 @@ import {
 } from '../components/ui.js';
 import { createFilterBar, closeLayer, isLayerOpen } from '../components/filterbar.js';
 import { createDownloadOptions } from '../components/download-options.js';
-import { LIST_DEFAULTS, toRequest, fileExt } from '../lib/download-options.js';
+import { LIST_DEFAULTS, toRequest, fileExt, subfolder } from '../lib/download-options.js';
 import { enqueueDownload, enqueuePlaylistGroup } from './queue.js';
 import { storeOptions } from './download.js';
 import { notify } from './notify.js';
@@ -535,7 +535,9 @@ async function download(list) {
 
   if (!forceOverwrite && outputDir) {
     const hits = await Promise.all(
-      items.map((tr) => window.api.checkOutputExists({ outputDir, title: trackFilename(tr), ext }))
+      items.map((tr) =>
+        window.api.checkOutputExists({ outputDir: dirOf(tr), title: trackFilename(tr), ext })
+      )
     );
     const conflicts = hits.filter(Boolean);
     if (conflicts.length) {
@@ -569,9 +571,10 @@ async function download(list) {
     percent: 0,
     speed: '',
     eta: '',
-    outputDir,
+    outputDir: dirOf(tr),
     opts: {
       ...shared,
+      outputDir: dirOf(tr),
       url: `ytsearch1:${searchQuery(tr)}`,
       search: searchQuery(tr),
       customFilename: trackFilename(tr),
@@ -595,7 +598,7 @@ async function download(list) {
         percent: 0,
         doneCount: 0,
         totalCount: items.length,
-        outputDir,
+        outputDir: sections.size === 1 ? dirOf(items[0]) : outputDir,
       },
       items.map((tr, i) => item(tr, `${baseId}_${i}`, baseId))
     );
@@ -608,11 +611,17 @@ async function download(list) {
 
 // ─── Downloaded status ───
 
+// The folder a track goes to: its section's subfolder when that is turned on.
+function dirOf(track) {
+  const base = S.settings.outputDir || '';
+  return S.settings.folderPerSection ? subfolder(base, track.section) : base;
+}
+
 let haveTimer = null;
 
 // Looks up which tracks already have a file in the output folder, in any format.
 function scheduleHave(force = false) {
-  const key = `${T.version}|${S.settings.outputDir || ''}`;
+  const key = `${T.version}|${S.settings.outputDir || ''}|${!!S.settings.folderPerSection}`;
   if (!force && key === T.haveKey) return;
   T.haveKey = key;
   clearTimeout(haveTimer);
@@ -623,12 +632,28 @@ async function checkHave() {
   const outputDir = S.settings.outputDir || '';
   const list = tracks();
   const version = T.version;
-  const found =
-    T.list && outputDir && list.length
-      ? await window.api.existingOutputs({ outputDir, names: list.map(trackFilename) })
-      : [];
+  // A track counts in the output folder and in its section's folder, so switching folders
+  // per section on or off keeps what was downloaded before.
+  const groups = new Map([[outputDir, list]]);
+  if (S.settings.folderPerSection) {
+    for (const tr of list) {
+      const dir = dirOf(tr);
+      if (dir !== outputDir) groups.set(dir, [...(groups.get(dir) || []), tr]);
+    }
+  }
+  const next = new Set();
+  if (T.list && outputDir && list.length) {
+    await Promise.all(
+      [...groups].map(async ([dir, items]) => {
+        const found = await window.api.existingOutputs({
+          outputDir: dir,
+          names: items.map(trackFilename),
+        });
+        for (const i of found) if (items[i]) next.add(items[i].id);
+      })
+    );
+  }
   if (version !== T.version) return;
-  const next = new Set(found.map((i) => list[i]?.id).filter((id) => id != null));
   const same = next.size === T.have.size && [...next].every((id) => T.have.has(id));
   T.have = next;
   if (!same && T.list) {

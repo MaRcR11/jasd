@@ -285,4 +285,7 @@
   tl_downloaded: 'Ya descargado',
   tl_have_count: '{n} descargados',
   tl_download_missing: 'Descargar los que faltan',
+  opt_square_cover: 'Portada cuadrada',
+  label_folder_playlist: 'Carpeta por lista de reproducción',
+  label_folder_section: 'Carpeta por sección de la lista',
 };

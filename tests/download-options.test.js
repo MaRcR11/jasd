@@ -15,6 +15,8 @@ import {
   cleanSubLangs,
   splitUrls,
   urlsFromFile,
+  folderName,
+  subfolder,
 } from '../src/js/lib/download-options.js';
 
 const require = createRequire(import.meta.url);
@@ -194,6 +196,17 @@ describe('yt-dlp arguments', () => {
     expect(args).not.toContain('--write-subs');
   });
 
+  it('crops the cover of audio files to a square only when asked', () => {
+    const audio = { audioOnly: true, audioFormat: 'mp3', embedThumbnail: true };
+    expect(buildDownloadArgs(audio, ctx)).not.toContain('--ppa');
+    const args = buildDownloadArgs({ ...audio, squareCover: true }, ctx);
+    expect(value(args, '--convert-thumbnails')).toBe('jpg');
+    expect(value(args, '--ppa')).toMatch(/^ThumbnailsConvertor\+ffmpeg_o:.*crop='min\(iw,ih\)'/);
+    expect(
+      buildDownloadArgs({ container: 'mp4', embedThumbnail: true, squareCover: true }, ctx)
+    ).not.toContain('--ppa');
+  });
+
   it('caps the video height', () => {
     expect(videoFormat('mkv', 720, '0', false)).toMatch(/^bestvideo\[height<=720\]\+/);
     expect(videoFormat('mp4', null, '0', false)).not.toContain('height');
@@ -312,5 +325,22 @@ describe('urlsFromFile', () => {
     expect(
       splitUrls(urlsFromFile('a.m3u', '#EXTM3U\n#EXTINF:1,x\nhttps://youtu.be/c')).urls
     ).toEqual(['https://youtu.be/c']);
+  });
+});
+
+describe('folderName and subfolder', () => {
+  it('makes one safe folder name', () => {
+    expect(folderName('  AC/DC: Live?  ')).toBe('AC_DC_ Live_');
+    expect(folderName('...hidden.')).toBe('hidden');
+    expect(folderName('CON')).toBe('CON_');
+    expect(folderName('')).toBe('');
+    expect(folderName('x'.repeat(200))).toHaveLength(80);
+  });
+
+  it('joins with the separator of the output folder', () => {
+    expect(subfolder('C:\\Music\\', 'Electronic')).toBe('C:\\Music\\Electronic');
+    expect(subfolder('/home/me/Music', 'Mix 1')).toBe('/home/me/Music/Mix 1');
+    expect(subfolder('/home/me/Music', '')).toBe('/home/me/Music');
+    expect(subfolder('', 'Electronic')).toBe('');
   });
 });

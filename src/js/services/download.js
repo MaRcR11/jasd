@@ -11,6 +11,7 @@ import {
   toRequest,
   fileExt,
   parseItems,
+  subfolder,
 } from '../lib/download-options.js';
 import {
   enqueueDownload,
@@ -335,10 +336,14 @@ export async function startDownload() {
     return;
   }
   const base = toRequest(o, S.settings);
-  const outputDir = base.outputDir;
+  let outputDir = base.outputDir;
   const ext = fileExt(o);
 
   if (S.videoInfo.isPlaylist) {
+    // Several pasted links are no playlist of their own, so they stay in the output folder.
+    if (S.settings.folderPerPlaylist && !S.videoInfo.isBatch) {
+      outputDir = subfolder(outputDir, S.videoInfo.title);
+    }
     let entries = S.videoInfo.entries || [];
     if (extras.playlistItems) {
       const allowed = parseItems(extras.playlistItems);
@@ -347,7 +352,7 @@ export async function startDownload() {
     if (!entries.length) return;
 
     const groupId = `dl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const sharedOpts = { ...base, customFilename: null };
+    const sharedOpts = { ...base, outputDir, customFilename: null };
 
     if (!base.forceOverwrite && outputDir) {
       const existChecks = await Promise.all(
