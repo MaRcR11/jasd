@@ -50,7 +50,7 @@ function register(mainWindow, cookiePath) {
       proc.on('close', (code) => {
         if (code !== 0) {
           writeLog(`fetch-info error (code ${code}): ${stderr.slice(0, 500)}`);
-          resolve({ error: 'Failed to fetch media info — check the log for details.' });
+          resolve({ error: 'Failed to fetch media info. Check the log for details.' });
           return;
         }
         try {
@@ -116,7 +116,7 @@ function register(mainWindow, cookiePath) {
           });
         } catch (e) {
           writeLog(`fetch-info parse error: ${e.message}`);
-          resolve({ error: 'Failed to parse media metadata — check the log.' });
+          resolve({ error: 'Failed to parse media metadata. Check the log.' });
         }
       });
     });
@@ -129,7 +129,7 @@ function register(mainWindow, cookiePath) {
 
   ipcMain.handle('start-download', async (_e, opts) => {
     const ytdlp = await getYtDlpPath();
-    if (!ytdlp) return { error: 'yt-dlp not found — place it in the bin/ folder.' };
+    if (!ytdlp) return { error: 'yt-dlp not found. Place it in the bin/ folder.' };
 
     const {
       url,
@@ -343,12 +343,12 @@ function register(mainWindow, cookiePath) {
 
   ipcMain.handle('open-file', async (_e, { filePath, hash }) => {
     if (!fs.existsSync(filePath)) {
-      return 'File not found — it may have been moved or deleted.';
+      return 'File not found. It may have been moved or deleted.';
     }
     if (hash) {
       const current = partialHash(filePath);
       if (current !== hash) {
-        return 'File has changed since download — it may have been replaced.';
+        return 'File has changed since download. It may have been replaced.';
       }
     }
     return shell.openPath(filePath);
@@ -381,7 +381,7 @@ function moveFromTmp(tmpDir, outDir, downloadId) {
         writeLog(`Moved to output [${downloadId}]: ${f} (hash: ${hash?.slice(0, 8)}…)`);
         moved.push({ path: dest, hash });
       } catch (e) {
-        writeLog(`Move failed [${downloadId}]: ${f} — ${e.message}`);
+        writeLog(`Move failed [${downloadId}]: ${f}: ${e.message}`);
       }
     }
     fs.rmSync(tmpDir, { recursive: true, force: true });

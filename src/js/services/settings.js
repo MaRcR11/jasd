@@ -66,7 +66,7 @@ export function updateCookieStatus(has, size) {
   document.getElementById('cookieDot').className = ok ? 'cookie-dot ok' : 'cookie-dot';
   document.getElementById('cookieStatusText').textContent = ok
     ? `Cookie file active (${formatBytes(size)})`
-    : 'No cookie file — restricted content may fail';
+    : 'No cookie file, restricted content may fail';
   const delBtn = document.getElementById('btnDeleteCookie');
   if (delBtn) delBtn.style.display = ok ? '' : 'none';
 }
@@ -78,7 +78,7 @@ export async function importCookieFile() {
     updateCookieStatus(true, r.size);
     showToast('Cookie file imported.', 'success');
   } else {
-    showToast('Import failed — check the log for details.', 'error');
+    showToast('Import failed. Check the log for details.', 'error');
   }
 }
 
