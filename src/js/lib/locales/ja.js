@@ -283,10 +283,10 @@
   qf_done: '完了',
   qf_failed: '失敗',
   queue_no_match: '一致するダウンロードはありません',
-  tl_downloaded: 'ダウンロード済み',
   tl_have_count: '{n} 件ダウンロード済み',
   tl_download_missing: '未取得をダウンロード',
   opt_square_cover: '正方形のカバー画像',
   label_folder_playlist: 'プレイリストごとのフォルダー',
   label_folder_section: 'リストのセクションごとのフォルダー',
+  label_mark_downloaded: 'リストでダウンロード済みの曲に印を付ける',
 };

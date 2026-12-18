@@ -283,10 +283,10 @@
   qf_done: 'Selesai',
   qf_failed: 'Gagal',
   queue_no_match: 'Tidak ada unduhan yang cocok',
-  tl_downloaded: 'Sudah diunduh',
   tl_have_count: '{n} diunduh',
   tl_download_missing: 'Unduh yang belum ada',
   opt_square_cover: 'Sampul persegi',
   label_folder_playlist: 'Folder per daftar putar',
   label_folder_section: 'Folder per bagian daftar',
+  label_mark_downloaded: 'Tandai lagu yang sudah diunduh di daftar',
 };

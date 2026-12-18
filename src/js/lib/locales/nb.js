@@ -283,10 +283,10 @@
   qf_done: 'Ferdige',
   qf_failed: 'Mislyktes',
   queue_no_match: 'Ingen nedlastinger samsvarer',
-  tl_downloaded: 'Allerede lastet ned',
   tl_have_count: '{n} lastet ned',
   tl_download_missing: 'Last ned manglende',
   opt_square_cover: 'Kvadratisk omslag',
   label_folder_playlist: 'Mappe per spilleliste',
   label_folder_section: 'Mappe per listedel',
+  label_mark_downloaded: 'Merk nedlastede spor i lister',
 };

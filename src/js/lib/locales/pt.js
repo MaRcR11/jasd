@@ -282,10 +282,10 @@
   qf_done: 'Concluídas',
   qf_failed: 'Falhadas',
   queue_no_match: 'Nenhuma transferência corresponde',
-  tl_downloaded: 'Já transferido',
   tl_have_count: '{n} transferidos',
   tl_download_missing: 'Transferir os em falta',
   opt_square_cover: 'Capa quadrada',
   label_folder_playlist: 'Pasta por lista de reprodução',
   label_folder_section: 'Pasta por secção da lista',
+  label_mark_downloaded: 'Marcar as faixas transferidas nas listas',
 };

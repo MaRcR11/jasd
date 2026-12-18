@@ -284,10 +284,10 @@
   qf_done: 'Fertig',
   qf_failed: 'Fehlgeschlagen',
   queue_no_match: 'Keine passenden Downloads',
-  tl_downloaded: 'Bereits heruntergeladen',
   tl_have_count: '{n} heruntergeladen',
   tl_download_missing: 'Fehlende laden',
   opt_square_cover: 'Quadratisches Cover',
   label_folder_playlist: 'Ordner pro Playlist',
   label_folder_section: 'Ordner pro Listenabschnitt',
+  label_mark_downloaded: 'Heruntergeladene Titel in Listen markieren',
 };

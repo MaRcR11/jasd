@@ -283,10 +283,10 @@
   qf_done: 'Готові',
   qf_failed: 'З помилкою',
   queue_no_match: 'Немає відповідних завантажень',
-  tl_downloaded: 'Уже завантажено',
   tl_have_count: 'Завантажено: {n}',
   tl_download_missing: 'Завантажити відсутні',
   opt_square_cover: 'Квадратна обкладинка',
   label_folder_playlist: 'Папка для кожного плейлиста',
   label_folder_section: 'Папка для кожного розділу списку',
+  label_mark_downloaded: 'Позначати завантажені треки у списках',
 };

@@ -282,10 +282,10 @@
   qf_done: '완료',
   qf_failed: '실패',
   queue_no_match: '일치하는 다운로드가 없습니다',
-  tl_downloaded: '이미 다운로드됨',
   tl_have_count: '{n}개 다운로드됨',
   tl_download_missing: '빠진 항목 다운로드',
   opt_square_cover: '정사각형 커버',
   label_folder_playlist: '재생목록별 폴더',
   label_folder_section: '목록 섹션별 폴더',
+  label_mark_downloaded: '목록에서 다운로드한 트랙 표시',
 };

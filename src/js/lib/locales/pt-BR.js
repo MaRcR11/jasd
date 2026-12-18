@@ -283,10 +283,10 @@
   qf_done: 'Concluídos',
   qf_failed: 'Com falha',
   queue_no_match: 'Nenhum download corresponde',
-  tl_downloaded: 'Já baixado',
   tl_have_count: '{n} baixados',
   tl_download_missing: 'Baixar os que faltam',
   opt_square_cover: 'Capa quadrada',
   label_folder_playlist: 'Pasta por playlist',
   label_folder_section: 'Pasta por seção da lista',
+  label_mark_downloaded: 'Marcar as faixas baixadas nas listas',
 };

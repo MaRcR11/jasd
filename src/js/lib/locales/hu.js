@@ -283,10 +283,10 @@
   qf_done: 'Kész',
   qf_failed: 'Sikertelen',
   queue_no_match: 'Nincs egyező letöltés',
-  tl_downloaded: 'Már letöltve',
   tl_have_count: '{n} letöltve',
   tl_download_missing: 'Hiányzók letöltése',
   opt_square_cover: 'Négyzetes borító',
   label_folder_playlist: 'Mappa lejátszási listánként',
   label_folder_section: 'Mappa listaszakaszonként',
+  label_mark_downloaded: 'Letöltött számok jelölése a listákban',
 };

@@ -42,7 +42,6 @@ const ESTIMATED_ROW_HEIGHT = 45;
 const OVERSCAN_ROWS = 12;
 
 const COLUMNS = [
-  { id: 'have', label: '', width: '40px', fixed: true },
   { id: 'artist', label: 'tl_artist', width: '28%' },
   { id: 'title', label: 'tl_title', width: '34%' },
   { id: 'album', label: 'tl_album', width: '20%', optional: true },
@@ -187,19 +186,15 @@ function fields() {
   return out;
 }
 
-// The status column only shows once a track of the list has a file.
 function columns() {
   const albums = hasAlbums();
-  const have = T.have.size > 0;
-  return COLUMNS.filter((c) => (c.id === 'have' ? have : !c.optional || albums));
+  return COLUMNS.filter((c) => !c.optional || albums);
 }
 
 function sortOptions() {
   return [
     { value: 'position', label: t('sort_position') },
-    ...columns()
-      .filter((c) => !c.fixed)
-      .map((c) => ({ value: c.id, label: t(c.label) })),
+    ...columns().map((c) => ({ value: c.id, label: t(c.label) })),
   ];
 }
 
@@ -659,11 +654,12 @@ async function checkHave() {
   const same = next.size === T.have.size && [...next].every((id) => T.have.has(id));
   T.have = next;
   if (!same && T.list) {
-    renderHead(columns());
     renderBody(true);
     renderStatus();
   }
 }
+
+const marksOn = () => S.settings.markDownloaded !== false;
 
 function missingRows() {
   return T.rows.filter((l) => !T.have.has(l.id));
@@ -703,13 +699,11 @@ const cell = (value, extra = '') =>
 function rowHtml(l, cols) {
   const on = T.allMatching || T.selected.has(l.id);
   const cls = on ? 'bg-primary/10 hover:bg-primary/10' : 'hover:bg-muted/20';
-  let html = `<tr class="border-border cursor-pointer border-b transition-colors ${cls}" data-id="${l.id}" aria-selected="${on}">`;
+  // Tracks with a file get a thin line on their left edge.
+  const have = marksOn() && T.have.has(l.id) ? ' tl-have' : '';
+  let html = `<tr class="border-border cursor-pointer border-b transition-colors ${cls}${have}" data-id="${l.id}" aria-selected="${on}">`;
   for (const c of cols) {
-    if (c.id === 'have') {
-      html += T.have.has(l.id)
-        ? `<td class="py-3 ps-3 text-emerald-500" title="${escHtml(t('tl_downloaded'))}">${icon('circle-check', 'h-4 w-4')}</td>`
-        : '<td></td>';
-    } else if (c.id === 'artist') html += cell(l.artist, 'font-medium');
+    if (c.id === 'artist') html += cell(l.artist, 'font-medium');
     else if (c.id === 'year') html += cell(l.year, 'text-muted-foreground tabular-nums');
     else if (c.id === 'section') html += cell(l.section, 'text-muted-foreground');
     else html += cell(l[c.id]);
@@ -721,7 +715,6 @@ function renderHead(cols) {
   $('tlCols').innerHTML = cols.map((c) => `<col style="width:${c.width}" />`).join('');
   $('tlHead').innerHTML = cols
     .map((c) => {
-      if (c.fixed) return '<th></th>';
       const active = T.sort.by === c.id;
       const arrow = active
         ? icon(T.sort.dir === 'asc' ? 'arrow-up' : 'arrow-down', 'text-primary h-3 w-3')
@@ -800,9 +793,10 @@ function renderStatus() {
     T.rows.length === total
       ? t('tl_count').replace('{n}', total.toLocaleString())
       : `${T.rows.length.toLocaleString()} / ${t('tl_count').replace('{n}', total.toLocaleString())}`;
-  $('tlFooter').textContent = T.have.size
-    ? `${count} · ${t('tl_have_count').replace('{n}', T.have.size.toLocaleString())}`
-    : count;
+  $('tlFooter').textContent =
+    T.have.size && marksOn()
+      ? `${count} · ${t('tl_have_count').replace('{n}', T.have.size.toLocaleString())}`
+      : count;
 }
 
 // Only the row colours change, so the rows in view are updated in place.
@@ -957,6 +951,11 @@ export function setupTrackList() {
     download(items);
   };
   document.addEventListener('jasd:downloaded', () => scheduleHave(true));
+  document.addEventListener('jasd:list-marks', () => {
+    if (!T.list) return;
+    renderBody(true);
+    renderStatus();
+  });
   document.addEventListener('jasd:view', (e) => e.detail === 'lists' && scheduleHave(true));
   window.addEventListener('focus', () => S.currentView === 'lists' && scheduleHave(true));
   $('btnTlDelete').onclick = confirmDelete;

@@ -283,10 +283,10 @@
   qf_done: 'Готово',
   qf_failed: 'С ошибкой',
   queue_no_match: 'Нет подходящих загрузок',
-  tl_downloaded: 'Уже загружено',
   tl_have_count: 'Загружено: {n}',
   tl_download_missing: 'Загрузить недостающие',
   opt_square_cover: 'Квадратная обложка',
   label_folder_playlist: 'Папка для каждого плейлиста',
   label_folder_section: 'Папка для каждого раздела списка',
+  label_mark_downloaded: 'Отмечать загруженные треки в списках',
 };

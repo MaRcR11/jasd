@@ -26,6 +26,8 @@ export function applySettings() {
     const el = document.getElementById(id);
     if (el) el.checked = !!S.settings[key];
   }
+  const chkMarks = document.getElementById('chkMarkDownloaded');
+  if (chkMarks) chkMarks.checked = S.settings.markDownloaded !== false;
   const chkAwake = document.getElementById('chkKeepAwake');
   if (chkAwake) chkAwake.checked = S.settings.keepAwake !== false;
   const chkTray = document.getElementById('chkMinimizeToTray');
@@ -388,6 +390,10 @@ export function setupSettingsListeners() {
       .getElementById(id)
       ?.addEventListener('change', (e) => saveSetting(key, e.target.checked));
   }
+  document.getElementById('chkMarkDownloaded')?.addEventListener('change', async (e) => {
+    await saveSetting('markDownloaded', e.target.checked);
+    document.dispatchEvent(new Event('jasd:list-marks'));
+  });
   document.getElementById('chkKeepAwake')?.addEventListener('change', async (e) => {
     await saveSetting('keepAwake', e.target.checked);
     window.api.keepAwakeChanged();
@@ -526,6 +532,7 @@ export function setupSettingsListeners() {
       fetchOnPaste: true,
       keepAwake: true,
       minimizeToTray: false,
+      markDownloaded: true,
       folderPerPlaylist: false,
       folderPerSection: false,
       noCheckCertificate: false,
@@ -543,6 +550,7 @@ export function setupSettingsListeners() {
     await window.api.saveSettings(DEFAULTS);
     window.api.keepAwakeChanged();
     applySettings();
+    document.dispatchEvent(new Event('jasd:list-marks'));
     const { applyTheme } = await import('../lib/themes.js');
     applyTheme('dark');
     const { applyLang, detectSystemLang } = await import('../lib/i18n.js');
